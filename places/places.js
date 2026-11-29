@@ -20,6 +20,12 @@ const VISIT_NOTES=Object.freeze({
     url:'https://www.visitjeju.net/kr/detail/view?contentsid=cont_000000000500349'
   }
 });
+// Only owner-authored posts that cover the photographed landmark, not generic city guides.
+const TRAVEL_ARTICLES=Object.freeze({
+  q0I9xRfgG1Y:{label:'유니콘 건담이 나온 오다이바 여행기',url:'https://m.blog.naver.com/penta309/224475440841'},
+  'Mjt5hZKEs-M':{label:'트리뷴 타워가 보이는 시카고 여행기',url:'https://m.blog.naver.com/penta309/224468144587'},
+  'Jxg_p-kjjAo':{label:'상하이 주가각 수향마을 여행기',url:'https://m.blog.naver.com/penta309/224479274033'}
+});
 const DECKS=[{"key":"first","name":"1탄 · 국내외 명소","start":0,"end":5},{"key":"second","name":"2탄 · 항구에서 경기장까지","start":5,"end":10},{"key":"third","name":"3탄 · 오래된 건축","start":10,"end":15},{"key":"fourth","name":"4탄 · 궁과 성문","start":15,"end":19},{"key":"fifth","name":"5탄 · 돌로 쌓은 명소","start":19,"end":23},{"key":"all","name":"23문제 한 번에","start":0,"end":23}];
 const $=id=>document.getElementById(id);
 let deck=null,run=[],index=0,points=0,answered=false;
@@ -78,7 +84,7 @@ function addLink(el,label,url){const a=document.createElement('a');a.textContent
 function showQuestion(savedChoice=null){
   document.dispatchEvent(new Event('notopened:place-question'));
   const q=run[index];
-  answered=false;view('game');$('feedback').hidden=true;$('visit-note').hidden=true;
+  answered=false;view('game');$('feedback').hidden=true;$('visit-note').hidden=true;$('travel-article').hidden=true;$('travel-article-link').removeAttribute('href');
   resetShare('question-shared','question-share-url');
   put('back',deck.single?'다른 문제 고르기':'다른 묶음 고르기');
   put('set-name',deck.name);put('count',`${index+1} / ${run.length}`);
@@ -105,6 +111,11 @@ function answer(choice,b,restoring=false){
     const license=q.license==='CC0'?'https://creativecommons.org/publicdomain/zero/1.0/':'https://creativecommons.org/licenses/'+q.license.replace('CC ','').toLowerCase().replace(' ','/')+'/';
     addLink(cr,q.license,license);cr.append(' · 쇼츠 화면에서 자름·크기 조정');
     if(q.file){cr.append(' · ');addLink(cr,'원본 사진','https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(q.file.replaceAll(' ','_')));}
+  }
+  const article=TRAVEL_ARTICLES[q.id];
+  if(article){
+    put('travel-article-link',article.label+' ↗');
+    $('travel-article-link').href=article.url;$('travel-article').hidden=false;
   }
   const visit=VISIT_NOTES[q.id], visitNote=$('visit-note');
   if(visit){
