@@ -4,6 +4,7 @@ import { initTouchInteractions } from './touchHandler.js';
 const SHARE_BASE_URL = 'https://notopened.com/quiz/';
 const STORAGE_KEY = 'notopened.quiz.progress.v1';
 const DAILY_KEY = 'notopened.quiz.daily.v1';
+const CHALLENGE_KEY = 'notopened.quiz.challenge.v1';
 const ROUND_SIZE = 5;
 const CYCLE_SIZE = quizData.length;
 
@@ -11,6 +12,7 @@ const progress = loadProgress();
 const activeCategory = resolveCategory();
 const dailyMode = resolveDailyMode();
 const dailyDate = kstDateKey();
+const challenge = resolveChallenge();
 let round = [];
 let roundCycleReset = false;
 let currentIdx = 0;
@@ -131,6 +133,44 @@ function resolveDailyMode() {
   }
 }
 
+/* 친구가 보낸 도전장: ?daily=1&ch=점수&t=문항수 (점수는 결과 공유 링크에 실린다) */
+function resolveChallenge() {
+  let fromUrl = null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const rawScore = params.get('ch');
+    if (rawScore !== null && rawScore !== '') {
+      const s = Number(rawScore);
+      const t = Number(params.get('t'));
+      const total = Number.isFinite(t) && t >= 1 && t <= 20 ? Math.floor(t) : ROUND_SIZE;
+      if (Number.isFinite(s) && s >= 0 && Math.floor(s) <= total) {
+        fromUrl = { score: Math.floor(s), total };
+      }
+    }
+  } catch (e) { /* URL 파싱 실패는 도전장 없음으로 처리 */ }
+
+  try {
+    if (fromUrl) {
+      const record = { score: fromUrl.score, total: fromUrl.total, date: kstDateKey() };
+      sessionStorage.setItem(CHALLENGE_KEY, JSON.stringify(record));
+      return record;
+    }
+    const saved = JSON.parse(sessionStorage.getItem(CHALLENGE_KEY) || 'null');
+    if (saved && typeof saved.score === 'number' && saved.date === kstDateKey()) {
+      const total = Number.isFinite(Number(saved.total)) && Number(saved.total) >= 1 ? Number(saved.total) : ROUND_SIZE;
+      return { score: saved.score, total, date: saved.date };
+    }
+  } catch (e) { /* 사생활 보호 모드에서는 URL 값만 사용 */ }
+
+  return fromUrl ? { ...fromUrl, date: kstDateKey() } : null;
+}
+
+function challengeCompareLine(friendScore, myScore) {
+  if (myScore > friendScore) return '내가 이겼어요! 🏅';
+  if (myScore === friendScore) return '동점이에요 🤝';
+  return '한 번 더 도전해 볼까요?';
+}
+
 function hashString(str) {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < str.length; i++) {
@@ -241,10 +281,50 @@ function renderDailyCard() {
   }
 }
 
+/* 친구 도전장 카드: 친구 점수를 보여 주고 같은 5문항으로 안내한다. */
+function renderChallengeCard() {
+  const card = document.getElementById('challengeCard');
+  if (!card) return;
+  if (!challenge || challenge.date !== dailyDate) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  const dateEl = document.getElementById('challengeDate');
+  if (dateEl) dateEl.textContent = kstDateLabel(dailyDate);
+  const desc = document.getElementById('challengeDesc');
+  const start = document.getElementById('challengeStart');
+  const mine = todayDailyEntry();
+  const myScore = mine && typeof mine.score === 'number' ? mine.score : null;
+  const href = `?daily=1&ch=${challenge.score}&t=${challenge.total}`;
+
+  if (myScore !== null) {
+    if (desc) desc.textContent = `친구 ${challenge.score}점 · 나 ${myScore}점 — ${challengeCompareLine(challenge.score, myScore)}`;
+    if (start) {
+      start.hidden = false;
+      start.textContent = '같은 5문항 다시 풀기 →';
+      start.href = href;
+    }
+    card.classList.add('done');
+    return;
+  }
+
+  card.classList.remove('done');
+  if (start) {
+    start.hidden = false;
+    start.href = href;
+  }
+  if (dailyMode) {
+    if (desc) desc.textContent = `친구 기록 ${challenge.score} / ${challenge.total}점 · 지금 같은 5문항을 푸는 중이에요`;
+    if (start) start.hidden = true;
+  } else if (desc) {
+    desc.textContent = `친구가 오늘의 ${challenge.total}문항에서 ${challenge.score}점을 받았어요. 같은 문제로 너도 도전해 보세요.`;
+  }
+}
+
 function setupDailyMode() {
   if (!dailyMode) return;
   const nav = document.querySelector('.cat-nav');
-  if (nav) nav.style.display = 'none';
   const notice = document.getElementById('filterNotice');
   if (notice) notice.hidden = true;
   const sub = document.querySelector('header[role="banner"] p');
@@ -352,6 +432,7 @@ export function initApp() {
   renderStats();
   renderFilterNotice();
   renderDailyCard();
+  renderChallengeCard();
   setupEventListeners();
 
   if (roundCycleReset) {
@@ -617,6 +698,7 @@ function showResults() {
   if (dailyMode) saveDailyResult();
   renderDailyBox(prevDaily);
   renderWrongNotes();
+  renderChallengeCard();
 }
 
 function renderDailyBox(prevEntry) {
@@ -638,6 +720,9 @@ function renderDailyBox(prevEntry) {
     + `<span class="daily-result-score">${score} / ${round.length}점</span>`
     + `<span class="daily-result-note">${note}${streak > 1 ? ` · 🔥 ${streak}일 연속 참여` : ''}</span>`
     + `<span class="daily-result-next">내일(${kstDateLabel(shiftDateKey(dailyDate, 1))}) 0시에 새 5문항이 열립니다</span>`;
+  if (challenge && challenge.date === dailyDate) {
+    box.innerHTML += `<span class="challenge-result">💌 친구 ${challenge.score}점 · 나 ${score}점 — ${challengeCompareLine(challenge.score, score)}</span>`;
+  }
 }
 
 function escapeHtml(text) {
@@ -779,7 +864,7 @@ function resultComment() {
 function sharePayload() {
   const rankTitleElem = document.getElementById('rankTitle');
   const rank = rankTitleElem ? rankTitleElem.textContent : '상식 퀴즈 도전자';
-  const url = dailyMode ? `${SHARE_BASE_URL}?daily=1` : shareUrl();
+  const url = dailyMode ? `${SHARE_BASE_URL}?daily=1&ch=${score}&t=${round.length}` : shareUrl();
   const streakLine = progress.streakDays > 1 ? `\n🔥 연속 ${progress.streakDays}일째 도전 중!` : '';
   const head = dailyMode
     ? `[notopened 상식 퀴즈] ${kstDateLabel(dailyDate)} 오늘의 챌린지 — ${round.length}문제 중 ${score}문제를 맞췄습니다!`
@@ -790,8 +875,8 @@ function sharePayload() {
     url,
     comment: resultComment(),
     dateLabel: dailyMode ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '',
-    nativeShareText: `${head}\n나의 등급: ${rank}${streakLine}\n지금 바로 도전해보세요! ${tag}`,
-    clipboardShareText: `${head}\n나의 등급: ${rank}${streakLine}\n도전하기 👉 ${url}\n${tag}`
+    nativeShareText: `${head}\n나의 등급: ${rank}${streakLine}\n${dailyMode ? '같은 5문항, 너는 몇 점일까? 👉' : '지금 바로 도전해보세요!'} ${tag}`,
+    clipboardShareText: `${head}\n나의 등급: ${rank}${streakLine}\n${dailyMode ? '같은 5문항, 너는 몇 점일까? 👉' : '도전하기 👉'} ${url}\n${tag}`
   };
 }
 
