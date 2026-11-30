@@ -963,6 +963,10 @@ header p {
 .challenge-card .daily-badge { color: #fbcfe8; }
 .challenge-card.done { border-color: rgba(34, 197, 94, 0.6); background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), #1e293b); }
 .challenge-card.done .daily-badge { color: #bbf7d0; }
+/* 출제일이 지난 도전장: 점수 비교 없이 오늘 챌린지로 안내 */
+.challenge-card.stale { border-color: rgba(148, 163, 184, 0.55); background: linear-gradient(135deg, rgba(148, 163, 184, 0.16), #1e293b); }
+.challenge-card.stale .daily-badge { color: #e2e8f0; }
+.challenge-card.stale .challenge-start { background: #38bdf8; color: #082f49; }
 .challenge-start { background: #f472b6; color: #2b0b19; }
 .challenge-result {
   margin-top: 7px;

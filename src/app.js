@@ -7,6 +7,8 @@ const DAILY_KEY = 'notopened.quiz.daily.v1';
 const CHALLENGE_KEY = 'notopened.quiz.challenge.v1';
 const ROUND_SIZE = 5;
 const CYCLE_SIZE = quizData.length;
+/* 도전장 링크의 출제일 형식 (KST YYYY-MM-DD) */
+const CHALLENGE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const progress = loadProgress();
 const activeCategory = resolveCategory();
@@ -133,7 +135,16 @@ function resolveDailyMode() {
   }
 }
 
-/* 친구가 보낸 도전장: ?daily=1&ch=점수&t=문항수 (점수는 결과 공유 링크에 실린다) */
+/* 친구가 보낸 도전장: ?daily=1&ch=점수&t=문항수&d=출제일(KST YYYY-MM-DD). d가 없는 예전 링크도 받는다. */
+/* 링크에 적힌 출제일이 실제 달력 날짜인지 확인한다. */
+function validChallengeDate(value) {
+  if (!CHALLENGE_DATE_RE.test(String(value || ''))) return null;
+  const parts = String(value).split('-').map(Number);
+  const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  const real = d.getUTCFullYear() === parts[0] && d.getUTCMonth() === parts[1] - 1 && d.getUTCDate() === parts[2];
+  return real ? String(value) : null;
+}
+
 function resolveChallenge() {
   let fromUrl = null;
   try {
@@ -144,25 +155,26 @@ function resolveChallenge() {
       const t = Number(params.get('t'));
       const total = Number.isFinite(t) && t >= 1 && t <= 20 ? Math.floor(t) : ROUND_SIZE;
       if (Number.isFinite(s) && s >= 0 && Math.floor(s) <= total) {
-        fromUrl = { score: Math.floor(s), total };
+        // 출제일이 없는 예전 링크는 date=null로 두고 오늘 챌린지로만 안내한다.
+        fromUrl = { score: Math.floor(s), total, date: validChallengeDate(params.get('d')) };
       }
     }
   } catch (e) { /* URL 파싱 실패는 도전장 없음으로 처리 */ }
 
   try {
     if (fromUrl) {
-      const record = { score: fromUrl.score, total: fromUrl.total, date: kstDateKey() };
+      const record = { score: fromUrl.score, total: fromUrl.total, date: fromUrl.date };
       sessionStorage.setItem(CHALLENGE_KEY, JSON.stringify(record));
       return record;
     }
     const saved = JSON.parse(sessionStorage.getItem(CHALLENGE_KEY) || 'null');
-    if (saved && typeof saved.score === 'number' && saved.date === kstDateKey()) {
+    if (saved && typeof saved.score === 'number') {
       const total = Number.isFinite(Number(saved.total)) && Number(saved.total) >= 1 ? Number(saved.total) : ROUND_SIZE;
-      return { score: saved.score, total, date: saved.date };
+      return { score: saved.score, total, date: validChallengeDate(saved.date) };
     }
   } catch (e) { /* 사생활 보호 모드에서는 URL 값만 사용 */ }
 
-  return fromUrl ? { ...fromUrl, date: kstDateKey() } : null;
+  return fromUrl;
 }
 
 function challengeCompareLine(friendScore, myScore) {
@@ -281,22 +293,46 @@ function renderDailyCard() {
   }
 }
 
-/* 친구 도전장 카드: 친구 점수를 보여 주고 같은 5문항으로 안내한다. */
+/* 친구 도전장 카드: 같은 출제일일 때만 점수를 비교하고, 지난 링크는 오늘 챌린지로 안내한다. */
 function renderChallengeCard() {
   const card = document.getElementById('challengeCard');
   if (!card) return;
-  if (!challenge || challenge.date !== dailyDate) {
+  if (!challenge) {
     card.hidden = true;
     return;
   }
-  card.hidden = false;
+  const badgeEl = document.getElementById('challengeBadge');
   const dateEl = document.getElementById('challengeDate');
-  if (dateEl) dateEl.textContent = kstDateLabel(dailyDate);
   const desc = document.getElementById('challengeDesc');
   const start = document.getElementById('challengeStart');
+
+  if (challenge.date !== dailyDate) {
+    // 출제일이 다른(또는 없는) 도전장: 다른 5문항의 점수를 비교하지 않는다.
+    card.hidden = false;
+    card.classList.add('stale');
+    card.classList.remove('done');
+    if (badgeEl) badgeEl.textContent = challenge.date ? '💌 지난 챌린지 도전장' : '💌 예전 도전장 (출제일 없음)';
+    if (dateEl) dateEl.textContent = challenge.date ? kstDateLabel(challenge.date) : '';
+    if (desc) {
+      desc.textContent = challenge.date
+        ? `친구가 ${kstDateLabel(challenge.date)} 챌린지에서 ${challenge.total}문항 중 ${challenge.score}점을 받았어요. 그날의 문항은 지나서 점수를 나란히 볼 수 없으니, 오늘의 새 5문항으로 같은 방식으로 겨뤄 보세요.`
+        : '출제일이 적히지 않은 예전 도전장이라 오늘 챌린지와 점수를 비교할 수 없어요. 오늘의 새 5문항으로 겨뤄 보세요.';
+    }
+    if (start) {
+      start.hidden = false;
+      start.textContent = '오늘의 5문항 도전 →';
+      start.href = '?daily=1';
+    }
+    return;
+  }
+
+  card.hidden = false;
+  card.classList.remove('stale');
+  if (badgeEl) badgeEl.textContent = '💌 친구가 보낸 오늘의 챌린지';
+  if (dateEl) dateEl.textContent = kstDateLabel(dailyDate);
   const mine = todayDailyEntry();
   const myScore = mine && typeof mine.score === 'number' ? mine.score : null;
-  const href = `?daily=1&ch=${challenge.score}&t=${challenge.total}`;
+  const href = `?daily=1&ch=${challenge.score}&t=${challenge.total}&d=${challenge.date}`;
 
   if (myScore !== null) {
     if (desc) desc.textContent = `친구 ${challenge.score}점 · 나 ${myScore}점 — ${challengeCompareLine(challenge.score, myScore)}`;
@@ -864,7 +900,7 @@ function resultComment() {
 function sharePayload() {
   const rankTitleElem = document.getElementById('rankTitle');
   const rank = rankTitleElem ? rankTitleElem.textContent : '상식 퀴즈 도전자';
-  const url = dailyMode ? `${SHARE_BASE_URL}?daily=1&ch=${score}&t=${round.length}` : shareUrl();
+  const url = dailyMode ? `${SHARE_BASE_URL}?daily=1&ch=${score}&t=${round.length}&d=${dailyDate}` : shareUrl();
   const streakLine = progress.streakDays > 1 ? `\n🔥 연속 ${progress.streakDays}일째 도전 중!` : '';
   const head = dailyMode
     ? `[notopened 상식 퀴즈] ${kstDateLabel(dailyDate)} 오늘의 챌린지 — ${round.length}문제 중 ${score}문제를 맞췄습니다!`
