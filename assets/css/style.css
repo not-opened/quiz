@@ -955,6 +955,25 @@ header p {
 }
 .daily-start:active { transform: scale(0.99); }
 
+/* 오늘의 챌린지를 아직 풀기 전에 친구에게 먼저 보내는 초대 버튼 */
+.daily-invite {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border: 1px solid rgba(244, 114, 182, 0.55);
+  border-radius: 11px;
+  background: rgba(244, 114, 182, 0.12);
+  color: #fbcfe8;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-align: center;
+  word-break: keep-all;
+  cursor: pointer;
+}
+.daily-invite:active { transform: scale(0.99); }
+
 /* 친구가 보낸 도전장(?daily=1&ch=점수) */
 .challenge-card {
   border-color: rgba(244, 114, 182, 0.6);
@@ -1064,6 +1083,14 @@ header p {
   text-decoration: none;
   word-break: keep-all;
 }
+/* 같은 .wrong-retry 모양을 버튼(오답 복습 시작)으로 쓸 때의 초기화 */
+button.wrong-retry {
+  width: 100%;
+  font-family: inherit;
+  line-height: 1.45;
+  cursor: pointer;
+}
+button.wrong-retry:active { transform: scale(0.99); }
 .daily-free-link { background: #334155; color: #f8fafc; }
 
 .daily-streak {

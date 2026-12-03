@@ -23,6 +23,7 @@ let answered = false;
 let wrongAnswers = [];
 let combo = 0;
 let maxCombo = 0;
+let retryMode = false;
 
 /* ---------------------------------------------------------------- 상태 저장 */
 
@@ -409,6 +410,7 @@ function shuffle(list) {
 }
 
 function startRound() {
+  retryMode = false;
   roundCycleReset = false;
   wrongAnswers = [];
   combo = 0;
@@ -448,6 +450,36 @@ function startRound() {
   score = 0;
   answered = false;
   saveProgress();
+}
+
+/* 오답 복습: 이번 세트에서 틀린 문항만 모아 그 자리에서 다시 푼다. */
+function startRetryRound(ids) {
+  const wanted = [...new Set((ids || []).map(String).filter(Boolean))];
+  const pool = wanted.map(id => quizData.find(q => q.id === id)).filter(Boolean);
+  if (pool.length === 0) {
+    showToast('복습할 문항을 찾지 못했습니다.');
+    return;
+  }
+  retryMode = true;
+  roundCycleReset = false;
+  round = pool.slice(0, ROUND_SIZE);
+  currentIdx = 0;
+  score = 0;
+  answered = false;
+  combo = 0;
+  maxCombo = 0;
+  wrongAnswers = [];
+  const resultCard = document.getElementById('resultCard');
+  const quizCard = document.getElementById('quizCard');
+  if (resultCard) resultCard.classList.remove('show');
+  if (quizCard) {
+    quizCard.style.display = 'block';
+    try { quizCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* 구버전 브라우저는 무시 */ }
+  }
+  renderQuestion();
+  renderStats();
+  renderFilterNotice();
+  showToast(`🔁 오답 복습 — 틀린 ${round.length}문항을 다시 풉니다`);
 }
 
 function cycleResetMessage() {
@@ -500,6 +532,13 @@ function renderCatChips() {
 function renderFilterNotice() {
   const box = document.getElementById('filterNotice');
   if (!box) return;
+  if (retryMode) {
+    box.hidden = false;
+    box.innerHTML = '<span class="filter-tag">🔁 오답 복습</span>'
+      + `<span class="filter-sub">틀린 ${round.length}문항 다시 풀기</span>`
+      + '<a class="filter-link" href="./">복습 그만두기 →</a>';
+    return;
+  }
   if (!activeCategory) {
     box.hidden = true;
     box.innerHTML = '';
@@ -720,10 +759,17 @@ function showResults() {
     if (rankDesc) rankDesc.textContent = '새로운 지식을 채우는 재미를 느껴보세요. 다음 세트도 도전!';
   }
 
-  // 최고 점수 갱신 (세트 정답률 기준)
+  if (retryMode) {
+    if (rankTitle) rankTitle.textContent = score === full ? '🔁 오답 복습 완료 — 모두 정답!' : '🔁 오답 복습 결과';
+    if (rankDesc) rankDesc.textContent = score === full
+      ? '틀렸던 문항을 이번에 모두 맞혔습니다. 이제 내 상식이 됐어요.'
+      : `${full - score}문항이 아직 헷갈립니다. 해설을 다시 읽고 한 번 더 복습해 보세요.`;
+  }
+
+  // 최고 점수 갱신 (세트 정답률 기준) — 오답 복습은 세트 구성이 달라 최고 점수에서 제외
   const rate = full ? score / full : 0;
   const bestRate = progress.bestRound ? progress.bestScore / progress.bestRound : -1;
-  if (rate > bestRate) {
+  if (!retryMode && rate > bestRate) {
     progress.bestScore = score;
     progress.bestRound = full;
   }
@@ -731,7 +777,7 @@ function showResults() {
   saveProgress();
   renderStats();
   renderResultStats();
-  if (dailyMode) saveDailyResult();
+  if (dailyMode && !retryMode) saveDailyResult();
   renderDailyBox(prevDaily);
   renderWrongNotes();
   renderChallengeCard();
@@ -740,7 +786,7 @@ function showResults() {
 function renderDailyBox(prevEntry) {
   const box = document.getElementById('dailyResult');
   if (!box) return;
-  if (!dailyMode) {
+  if (!dailyMode || retryMode) {
     box.hidden = true;
     box.innerHTML = '';
     return;
@@ -795,9 +841,16 @@ function renderWrongNotes() {
   const retry = weakSlug
     ? `<a class="wrong-retry" href="?cat=${weakSlug}">🎯 약점 주제 ‘${escapeHtml(categoryLabel(weakSlug))}’ ${byCat[weakSlug]}문항 틀림 · 이 주제로 재도전 →</a>`
     : '';
+  const retryIds = wrongAnswers.map(w => w.id).join(',');
+  const reviewBtn = `<button class="wrong-retry wrong-retry-btn" id="wrongRetryBtn" type="button" data-ids="${escapeHtml(retryIds)}">🔁 틀린 ${wrongAnswers.length}문항만 다시 풀기</button>`;
 
   box.innerHTML = `<div class="wrong-head"><strong>🗒️ 오답 노트</strong><span class="wrong-sub">틀린 ${wrongAnswers.length}문항의 해설을 펼쳐 보세요</span></div>`
-    + items + retry;
+    + items + reviewBtn + retry;
+
+  const reviewEl = document.getElementById('wrongRetryBtn');
+  if (reviewEl) {
+    reviewEl.addEventListener('click', () => startRetryRound((reviewEl.dataset.ids || '').split(',')));
+  }
 }
 
 function renderResultStats() {
@@ -810,8 +863,9 @@ function renderResultStats() {
     : 0;
 
   if (box) {
-    const cycleLabel = dailyMode ? '📅 오늘의 챌린지' : `🎯 ${activeCategory ? '이 주제' : '이번 순환'}`;
-    const cycleValue = dailyMode ? `${score} / ${round.length}점` : `${solved} / ${pool.length}문항`;
+    const cycleLabel = retryMode ? '🔁 오답 복습' : dailyMode ? '📅 오늘의 챌린지' : `🎯 ${activeCategory ? '이 주제' : '이번 순환'}`;
+    const cycleValue = retryMode ? `${score} / ${round.length}문항`
+      : dailyMode ? `${score} / ${round.length}점` : `${solved} / ${pool.length}문항`;
     box.innerHTML = `
       <div class="result-stat"><span class="k">🔥 연속 도전</span><span class="v">${progress.streakDays}일</span></div>
       <div class="result-stat"><span class="k">📚 누적 풀이</span><span class="v">${progress.totalAnswered}문제 · ${accuracy}%</span></div>
@@ -825,8 +879,12 @@ function renderResultStats() {
   const freeLink = document.getElementById('dailyFreeLink');
   if (freeLink) freeLink.style.display = dailyMode ? 'block' : 'none';
   if (nextSetBtn) {
-    nextSetBtn.style.display = dailyMode ? 'none' : 'block';
-    if (remaining === 0) {
+    nextSetBtn.style.display = (dailyMode && !retryMode) ? 'none' : 'block';
+    if (retryMode) {
+      nextSetBtn.textContent = activeCategory
+        ? `⚡ ‘${categoryLabel(activeCategory)}’ 다른 5문항 도전`
+        : '⚡ 다음 5문항 도전';
+    } else if (remaining === 0) {
       nextSetBtn.textContent = activeCategory
         ? `✨ ‘${categoryLabel(activeCategory)}’ 새 순환 시작하기`
         : `✨ 새 순환 시작하기 (${CYCLE_SIZE}문항)`;
@@ -899,21 +957,57 @@ function resultComment() {
 
 function sharePayload() {
   const rankTitleElem = document.getElementById('rankTitle');
-  const rank = rankTitleElem ? rankTitleElem.textContent : '상식 퀴즈 도전자';
-  const url = dailyMode ? `${SHARE_BASE_URL}?daily=1&ch=${score}&t=${round.length}&d=${dailyDate}` : shareUrl();
+  const rank = retryMode
+    ? `오답 복습 ${score}/${round.length}`
+    : (rankTitleElem ? rankTitleElem.textContent : '상식 퀴즈 도전자');
+  const dailyShare = dailyMode && !retryMode;
+  const url = dailyShare ? `${SHARE_BASE_URL}?daily=1&ch=${score}&t=${round.length}&d=${dailyDate}` : shareUrl();
   const streakLine = progress.streakDays > 1 ? `\n🔥 연속 ${progress.streakDays}일째 도전 중!` : '';
-  const head = dailyMode
+  const head = dailyShare
     ? `[notopened 상식 퀴즈] ${kstDateLabel(dailyDate)} 오늘의 챌린지 — ${round.length}문제 중 ${score}문제를 맞췄습니다!`
     : `[notopened 상식 퀴즈] ${round.length}문제 중 ${score}문제를 맞췄습니다!`;
-  const tag = dailyMode ? '#notopened #상식퀴즈 #오늘의챌린지' : '#notopened #상식퀴즈';
+  const tag = dailyShare ? '#notopened #상식퀴즈 #오늘의챌린지' : '#notopened #상식퀴즈';
   return {
-    title: dailyMode ? `${kstDateLabel(dailyDate)} 오늘의 상식 챌린지` : 'notopened 1일 1상식 두뇌 퀴즈',
+    title: dailyShare ? `${kstDateLabel(dailyDate)} 오늘의 상식 챌린지` : 'notopened 1일 1상식 두뇌 퀴즈',
     url,
     comment: resultComment(),
-    dateLabel: dailyMode ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '',
-    nativeShareText: `${head}\n나의 등급: ${rank}${streakLine}\n${dailyMode ? '같은 5문항, 너는 몇 점일까? 👉' : '지금 바로 도전해보세요!'} ${tag}`,
-    clipboardShareText: `${head}\n나의 등급: ${rank}${streakLine}\n${dailyMode ? '같은 5문항, 너는 몇 점일까? 👉' : '도전하기 👉'} ${url}\n${tag}`
+    dateLabel: dailyShare ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '',
+    nativeShareText: `${head}\n나의 등급: ${rank}${streakLine}\n${dailyShare ? '같은 5문항, 너는 몇 점일까? 👉' : '지금 바로 도전해보세요!'} ${tag}`,
+    clipboardShareText: `${head}\n나의 등급: ${rank}${streakLine}\n${dailyShare ? '같은 5문항, 너는 몇 점일까? 👉' : '도전하기 👉'} ${url}\n${tag}`
   };
+}
+
+/* 오늘의 챌린지 초대: 아직 풀지 않은 사람도 친구에게 같은 5문항을 먼저 보낼 수 있다. */
+function dailyInvitePayload() {
+  const url = `${SHARE_BASE_URL}?daily=1`;
+  return {
+    title: `${kstDateLabel(dailyDate)} 오늘의 상식 챌린지`,
+    url,
+    nativeShareText: `[notopened 상식 퀴즈] 오늘의 5문항 같이 풀자!\n같은 날에는 누구에게나 같은 5문항이 나옵니다.\n15초면 끝나요 👉 #notopened #상식퀴즈 #오늘의챌린지`,
+    clipboardShareText: `[notopened 상식 퀴즈] 오늘의 5문항 같이 풀자!\n같은 날에는 누구에게나 같은 5문항이 나옵니다.\n15초면 끝나요 👉 ${url}\n#notopened #상식퀴즈 #오늘의챌린지`
+  };
+}
+
+async function shareDailyInvite() {
+  const payload = dailyInvitePayload();
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: payload.title, text: payload.nativeShareText, url: payload.url });
+      showToast('친구에게 초대 링크를 보냈습니다!');
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(payload.clipboardShareText).then(() => {
+      showToast('초대 문구를 복사했어요. 카톡에 붙여넣기 해주세요');
+    }).catch(() => {
+      fallbackCopyText(payload.clipboardShareText);
+    });
+  } else {
+    fallbackCopyText(payload.clipboardShareText);
+  }
 }
 
 function roundRectPath(ctx, x, y, w, h, r) {
@@ -1103,7 +1197,7 @@ export async function shareResult() {
 
 export async function saveResultImage() {
   const total = round.length || 5;
-  const file = await createResultImageFile(score, total, resultComment(), dailyMode ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '');
+  const file = await createResultImageFile(score, total, resultComment(), (dailyMode && !retryMode) ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '');
   if (!file) {
     showToast('결과 이미지를 만들지 못했습니다.');
     return;
@@ -1200,6 +1294,9 @@ function setupEventListeners() {
 
   const saveResultBtn = document.getElementById('saveResultBtn');
   if (saveResultBtn) saveResultBtn.addEventListener('click', saveResultImage);
+
+  const inviteBtn = document.getElementById('dailyInvite');
+  if (inviteBtn) inviteBtn.addEventListener('click', shareDailyInvite);
 }
 
 if (typeof window !== 'undefined') {
@@ -1216,4 +1313,6 @@ if (typeof window !== 'undefined') {
   window.saveResultImage = saveResultImage;
   window.createResultImageFile = createResultImageFile;
   window.showToast = showToast;
+  window.startRetryRound = startRetryRound;
+  window.shareDailyInvite = shareDailyInvite;
 }
