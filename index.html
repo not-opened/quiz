@@ -142,9 +142,23 @@
 .daily-start,.option-btn{min-height:48px;font-size:1rem;line-height:1.45}
 .question-text{line-height:1.4}
 .more-card p,.web-card-body p{font-size:.875rem;line-height:1.45}
+/* 상시 노출 가이드/FAQ와 결과 하단 재생목록 */
+.guide-notes,#resultCard .yt-playlist{margin:4px 0 0;padding:16px 16px 18px;border:1px solid var(--border);border-radius:14px;background:var(--card-bg);color:var(--text-main);text-align:left}
+.guide-notes h2,#resultCard .yt-playlist h3{margin:0 0 8px;font-size:1.02rem;line-height:1.35}
+.guide-notes h3{margin:14px 0 6px;font-size:.94rem}
+.guide-notes p,.guide-notes li{font-size:.875rem;line-height:1.6;color:var(--text-muted)}
+.guide-notes p{margin:0 0 9px}
+.guide-notes ul{margin:0;padding-left:1.1em}
+.guide-notes li{margin:0 0 6px}
+.guide-notes strong{color:var(--text-main)}
+#resultCard .yt-playlist p{font-size:.875rem;line-height:1.55;color:var(--text-muted);margin:0 0 10px}
+.yt-playlist-links{display:flex;flex-wrap:wrap;gap:8px}
+.yt-playlist-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid var(--border);border-radius:10px;background:#0f172a;color:var(--accent);font-size:.875rem;font-weight:700;text-decoration:none;line-height:1.3}
+.yt-playlist-links a:hover,.yt-playlist-links a:focus-visible{border-color:var(--accent)}
 @media(max-width:440px){body{padding-inline:12px}.container{gap:10px}}
 </style>
 <script defer src="/assets/page-views.js" data-counter="https://notopened-page-views.notopened.workers.dev/count"></script>
+<link rel="stylesheet" href="/quiz/trust-footer.css">
 </head>
 <body>
 
@@ -156,8 +170,8 @@
       </svg>
       <span class="brand-name">notopened</span>
     </a>
-    <!-- 상단: 무료운세 상담, 유튜브 쇼츠 -->
-    <a id="top-fortune-consult" class="yt-banner" href="/fortune/consult/" style="border-color:#ad9860;background:linear-gradient(135deg,#3b3428,#1e293b);color:#fff0c7;min-height:44px"><span aria-hidden="true">✉</span><span>무료 운세·꿈풀이 상담 신청</span><span aria-hidden="true">→</span></a>
+    <!-- 상단: 퀴즈 유튜브 재생목록 -->
+    <a id="top-quiz-playlist" class="yt-banner" href="https://www.youtube.com/watch?v=_P0JbypRIug&amp;list=PLHooM0lsEB1c" target="_blank" rel="noopener noreferrer" aria-label="유튜브 퀴즈 정주행 재생목록 (새 탭)"><span aria-hidden="true">📺</span><span>유튜브에서 퀴즈 정주행 — 한 번에 몰아보기</span><span aria-hidden="true">→</span></a>
     <a class="yt-banner" href="https://www.youtube.com/@notopened" target="_blank" rel="noopener noreferrer" aria-label="notopened 공식 유튜브 채널 (새 탭)"><span class="yt-play" aria-hidden="true">▶</span><span>notopened 공식 유튜브 — 매일 30초 쇼츠 보러가기</span><span class="yt-arrow" aria-hidden="true">→</span></a>
 
     <header role="banner">
@@ -253,6 +267,16 @@
       <a class="next-btn daily-free-link" id="dailyFreeLink" style="display:none; margin-top:8px; text-align:center; text-decoration:none;" href="./">🎲 자유 모드로 다른 5문항 더 풀기</a>
       <button class="next-btn btn-secondary" id="restartBtn" style="display:block; margin-top:8px;" type="button">🔄 이번 세트 다시 도전하기</button>
 
+      <!-- 결과 화면 하단: 유튜브 퀴즈 재생목록 -->
+      <section class="yt-playlist" aria-labelledby="ytPlaylistTitle">
+        <h3 id="ytPlaylistTitle">🎬 영상으로 한 문제 더</h3>
+        <p>같은 퀴즈를 영상으로 이어서 풀어 보세요.</p>
+        <div class="yt-playlist-links">
+          <a href="https://www.youtube.com/watch?v=dV662akcHcQ&amp;list=PLa36iA8DMfmE" target="_blank" rel="noopener noreferrer">🔍 확대 사진 퀴즈</a>
+          <a href="https://www.youtube.com/watch?v=_P0JbypRIug&amp;list=PLHooM0lsEB1c" target="_blank" rel="noopener noreferrer">📺 퀴즈 정주행</a>
+        </div>
+      </section>
+
       <!-- Cross Promotion Section -->
       <nav class="cross-promo" aria-label="notopened의 다른 콘텐츠">
         <h3>notopened의 다른 콘텐츠</h3>
@@ -307,11 +331,21 @@
       <a class="music-link" href="https://www.youtube.com/@across_the_way" target="_blank" rel="noopener noreferrer">건너편 · Across the Way</a>
     </section>
 
+    <!-- 상시 노출 에디토리얼: 이용 가이드 · 출제 배경 · 룰 FAQ (Thin Content 보강) -->
+    <section class="guide-notes" aria-labelledby="quizGuideTitle">
+      <h2 id="quizGuideTitle">퀴즈 이용 가이드</h2>
+      <p>낫오픈드 두뇌 퀴즈는 회원가입 없이 5문항을 풀고 바로 점수를 확인하는 스낵형 상식 퀴즈입니다. 한 세트는 5문항이고, 문항마다 네 개의 보기 중 하나를 고르면 정답과 짧은 해설이 함께 나옵니다. 제한 시간은 없지만 한 세트를 30초 안에 끝내면 스피드 표시가 붙습니다.</p>
+      <p>문제는 한국사·세계사, 생활 과학, 언어와 문화, 스포츠와 예술 같은 갈래에서 섞여 나옵니다. 매일 자정에 ‘오늘의 5문항’이 새로 정해지고 같은 날에는 누구에게나 같은 문제가 나오기 때문에 친구와 점수를 겨루기 좋습니다. 틀린 문항은 결과 화면의 오답 노트에 남아 해설을 다시 읽고 ‘틀린 문항만 다시 풀기’로 복습할 수 있습니다.</p>
+      <h3>자주 묻는 질문</h3>
+      <ul>
+        <li><strong>점수는 어떻게 매기나요?</strong> 5문항 중 맞힌 개수가 그대로 점수가 됩니다. 연속으로 맞히면 콤보 표시가 뜨지만 점수가 더해지지는 않습니다.</li>
+        <li><strong>기록은 어디에 저장되나요?</strong> 연속 도전 일수와 최고 점수는 내 브라우저에만 저장되고 서버로 보내지 않습니다. 브라우저 기록을 지우면 함께 사라집니다.</li>
+        <li><strong>같은 문제가 또 나오나요?</strong> 무작위로 출제되므로 가끔 겹칩니다. 오늘의 5문항은 자정에 한 번만 바뀝니다.</li>
+        <li><strong>친구에게 문제를 보낼 수 있나요?</strong> 결과 화면의 ‘링크 공유’로 그 세트의 도전장을 보낼 수 있습니다. 링크에는 점수와 출제일만 담기고 이름은 담기지 않습니다.</li>
+      </ul>
+    </section>
+
     <footer class="portal-footer">
-      <div class="footer-links">
-        <a href="./privacy.html" class="footer-link">개인정보처리방침</a>
-        <a href="https://www.youtube.com/@notopened" class="footer-link" target="_blank" rel="noopener noreferrer">YouTube</a>
-      </div>
       <p>하단 제휴 배너는 쿠팡 파트너스 활동입니다.</p>
       <p>&copy; 2026 notopened AI ENTERPRISE. All rights reserved.</p>
     </footer>
@@ -358,5 +392,18 @@
     } catch (e) { /* 배너를 그리지 못하면 영역도 숨김 유지 */ }
   })();
   </script>
+<!-- notopened 표준 신뢰 푸터 (4종) -->
+<footer class="trust-footer" aria-label="사이트 신뢰 안내">
+  <nav aria-label="사이트 안내">
+    <a href="/about/">소개</a>
+    <a href="/privacy/">개인정보처리방침</a>
+    <a href="/terms/">이용약관</a>
+    <a href="/contact/">문의</a>
+  </nav>
+  <nav class="trust-footer-channels" aria-label="공식 채널">
+    <a href="https://www.youtube.com/@notopened" target="_blank" rel="noopener noreferrer">유튜브 @notopened</a>
+    <a href="https://blog.naver.com/penta309" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
+  </nav>
+</footer>
 </body>
 </html>

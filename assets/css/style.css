@@ -850,9 +850,14 @@ header p {
   background: #ffffff;
   border-radius: 12px;
   border: 1px solid var(--border);
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
 }
 
 .coupang-slot {
+  margin-left: auto;
+  margin-right: auto;
   transform-origin: top left;
 }
 

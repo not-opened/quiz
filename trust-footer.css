@@ -1,0 +1,39 @@
+/* notopened 표준 신뢰 푸터 (2026-12-05)
+   하위 서비스(퀴즈·바둑/체스/장기·운세·오늘 카드·영문)에 같은 4종 링크를 붙인다.
+   각 사이트의 색 변수를 그대로 쓰므로 어두운 페이지와 밝은 페이지 모두에서 읽힌다. */
+.trust-footer {
+  margin: 26px auto 0;
+  padding: 16px 12px 24px;
+  max-width: 760px;
+  border-top: 1px solid var(--border, var(--line, #334155));
+  color: var(--text-muted, var(--muted, #94a3b8));
+  font-size: 0.8rem;
+  line-height: 1.6;
+  text-align: center;
+  word-break: keep-all;
+}
+.trust-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 4px;
+  margin: 0;
+}
+.trust-footer nav + nav { margin-top: 4px; }
+.trust-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 6px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 6px;
+}
+.trust-footer a:hover,
+.trust-footer a:focus-visible {
+  color: var(--ink, var(--text-main, currentColor));
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.trust-footer .trust-footer-channels { font-size: 0.76rem; opacity: 0.92; }
