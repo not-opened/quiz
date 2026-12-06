@@ -24,6 +24,7 @@ let wrongAnswers = [];
 let combo = 0;
 let maxCombo = 0;
 let retryMode = false;
+let roundLog = [];
 
 /* ---------------------------------------------------------------- 상태 저장 */
 
@@ -413,6 +414,7 @@ function startRound() {
   retryMode = false;
   roundCycleReset = false;
   wrongAnswers = [];
+  roundLog = [];
   combo = 0;
   maxCombo = 0;
   if (dailyMode) {
@@ -469,6 +471,7 @@ function startRetryRound(ids) {
   combo = 0;
   maxCombo = 0;
   wrongAnswers = [];
+  roundLog = [];
   const resultCard = document.getElementById('resultCard');
   const quizCard = document.getElementById('quizCard');
   if (resultCard) resultCard.classList.remove('show');
@@ -596,9 +599,31 @@ function renderEmptyRound() {
   if (questionElem) questionElem.textContent = '지금 풀 수 있는 문항이 없습니다. 위에서 다른 주제를 골라 주세요.';
   if (grid) grid.innerHTML = '';
   if (progressFill) progressFill.style.width = '0%';
-  if (progressBar) progressBar.setAttribute('aria-valuenow', '0');
+  if (progressBar) {
+    progressBar.innerHTML = '';
+    progressBar.setAttribute('aria-valuenow', '0');
+  }
   if (expBox) expBox.className = 'explanation-box';
   if (nextBtn) nextBtn.className = 'next-btn';
+}
+
+/* 진행 바: 문항 수만큼 칸을 나누고, 푼 문항은 정답(초록)·오답(빨강)으로 채운다. */
+function renderProgress() {
+  const bar = document.getElementById('progressBar');
+  if (!bar) return;
+  const total = round.length || ROUND_SIZE;
+  const cells = [];
+  for (let i = 0; i < total; i++) {
+    let cls = 'seg';
+    const rec = roundLog[i];
+    if (rec) cls += rec.correct ? ' seg-correct' : ' seg-wrong';
+    else if (i === currentIdx) cls += ' seg-current';
+    cells.push(`<span class="${cls}"></span>`);
+  }
+  bar.innerHTML = cells.join('');
+  const done = roundLog.length;
+  bar.setAttribute('aria-valuenow', String(Math.round((done / total) * 100)));
+  bar.setAttribute('aria-valuetext', `${total}문항 중 ${done}문항 완료`);
 }
 
 function renderQuestion() {
@@ -612,29 +637,47 @@ function renderQuestion() {
   const categoryElem = document.getElementById('categoryText');
   const counterElem = document.getElementById('counterText');
   const questionElem = document.getElementById('questionText');
-  const progressFill = document.getElementById('progressFill');
-  const progressBar = document.getElementById('progressBar');
 
   if (categoryElem) categoryElem.textContent = q.category;
   if (counterElem) counterElem.textContent = `${currentIdx + 1} / ${round.length}`;
-  if (questionElem) questionElem.textContent = q.question;
-  if (progressFill) progressFill.style.width = `${((currentIdx + 1) / round.length) * 100}%`;
-  if (progressBar) progressBar.setAttribute('aria-valuenow', String(Math.round(((currentIdx + 1) / round.length) * 100)));
+  if (questionElem) {
+    questionElem.textContent = q.question;
+    questionElem.classList.remove('q-enter');
+    void questionElem.offsetWidth;
+    questionElem.classList.add('q-enter');
+  }
+  renderProgress();
+
+  const comboPop = document.getElementById('comboPop');
+  if (comboPop) comboPop.classList.remove('show');
 
   const expBox = document.getElementById('explanationBox');
+  const expHead = document.getElementById('expHead');
   const nextBtn = document.getElementById('nextBtn');
   if (expBox) expBox.className = 'explanation-box';
+  if (expHead) expHead.className = 'exp-head';
   if (nextBtn) nextBtn.className = 'next-btn';
 
   const grid = document.getElementById('optionsGrid');
   if (grid) {
     grid.innerHTML = '';
+    grid.dataset.count = String((q.options || []).length);
     (q.options || []).forEach((opt, idx) => {
       const btn = document.createElement('button');
       btn.className = 'option-btn';
       btn.setAttribute('type', 'button');
       btn.setAttribute('aria-label', `선택지 ${idx + 1}: ${opt}`);
-      btn.textContent = opt;
+      const key = document.createElement('span');
+      key.className = 'opt-key';
+      key.setAttribute('aria-hidden', 'true');
+      key.textContent = String.fromCharCode(65 + idx);
+      const text = document.createElement('span');
+      text.className = 'opt-text';
+      text.textContent = opt;
+      const mark = document.createElement('span');
+      mark.className = 'opt-mark';
+      mark.setAttribute('aria-hidden', 'true');
+      btn.append(key, text, mark);
       btn.onclick = () => selectOption(idx);
       grid.appendChild(btn);
     });
@@ -655,10 +698,13 @@ function selectOption(selectedIdx) {
 
   buttons.forEach((btn, idx) => {
     btn.disabled = true;
+    const mark = btn.querySelector('.opt-mark');
     if (idx === q.answer) {
       btn.classList.add('correct');
+      if (mark) mark.textContent = '✓';
     } else if (idx === selectedIdx) {
       btn.classList.add('wrong');
+      if (mark) mark.textContent = '✕';
     }
   });
 
@@ -684,6 +730,8 @@ function selectOption(selectedIdx) {
     });
   }
 
+  roundLog.push({ slug: q.slug, correct: isCorrect });
+
   // 재방문 기록: 푼 문항 ID · 누적 풀이 · 연속 도전 일수
   if (!progress.solved.includes(q.id)) progress.solved.push(q.id);
   progress.totalAnswered += 1;
@@ -693,17 +741,32 @@ function selectOption(selectedIdx) {
   renderStats();
   renderFilterNotice();
 
+  renderProgress();
+
+  const comboPop = document.getElementById('comboPop');
+  if (comboPop && isCorrect && combo >= 2) {
+    comboPop.textContent = `🔥 ${combo}연속 정답!`;
+    comboPop.classList.add('show');
+    clearTimeout(window._comboPopTimer);
+    window._comboPopTimer = setTimeout(() => comboPop.classList.remove('show'), 1800);
+  }
+
   const expBox = document.getElementById('explanationBox');
+  const expHead = document.getElementById('expHead');
   const expResult = document.getElementById('expResult');
   const expText = document.getElementById('expText');
+  const expSource = document.getElementById('expSource');
+  const expIcon = document.getElementById('expIcon');
 
+  if (expIcon) expIcon.textContent = isCorrect ? '✓' : '✕';
   if (expResult) {
     expResult.textContent = isCorrect
-      ? (combo >= 2 ? `✅ 정답 · 🔥 ${combo}연속` : '✅ 정답')
-      : '❌ 오답';
-    expResult.style.color = isCorrect ? 'var(--correct)' : 'var(--wrong)';
+      ? (combo >= 2 ? `정답 · ${combo}연속` : '정답')
+      : '오답';
   }
-  if (expText) expText.textContent = `${q.explanation} [출처: ${q.source}]`;
+  if (expHead) expHead.className = `exp-head ${isCorrect ? 'exp-correct' : 'exp-wrong'}`;
+  if (expText) expText.textContent = q.explanation;
+  if (expSource) expSource.textContent = `출처: ${q.source}`;
   if (expBox) expBox.classList.add('show');
 
   const nextBtn = document.getElementById('nextBtn');
@@ -725,6 +788,82 @@ export function nextQuestion() {
   } else {
     showResults();
   }
+}
+
+/* ------------------------------------------------------- 두뇌 타입 결과 카드 */
+
+const BRAIN_TYPES = {
+  science: { name: '과학 탐구형', emoji: '🔬' },
+  history: { name: '역사 탐정형', emoji: '🏛️' },
+  world: { name: '지리 탐험형', emoji: '🌍' },
+  health: { name: '건강 지킴형', emoji: '💪' },
+  nature: { name: '자연 관찰형', emoji: '🌿' },
+  life: { name: '생활 지혜형', emoji: '🧰' },
+  tech: { name: '디지털 탐구형', emoji: '💻' }
+};
+
+const BRAIN_LEVELS = [
+  { min: 1, label: 'Lv.5 마스터', note: '이번 세트 전부 정답입니다. 오늘의 두뇌는 최상위권이에요.' },
+  { min: 0.8, label: 'Lv.4 에이스', note: '한 문제만 아쉬웠습니다. 다음 세트에서 만점에 도전해 보세요.' },
+  { min: 0.6, label: 'Lv.3 탐험가', note: '기본기는 충분합니다. 약한 주제 하나만 보완하면 크게 올라갑니다.' },
+  { min: 0.4, label: 'Lv.2 루키', note: '새로 알게 된 것이 많네요. 오답 노트부터 다시 읽어 보세요.' },
+  { min: 0, label: 'Lv.1 스타터', note: '첫걸음이면 충분합니다. 한 세트 더 풀면 감이 잡힙니다.' }
+];
+
+function brainSummary() {
+  if (!roundLog.length) return null;
+  const bySlug = {};
+  roundLog.forEach((r) => {
+    if (!bySlug[r.slug]) bySlug[r.slug] = { total: 0, correct: 0 };
+    bySlug[r.slug].total += 1;
+    if (r.correct) bySlug[r.slug].correct += 1;
+  });
+  const entries = Object.keys(bySlug).map((slug) => {
+    const v = bySlug[slug];
+    return { slug, total: v.total, correct: v.correct, rate: v.correct / v.total };
+  });
+  entries.sort((a, b) => (b.correct - a.correct) || (b.rate - a.rate) || (a.total - b.total));
+  const weakest = entries.slice().sort((a, b) => (a.rate - b.rate) || (b.total - a.total))[0];
+  const top = entries[0];
+  const type = BRAIN_TYPES[top.slug] || { name: '상식 탐구형', emoji: '🧠' };
+  const rate = round.length ? score / round.length : 0;
+  const level = BRAIN_LEVELS.find((l) => rate >= l.min) || BRAIN_LEVELS[BRAIN_LEVELS.length - 1];
+  return { entries, top, weakest, type, level };
+}
+
+function renderBrainCard() {
+  const box = document.getElementById('brainCard');
+  if (!box) return;
+  const brain = brainSummary();
+  if (!brain) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+  const rows = brain.entries.map((e) => {
+    const pct = Math.round((e.correct / e.total) * 100);
+    return `<div class="brain-cat"><span class="brain-cat-name">${escapeHtml(categoryLabel(e.slug))}</span>`
+      + `<span class="brain-cat-track"><i style="width:${pct}%"></i></span>`
+      + `<span class="brain-cat-score">${e.correct}/${e.total}</span></div>`;
+  }).join('');
+  const weakLine = brain.weakest && brain.weakest.rate < 1
+    ? `<a class="brain-weak" href="?cat=${brain.weakest.slug}">약점 ‘${escapeHtml(categoryLabel(brain.weakest.slug))}’ 다시 도전 →</a>`
+    : '<span class="brain-weak brain-weak-done">이번 세트의 모든 주제를 맞혔습니다 🎉</span>';
+  box.hidden = false;
+  box.innerHTML = `<div class="brain-head">`
+    + `<span class="brain-emoji" aria-hidden="true">${brain.type.emoji}</span>`
+    + `<div class="brain-title"><span class="brain-kicker">이번 세트 두뇌 타입</span>`
+    + `<strong class="brain-name">${escapeHtml(brain.type.name)}</strong></div>`
+    + `<span class="brain-level">${escapeHtml(brain.level.label)}</span></div>`
+    + `<div class="brain-cats" aria-label="주제별 정답 수">${rows}</div>`
+    + `<p class="brain-note">${escapeHtml(brain.level.note)}</p>`
+    + weakLine;
+  box.style.setProperty('--brain-color', '#38bdf8');
+}
+
+function brainShareLine() {
+  const brain = brainSummary();
+  return brain ? `${brain.type.name} ${brain.level.label}` : '';
 }
 
 function showResults() {
@@ -766,6 +905,9 @@ function showResults() {
       : `${full - score}문항이 아직 헷갈립니다. 해설을 다시 읽고 한 번 더 복습해 보세요.`;
   }
 
+  const ring = document.querySelector('.score-circle');
+  if (ring && full) ring.style.setProperty('--pct', `${Math.round((score / full) * 100)}%`);
+
   // 최고 점수 갱신 (세트 정답률 기준) — 오답 복습은 세트 구성이 달라 최고 점수에서 제외
   const rate = full ? score / full : 0;
   const bestRate = progress.bestRound ? progress.bestScore / progress.bestRound : -1;
@@ -777,6 +919,7 @@ function showResults() {
   saveProgress();
   renderStats();
   renderResultStats();
+  renderBrainCard();
   if (dailyMode && !retryMode) saveDailyResult();
   renderDailyBox(prevDaily);
   renderWrongNotes();
@@ -963,6 +1106,8 @@ function sharePayload() {
   const dailyShare = dailyMode && !retryMode;
   const url = dailyShare ? `${SHARE_BASE_URL}?daily=1&ch=${score}&t=${round.length}&d=${dailyDate}` : shareUrl();
   const streakLine = progress.streakDays > 1 ? `\n🔥 연속 ${progress.streakDays}일째 도전 중!` : '';
+  const brainLine = retryMode ? '' : brainShareLine();
+  const meLine = `나의 등급: ${rank}${brainLine ? ` · ${brainLine}` : ''}${streakLine}`;
   const head = dailyShare
     ? `[notopened 상식 퀴즈] ${kstDateLabel(dailyDate)} 오늘의 챌린지 — ${round.length}문제 중 ${score}문제를 맞췄습니다!`
     : `[notopened 상식 퀴즈] ${round.length}문제 중 ${score}문제를 맞췄습니다!`;
@@ -972,8 +1117,9 @@ function sharePayload() {
     url,
     comment: resultComment(),
     dateLabel: dailyShare ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '',
-    nativeShareText: `${head}\n나의 등급: ${rank}${streakLine}\n${dailyShare ? '같은 5문항, 너는 몇 점일까? 👉' : '지금 바로 도전해보세요!'} ${tag}`,
-    clipboardShareText: `${head}\n나의 등급: ${rank}${streakLine}\n${dailyShare ? '같은 5문항, 너는 몇 점일까? 👉' : '도전하기 👉'} ${url}\n${tag}`
+    brainLabel: brainLine,
+    nativeShareText: `${head}\n${meLine}\n${dailyShare ? '같은 5문항, 너는 몇 점일까? 👉' : '지금 바로 도전해보세요!'} ${tag}`,
+    clipboardShareText: `${head}\n${meLine}\n${dailyShare ? '같은 5문항, 너는 몇 점일까? 👉' : '도전하기 👉'} ${url}\n${tag}`
   };
 }
 
@@ -1021,7 +1167,7 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawResultImage(ctx, scoreValue, total, comment, dateLabel) {
+function drawResultImage(ctx, scoreValue, total, comment, dateLabel, brainLabel) {
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(0, 0, 1080, 1350);
 
@@ -1090,6 +1236,12 @@ function drawResultImage(ctx, scoreValue, total, comment, dateLabel) {
   ctx.fillStyle = '#e2e8f0';
   ctx.fillText(comment, 540, 900);
 
+  if (brainLabel) {
+    ctx.font = `700 34px ${RESULT_IMAGE_FONT}`;
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillText(brainLabel, 540, 1004);
+  }
+
   ctx.strokeStyle = '#334155';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -1102,7 +1254,7 @@ function drawResultImage(ctx, scoreValue, total, comment, dateLabel) {
   ctx.fillText('notopened.com/quiz', 540, 1248);
 }
 
-export async function createResultImageFile(scoreValue, total, comment, dateLabel) {
+export async function createResultImageFile(scoreValue, total, comment, dateLabel, brainLabel) {
   if (typeof document === 'undefined') return null;
   if (document.fonts && document.fonts.ready) {
     try { await document.fonts.ready; } catch (e) { /* 폰트 대기 실패는 무시 */ }
@@ -1112,7 +1264,7 @@ export async function createResultImageFile(scoreValue, total, comment, dateLabe
   canvas.height = 1350;
   const ctx = canvas.getContext('2d');
   if (!ctx || typeof canvas.toBlob !== 'function') return null;
-  drawResultImage(ctx, scoreValue, total, comment || '오늘의 상식 한 판을 마쳤습니다.', dateLabel || '');
+  drawResultImage(ctx, scoreValue, total, comment || '오늘의 상식 한 판을 마쳤습니다.', dateLabel || '', brainLabel || '');
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob || typeof File !== 'function') return null;
   return new File([blob], 'notopened-quiz-result.png', { type: 'image/png' });
@@ -1173,7 +1325,7 @@ export async function shareResultLink() {
 export async function shareResult() {
   const payload = sharePayload();
   const total = round.length || 5;
-  const file = await createResultImageFile(score, total, payload.comment, payload.dateLabel);
+  const file = await createResultImageFile(score, total, payload.comment, payload.dateLabel, payload.brainLabel);
   if (canShareResultFile(file)) {
     await copyShareTextAndUrl(payload);
     try {
@@ -1197,7 +1349,7 @@ export async function shareResult() {
 
 export async function saveResultImage() {
   const total = round.length || 5;
-  const file = await createResultImageFile(score, total, resultComment(), (dailyMode && !retryMode) ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '');
+  const file = await createResultImageFile(score, total, resultComment(), (dailyMode && !retryMode) ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '', retryMode ? '' : brainShareLine());
   if (!file) {
     showToast('결과 이미지를 만들지 못했습니다.');
     return;

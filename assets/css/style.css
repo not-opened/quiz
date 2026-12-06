@@ -164,6 +164,7 @@ header p {
 
 /* Card */
 .card {
+  position: relative;
   background-color: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -171,20 +172,44 @@ header p {
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
 }
 
-/* Progress */
-.progress-bar {
-  height: 6px;
-  background-color: var(--border);
-  border-radius: 3px;
-  overflow: hidden;
-  margin-bottom: 20px;
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(90deg, #38bdf8, #818cf8 55%, #f472b6);
+  opacity: 0.85;
+  pointer-events: none;
 }
 
-.progress-fill {
+/* Progress: 문항별 칸 (푼 문항은 정답·오답 색으로 채움) */
+.progress-bar {
+  display: flex;
+  gap: 5px;
+  height: 8px;
+  margin-bottom: 18px;
+}
+
+.progress-bar .seg {
+  flex: 1 1 0;
+  min-width: 4px;
   height: 100%;
+  border-radius: 99px;
+  background-color: var(--border);
+  transition: background-color 0.25s ease;
+}
+
+.progress-bar .seg-current {
   background: linear-gradient(90deg, #38bdf8, #818cf8);
-  width: 20%;
-  transition: width 0.3s ease;
+}
+
+.progress-bar .seg-correct {
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+}
+
+.progress-bar .seg-wrong {
+  background: linear-gradient(90deg, #ef4444, #f87171);
 }
 
 .question-meta {
@@ -222,19 +247,48 @@ header p {
   background-color: #0f172a;
   border: 1.5px solid var(--border);
   border-radius: 12px;
-  padding: 16px;
+  padding: 14px 15px;
   color: var(--text-main);
   font-size: 0.95rem;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 52px;
+  gap: 10px;
+  min-height: 54px;
   user-select: none;
   overflow-wrap: anywhere;
+}
+
+.opt-key {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: #1e293b;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.opt-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.45;
+}
+
+.opt-mark {
+  flex: 0 0 auto;
+  width: 1.1em;
+  text-align: center;
+  font-size: 1.02rem;
+  font-weight: 900;
 }
 
 /* Hover and Active / Touch Feedback */
@@ -263,30 +317,143 @@ header p {
   background-color: rgba(34, 197, 94, 0.2);
   border-color: var(--correct);
   color: #4ade80;
+  animation: popCorrect 0.38s ease;
+}
+
+.option-btn.correct .opt-key {
+  background-color: rgba(34, 197, 94, 0.24);
+  border-color: var(--correct);
+  color: #4ade80;
 }
 
 .option-btn.wrong {
   background-color: rgba(239, 68, 68, 0.2);
   border-color: var(--wrong);
   color: #f87171;
+  animation: shakeWrong 0.38s ease;
+}
+
+.option-btn.wrong .opt-key {
+  background-color: rgba(239, 68, 68, 0.24);
+  border-color: var(--wrong);
+  color: #f87171;
+}
+
+@keyframes popCorrect {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.018); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shakeWrong {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+/* 문제가 바뀔 때 짧은 등장 애니메이션 */
+.question-text.q-enter {
+  animation: qEnter 0.28s ease;
+}
+
+@keyframes qEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 연속 정답 콤보 */
+.combo-pop {
+  display: none;
+  margin: -8px 0 14px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(250, 204, 21, 0.5);
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.18), rgba(249, 115, 22, 0.12));
+  color: #fde68a;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.combo-pop.show {
+  display: block;
+  animation: popIn 0.3s ease;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 /* Explanation Box */
 .explanation-box {
   margin-top: 16px;
-  padding: 14px;
   background-color: #0f172a;
-  border-left: 3px solid var(--accent);
-  border-radius: 6px;
-  font-size: 0.85rem;
-  line-height: 1.5;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.88rem;
+  line-height: 1.6;
   display: none;
+  overflow: hidden;
   overflow-wrap: anywhere;
 }
 
 .explanation-box.show {
   display: block;
-  animation: fadeIn 0.3s ease;
+  animation: expIn 0.3s ease;
+}
+
+@keyframes expIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.exp-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 13px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.exp-head.exp-correct {
+  background: rgba(34, 197, 94, 0.12);
+  color: #4ade80;
+}
+
+.exp-head.exp-wrong {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+}
+
+.exp-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid currentColor;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
+.exp-text {
+  margin: 12px 13px;
+  color: #e2e8f0;
+}
+
+.exp-source {
+  margin: 0 13px 12px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
 }
 
 /* Next Button */
@@ -355,16 +522,29 @@ header p {
 }
 
 .score-circle {
-  width: 110px;
-  height: 110px;
-  border-radius: 55px;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.2));
-  border: 3px solid var(--accent);
+  position: relative;
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  background: conic-gradient(#38bdf8 var(--pct, 40%), #334155 0);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   margin: 0 auto 20px;
+}
+
+.score-circle::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: #16233b;
+}
+
+.score-circle > * {
+  position: relative;
+  z-index: 1;
 }
 
 .score-num {
@@ -1116,3 +1296,171 @@ button.wrong-retry:active { transform: scale(0.99); }
   color: #fca5a5;
 }
 .stat-pill-weak:hover { border-color: rgba(239, 68, 68, 0.8); }
+
+/* ------------------------------------------------- 두뇌 타입 결과 카드 (2026-12-07) */
+.brain-card {
+  margin: 0 0 18px;
+  padding: 14px;
+  background: linear-gradient(160deg, rgba(56, 189, 248, 0.12), rgba(30, 41, 59, 0.6));
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 14px;
+  text-align: left;
+}
+
+.brain-card[hidden] {
+  display: none;
+}
+
+.brain-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.brain-emoji {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.brain-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.brain-kicker {
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.brain-name {
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: #e0f2fe;
+}
+
+.brain-level {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #0b1220;
+  background: #7dd3fc;
+  border-radius: 999px;
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+
+.brain-cats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.brain-cat {
+  display: grid;
+  grid-template-columns: 5.9rem 1fr 2.2rem;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
+.brain-cat-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brain-cat-track {
+  height: 8px;
+  border-radius: 99px;
+  background: #0b1220;
+  overflow: hidden;
+}
+
+.brain-cat-track i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+}
+
+.brain-cat-score {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.brain-note {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.brain-weak {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.brain-weak:hover,
+.brain-weak:focus-visible {
+  text-decoration: underline;
+}
+
+.brain-weak-done {
+  color: #86efac;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------- 폴더블·태블릿: 2열 선택지 + 중앙 정렬 */
+@media (min-width: 600px) {
+  .container {
+    max-width: 560px;
+  }
+
+  .card {
+    padding: 26px;
+  }
+
+  .question-text {
+    font-size: 1.22rem;
+    margin-bottom: 20px;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .option-btn {
+    min-height: 68px;
+    align-items: flex-start;
+    padding: 16px 15px;
+  }
+
+  .opt-key {
+    margin-top: 1px;
+  }
+
+  .result-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .brain-cat {
+    grid-template-columns: 7.4rem 1fr 2.4rem;
+    font-size: 0.8rem;
+  }
+}
