@@ -1464,3 +1464,170 @@ button.wrong-retry:active { transform: scale(0.99); }
     font-size: 0.8rem;
   }
 }
+
+/* ------------------------------------------------- 데스크톱 2단: 세션 현황 사이드 */
+.desk-side { display: none; }
+.quiz-layout { display: block; }
+
+@media (min-width: 1000px) {
+  body { padding: 28px 24px; }
+  .container { max-width: 1080px; gap: 18px; }
+
+  /* 상단 안내류는 읽기 좋은 폭으로 중앙 정렬 */
+  .container > .brand,
+  .container > .yt-banner,
+  .container > header,
+  .container > .stats-bar,
+  .container > .daily-card,
+  .container > .cat-nav,
+  .container > .filter-notice,
+  .container > p,
+  .container > .affiliate-section,
+  .container > .more-content,
+  .container > .music-card { width: 100%; max-width: 720px; margin-inline: auto; }
+
+  .quiz-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 22px;
+    align-items: start;
+    width: 100%;
+  }
+
+  .quiz-layout-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .quiz-layout-main > .card { margin: 0; }
+  .quiz-layout-main .card { padding: 30px 32px; }
+
+  .desk-side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: sticky;
+    top: 22px;
+  }
+
+  .desk-panel {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+
+  .desk-panel h2 {
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0 0 10px;
+    font-weight: 750;
+  }
+
+  .desk-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    margin: 0 0 8px;
+  }
+
+  .desk-line strong { color: var(--text-main); font-size: 1.05rem; }
+
+  .desk-meter {
+    height: 8px;
+    border-radius: 99px;
+    background: #0f172a;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .desk-meter span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #38bdf8, #22c55e);
+    transition: width 0.3s ease;
+  }
+
+  .desk-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    text-align: center;
+  }
+
+  .desk-stats dt { font-size: 0.72rem; color: var(--text-muted); }
+  .desk-stats dd { margin: 2px 0 0; font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+
+  .desk-queue {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 7px;
+    counter-reset: q;
+  }
+
+  .desk-queue li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    min-width: 0;
+    padding: 6px 9px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+  }
+
+  .desk-queue li::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #475569;
+  }
+
+  .desk-queue li > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .desk-queue li.now {
+    color: var(--text-main);
+    border-color: rgba(56, 189, 248, 0.55);
+    background: rgba(56, 189, 248, 0.08);
+  }
+
+  .desk-queue li.now::before { background: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
+  .desk-queue li.ok { color: #bbf7d0; }
+  .desk-queue li.ok::before { background: var(--correct); }
+  .desk-queue li.no { color: #fecaca; }
+  .desk-queue li.no::before { background: var(--wrong); }
+
+  .desk-keys { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.88rem; }
+  .desk-keys kbd {
+    display: inline-block;
+    min-width: 1.6em;
+    text-align: center;
+    padding: 1px 6px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    border-bottom-width: 2px;
+    background: #0f172a;
+    color: var(--text-main);
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.82rem;
+  }
+  .desk-note { margin: 10px 0 0; font-size: 0.78rem; color: var(--text-muted); }
+  .desk-side .desk-panel:first-child { border-color: rgba(56, 189, 248, 0.35); }
+
+  /* 결과 화면은 넓은 카드 안에서 두 단으로 */
+  .result-screen .cross-promo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .result-screen .cross-promo h3 { grid-column: 1 / -1; }
+}

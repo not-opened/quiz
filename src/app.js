@@ -607,6 +607,32 @@ function renderEmptyRound() {
   if (nextBtn) nextBtn.className = 'next-btn';
 }
 
+
+/* 데스크톱 사이드 패널: 이번 세트 진행·정답·콤보와 5문항 주제 현황 */
+function renderDeskSide() {
+  const side = document.getElementById('deskSide');
+  if (!side) return;
+  const total = round.length || ROUND_SIZE;
+  const done = roundLog.length;
+  const set = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  set('deskProgress', `${done} / ${total}`);
+  set('deskScore', `${score}`);
+  set('deskCombo', `${combo}`);
+  set('deskMaxCombo', `${maxCombo}`);
+  const meter = document.getElementById('deskMeter');
+  if (meter) meter.style.width = `${Math.round((done / total) * 100)}%`;
+  const queue = document.getElementById('deskQueue');
+  if (!queue) return;
+  queue.innerHTML = round.map((q, i) => {
+    const rec = roundLog[i];
+    const cls = rec ? (rec.correct ? 'ok' : 'no') : (i === currentIdx ? 'now' : '');
+    return `<li class="${cls}"><span>${escapeHtml(q.category || '')}</span></li>`;
+  }).join('');
+}
+
 /* 진행 바: 문항 수만큼 칸을 나누고, 푼 문항은 정답(초록)·오답(빨강)으로 채운다. */
 function renderProgress() {
   const bar = document.getElementById('progressBar');
@@ -647,6 +673,7 @@ function renderQuestion() {
     questionElem.classList.add('q-enter');
   }
   renderProgress();
+  renderDeskSide();
 
   const comboPop = document.getElementById('comboPop');
   if (comboPop) comboPop.classList.remove('show');
@@ -685,6 +712,7 @@ function renderQuestion() {
 
   const quizCard = document.getElementById('quizCard');
   if (quizCard) quizCard.style.display = 'block';
+  renderDeskSide();
 }
 
 function selectOption(selectedIdx) {
@@ -742,6 +770,7 @@ function selectOption(selectedIdx) {
   renderFilterNotice();
 
   renderProgress();
+  renderDeskSide();
 
   const comboPop = document.getElementById('comboPop');
   if (comboPop && isCorrect && combo >= 2) {
@@ -924,6 +953,7 @@ function showResults() {
   renderDailyBox(prevDaily);
   renderWrongNotes();
   renderChallengeCard();
+  renderDeskSide();
 }
 
 function renderDailyBox(prevEntry) {
