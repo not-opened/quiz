@@ -220,7 +220,7 @@ document.addEventListener('keydown',e=>{
     const i='1234'.includes(e.key)?Number(e.key)-1:'abcd'.indexOf(e.key.toLowerCase());
     const b=$('choices').children[i];
     if(b&&!b.disabled){e.preventDefault();b.click();}
-  }else if(answered&&e.key==='Enter'){e.preventDefault();$('next').click();}
+  }else if(answered&&e.key==='Enter'&&!(e.target.closest&&e.target.closest('button,a,input,textarea,select'))){e.preventDefault();$('next').click();}
 });
 $('next').addEventListener('click',()=>{
   if(!answered)return;
