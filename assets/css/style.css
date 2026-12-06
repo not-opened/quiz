@@ -1630,4 +1630,6 @@ button.wrong-retry:active { transform: scale(0.99); }
   /* 결과 화면은 넓은 카드 안에서 두 단으로 */
   .result-screen .cross-promo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .result-screen .cross-promo h3 { grid-column: 1 / -1; }
+  /* 카드가 3개일 때 마지막 카드는 한 줄을 다 쓴다 */
+  .result-screen .cross-promo .web-card:last-child:nth-child(4) { grid-column: 1 / -1; }
 }
