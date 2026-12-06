@@ -28,7 +28,7 @@ const TRAVEL_ARTICLES=Object.freeze({
 });
 const DECKS=[{"key":"first","name":"1탄 · 국내외 명소","start":0,"end":5},{"key":"second","name":"2탄 · 항구에서 경기장까지","start":5,"end":10},{"key":"third","name":"3탄 · 오래된 건축","start":10,"end":15},{"key":"fourth","name":"4탄 · 궁과 성문","start":15,"end":19},{"key":"fifth","name":"5탄 · 돌로 쌓은 명소","start":19,"end":23},{"key":"all","name":"23문제 한 번에","start":0,"end":23}];
 const $=id=>document.getElementById(id);
-let deck=null,run=[],index=0,points=0,answered=false;
+let deck=null,run=[],index=0,points=0,answered=false,hints=0,streak=0,bestStreak=0,statuses=[];
 const SAVE_PREFIX='notopened.places.v1.';
 const itemById=new Map(ITEMS.map(q=>[q.id,q]));
 const questionsFor=d=>d.ids?d.ids.map(id=>itemById.get(id)):ITEMS.slice(d.start,d.end);
@@ -86,12 +86,14 @@ function showQuestion(savedChoice=null){
   const q=run[index];
   answered=false;view('game');$('feedback').hidden=true;$('visit-note').hidden=true;$('travel-article').hidden=true;$('travel-article-link').removeAttribute('href');
   resetShare('question-shared','question-share-url');
+  $('hint').disabled=false;put('hint-status','');
   put('back',deck.single?'다른 문제 고르기':'다른 묶음 고르기');
   put('set-name',deck.name);put('count',`${index+1} / ${run.length}`);
   $('progress').max=run.length;$('progress').value=index;
   put('prompt',q.prompt);$('photo').alt='정답을 가린 장소 사진. 사진을 보기 어렵다면 아래 질문의 글 단서를 참고하세요.';$('photo').src='./frames/'+q.id+'.webp';
   $('choices').replaceChildren();
   q.choices.forEach((choice,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String.fromCharCode(65+i)+'. '+choice;b.addEventListener('click',()=>answer(choice,b));$('choices').append(b);});
+  renderStreak();updateSide();
   const previous=q.choices.indexOf(savedChoice);
   if(previous>=0)answer(savedChoice,$('choices').children[previous],true);
   else $('prompt').focus();
@@ -103,6 +105,10 @@ function answer(choice,b,restoring=false){
     if(ok){points++;window.notopenedPlaceStamps?.record(q.id);}
     saveGame(choice);
   }
+  if(ok&&!restoring){streak++;bestStreak=Math.max(bestStreak,streak);}
+  else if(!ok&&!restoring){streak=0;}
+  statuses[index]=ok?'ok':'no';
+  $('hint').disabled=true;
   [...$('choices').children].forEach((el,i)=>{el.disabled=true;if(q.choices[i]===q.answer)el.classList.add('correct');});if(!ok)b.classList.add('incorrect');
   put('verdict',(ok?'정답! ':'정답은 ')+q.answer);put('clue',q.clue);$('short').href='https://www.youtube.com/shorts/'+q.id;
   const cr=$('credit');cr.replaceChildren(document.createTextNode('사진: '+q.author));
@@ -124,32 +130,107 @@ function answer(choice,b,restoring=false){
     visitNote.hidden=false;
   }
   $('progress').value=index+1;put('next',index+1===run.length?'점수 보기':'다음 문제');
-  $('feedback').hidden=false;$('verdict').setAttribute('tabindex','-1');$('verdict').focus();
+  $('feedback').hidden=false;renderStreak();updateSide();
+  $('verdict').setAttribute('tabindex','-1');$('verdict').focus();
+}
+function gradeLine(rate){
+  const hintNote=hints?' · 힌트 '+hints+'번 사용':'';
+  if(rate===100)return '🏆 만점! 사진만 보고 명소를 다 찾았어요.';
+  if(rate>=80)return '🥇 거의 다 맞혔어요 — 여행 고수!'+hintNote;
+  if(rate>=60)return '🥈 절반을 넘었어요 — 동네 안내인!'+hintNote;
+  if(rate>=40)return '🥉 첫걸음이에요. 사진 속 간판과 건물 모양부터 눈여겨보세요.';
+  return '🧭 다시 도전해 볼까요? 사진의 하늘·지붕·바닥 재질이 단서예요.';
+}
+function renderStreak(){
+  const b=$('streak-badge');if(!b)return;
+  b.hidden=streak<2;
+  b.textContent='🔥 연속 '+streak+' 정답';
+  b.classList.toggle('hot',streak>=4);
+}
+function renderSideQueue(){
+  const q=$('side-queue');if(!q)return;
+  q.replaceChildren();
+  if(!run.length){
+    const li=document.createElement('li');li.className='side-empty';li.textContent='아직 시작하지 않았어요.';q.append(li);return;
+  }
+  run.forEach(item=>{
+    const li=document.createElement('li'),span=document.createElement('span');
+    span.textContent=item.prompt;li.append(span);q.append(li);
+  });
+}
+function updateStamps(){
+  const el=$('side-stamps');if(!el)return;
+  const total=ITEMS.length;
+  const n=window.notopenedPlaceStamps&&Array.isArray(window.notopenedPlaceStamps.list())?window.notopenedPlaceStamps.list().length:0;
+  el.textContent=n+' / '+total;
+  const m=$('side-stamp-meter');if(m)m.style.width=(total?n/total*100:0)+'%';
+}
+document.addEventListener('notopened:stamp-change',updateStamps);
+function updateSide(){
+  if(!$('side-deck'))return;
+  put('side-deck',deck?deck.name:'묶음을 고르면 시작해요');
+  put('side-progress',`${run.length?Math.min(index+1,run.length):0} / ${run.length}`);
+  $('side-meter').style.width=(run.length?((index+(answered?1:0))/run.length*100):0)+'%';
+  put('side-score',String(points));put('side-streak',String(streak));put('side-max',String(bestStreak));
+  const items=[...$('side-queue').children];
+  items.forEach((li,i)=>{
+    li.classList.toggle('now',i===index&&!$('game').hidden);
+    li.classList.toggle('ok',statuses[i]==='ok');
+    li.classList.toggle('no',statuses[i]==='no');
+  });
 }
 function launch(key,resume=false){
   const d=DECKS.find(x=>x.key===key);if(!d)return;
   deck=d;run=questionsFor(d);
   const state=resume?loadGame(d):null;
   index=state?state.index:0;points=state?state.points:0;
+  hints=0;streak=0;bestStreak=0;statuses=run.map(()=>null);
+  renderSideQueue();
   showQuestion(state?state.choice:null);
 }
 function launchChallenge(q){
   deck={name:'친구가 보낸 문제',single:true};
-  run=[q];index=0;points=0;showQuestion();
+  run=[q];index=0;points=0;hints=0;streak=0;bestStreak=0;statuses=[null];
+  renderSideQueue();
+  showQuestion();
 }
 function showMenu(){
-  renderResumes();view('choose');
+  renderResumes();view('choose');updateSide();
   (latest?$('resume'):document.querySelector('[data-key]')).focus();
 }
 document.querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>launch(b.dataset.key,true)));
 $('resume').addEventListener('click',()=>{if(latest)launch(latest.deck.key,true);});
 $('restart').addEventListener('click',()=>{if(latest){const key=latest.deck.key;clearGame(key);launch(key);}});
 $('back').addEventListener('click',showMenu);$('more').addEventListener('click',showMenu);
+$('hint').addEventListener('click',()=>{
+  if(answered||!run.length)return;
+  const q=run[index];
+  const wrong=[...$('choices').children].filter((el,i)=>q.choices[i]!==q.answer&&!el.classList.contains('eliminated'));
+  if(wrong.length<=1)return;
+  const pick=wrong[Math.floor(Math.random()*wrong.length)];
+  pick.classList.add('eliminated');pick.disabled=true;hints++;
+  put('hint-status','오답 하나를 지웠어요. 남은 선택지에서 골라 보세요.');
+  if(wrong.length===2){$('hint').disabled=true;}
+});
+document.addEventListener('keydown',e=>{
+  if($('game').hidden||e.altKey||e.ctrlKey||e.metaKey)return;
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea'||tag==='select')return;
+  if(!answered&&/^[1-4a-d]$/i.test(e.key)){
+    const i='1234'.includes(e.key)?Number(e.key)-1:'abcd'.indexOf(e.key.toLowerCase());
+    const b=$('choices').children[i];
+    if(b&&!b.disabled){e.preventDefault();b.click();}
+  }else if(answered&&e.key==='Enter'){e.preventDefault();$('next').click();}
+});
 $('next').addEventListener('click',()=>{
   if(!answered)return;
   if(++index<run.length){saveGame(null);showQuestion();return;}
   answered=false;if(!deck.single)clearGame(deck.key);
   view('result');put('result-name',deck.name);put('score',`${run.length}문제 중 ${points}문제 정답!`);
+  const rate=Math.round(points/run.length*100);
+  put('result-rate',rate+'%');put('result-streak',String(bestStreak));put('result-hints',String(hints));
+  put('result-grade',gradeLine(rate));
+  updateSide();
   resetShare('shared','share-url');
   $('share').hidden=Boolean(deck.single);
   put('share-result-question',deck.single?'친구에게 이 문제 보내기':'친구에게 마지막 문제 보내기');
@@ -176,9 +257,11 @@ $('share-result-question').addEventListener('click',()=>shareQuestion(run[run.le
 $('share').addEventListener('click',()=>{
   if(deck.single)return;
   const url=new URL(shareBase);url.searchParams.set('set',deck.key);
-  const text=`여기 어디게? ${run.length}문제 중 ${points}개 맞혔어요. 같은 문제에 도전해 보세요!`;
+  const rate=Math.round(points/run.length*100);
+  const text=`여기 어디게? ${run.length}문제 중 ${points}개(${rate}%) 맞혔어요. 같은 문제에 도전해 보세요!`;
   return shareLink(url.href,text,'shared','share-url');
 });
+updateStamps();
 if(challenge)launchChallenge(challenge);
 else if(DECKS.some(x=>x.key===selected))launch(selected,true);
 else renderResumes();

@@ -1,8 +1,8 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="notopened 공개 쇼츠 속 장소 23곳. 사진의 단서만 보고 국내외 명소를 맞혀 보세요."><link rel="canonical" href="https://notopened.com/quiz/places/"><meta property="og:title" content="여기 어디게? | notopened"><meta property="og:description" content="기존 쇼츠에 나온 장소 23곳, 사진 한 장으로 도전!"><meta property="og:url" content="https://notopened.com/quiz/places/"><title>여기 어디게? 사진 퀴즈 23문제 | notopened</title><link rel="stylesheet" href="./places.css?v=5"><link rel="stylesheet" href="./places-stamps.css?v=1"><script src="./items.js?v=1" defer></script><script src="./stamp-record.js?v=1" defer></script><script src="./places.js?v=6" defer></script><script src="./places-stamps.js?v=1" defer></script><script defer src="/assets/page-views.js" data-counter="https://notopened-page-views.notopened.workers.dev/count"></script>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="notopened 공개 쇼츠 속 장소 23곳. 사진의 단서만 보고 국내외 명소를 맞혀 보세요."><link rel="canonical" href="https://notopened.com/quiz/places/"><meta property="og:title" content="여기 어디게? | notopened"><meta property="og:description" content="기존 쇼츠에 나온 장소 23곳, 사진 한 장으로 도전!"><meta property="og:url" content="https://notopened.com/quiz/places/"><title>여기 어디게? 사진 퀴즈 23문제 | notopened</title><link rel="stylesheet" href="./places.css?v=6"><link rel="stylesheet" href="./places-stamps.css?v=1"><script src="./items.js?v=1" defer></script><script src="./stamp-record.js?v=1" defer></script><script src="./places.js?v=7" defer></script><script src="./places-stamps.js?v=1" defer></script><script defer src="/assets/page-views.js" data-counter="https://notopened-page-views.notopened.workers.dev/count"></script>
 <link rel="stylesheet" href="/quiz/trust-footer.css">
 </head>
 <body><header><a href="/quiz/">← 상식 퀴즈 홈</a><span>notopened</span></header>
-<main><section id="choose"><p class="eyebrow">쇼츠 속 장소를 다시 만나세요</p><h1>여기 어디게?</h1><p class="lede">사진 한 장에서 단서를 찾아 국내외 명소를 맞혀 보세요. 기존 공개 쇼츠에서 뽑은 23문제를 지금 모두 풀 수 있어요.</p>
+<main><div class="places-shell"><div class="places-main"><section id="choose"><p class="eyebrow">쇼츠 속 장소를 다시 만나세요</p><h1>여기 어디게?</h1><p class="lede">사진 한 장에서 단서를 찾아 국내외 명소를 맞혀 보세요. 기존 공개 쇼츠에서 뽑은 23문제를 지금 모두 풀 수 있어요.</p>
 <nav class="place-quick-links" aria-label="장소 퀴즈 더 즐기기"><a href="#place-stamp-map">🗺️ 도장 지도</a><a href="./friend/">친구에게 세 문제 내기 →</a></nav>
 <section id="resume-card" aria-labelledby="resume-label" hidden>
 <h2 id="resume-label">풀던 퀴즈가 있어요</h2><p id="resume-info"></p>
@@ -12,15 +12,43 @@
 <p class="eyebrow">같이 맞혀 봐요</p><h2 id="place-friend-title">친구에게 세 문제 내기</h2>
 <p>사진 3장을 골라 먼저 풀고, 친구에게 링크를 보내 서로 고른 답을 비교해 보세요.</p><a href="./friend/">친구 도전 만들기 →</a>
 </section><noscript>퀴즈를 풀려면 브라우저에서 자바스크립트를 켜 주세요.</noscript></section>
-<section id="game" class="panel" hidden aria-label="장소 맞히기"><div class="meta"><span id="set-name"></span><span id="count"></span></div><progress id="progress" aria-label="퀴즈 진행"></progress><h2 id="prompt" tabindex="-1"></h2>
-<figure><img id="photo" alt=""><figcaption>원본 쇼츠의 정답 공개 전 장면을 잘라 사용했어요.</figcaption></figure><div id="choices" class="answers" aria-label="정답 보기"></div>
+<section id="game" class="panel" hidden aria-label="장소 맞히기"><div class="meta"><span id="set-name"></span><span class="meta-right"><span id="streak-badge" class="streak-badge" hidden></span><span id="count"></span></span></div><progress id="progress" aria-label="퀴즈 진행"></progress><h2 id="prompt" tabindex="-1"></h2>
+<figure><img id="photo" alt=""><figcaption>원본 쇼츠의 정답 공개 전 장면을 잘라 사용했어요.</figcaption></figure>
+<div class="hint-row"><button type="button" id="hint" class="hint-btn">💡 힌트 · 오답 하나 지우기</button><p id="hint-status" class="hint-status" role="status"></p></div><div id="choices" class="answers" aria-label="정답 보기"></div>
 <div id="feedback" hidden><p id="verdict" role="status"></p><p id="clue"></p><p id="travel-article" class="credit" hidden>여행기 더 읽기 · <a id="travel-article-link" target="_blank" rel="noopener noreferrer"></a></p><div class="challenge-share"><button type="button" id="share-question">친구에게 이 문제 보내기</button><p id="question-shared" role="status"></p><input class="challenge-url" id="question-share-url" aria-label="이 문제 도전 링크" readonly hidden></div><p id="credit" class="credit"></p><div class="row"><a id="short" target="_blank" rel="noopener noreferrer">원본 쇼츠 보기 ↗</a>
 <section id="visit-note" aria-labelledby="visit-label" hidden>
 <h3 id="visit-label">방문 팁</h3><p id="visit-tip"></p><a id="visit-source" target="_blank" rel="noopener noreferrer"></a>
 <p class="visit-prompt"><strong id="visit-prompt"></strong><br>가본 분은 위 원본 쇼츠 댓글에 한 줄 남겨 주세요.</p>
 </section><button type="button" id="next">다음 문제</button></div></div>
 <button type="button" id="back" class="quiet">다른 묶음 고르기</button></section>
-<section id="result" class="panel" hidden><p class="eyebrow" id="result-name"></p><h2 id="score" tabindex="-1"></h2><p>친구도 같은 사진을 보고 맞힐 수 있을까요?</p><div class="row"><button type="button" id="again">다시 풀기</button><button type="button" id="more">다른 묶음 고르기</button><button type="button" id="share-result-question" class="challenge-button">친구에게 마지막 문제 보내기</button><button type="button" id="share">묶음 전체 공유</button></div><p id="shared" role="status"></p><input class="challenge-url" id="share-url" aria-label="도전 링크" readonly hidden></section></main>
+<section id="result" class="panel" hidden><p class="eyebrow" id="result-name"></p><h2 id="score" tabindex="-1"></h2><p id="result-grade" class="result-grade"></p>
+<ul id="result-stats" class="result-stats"><li><span>최고 연속 정답</span><strong id="result-streak">0</strong></li><li><span>힌트 사용</span><strong id="result-hints">0</strong></li><li><span>정답률</span><strong id="result-rate">0%</strong></li></ul>
+<p>친구도 같은 사진을 보고 맞힐 수 있을까요?</p><div class="row"><button type="button" id="again">다시 풀기</button><button type="button" id="more">다른 묶음 고르기</button><button type="button" id="share-result-question" class="challenge-button">친구에게 마지막 문제 보내기</button><button type="button" id="share">묶음 전체 공유</button></div><p id="shared" role="status"></p><input class="challenge-url" id="share-url" aria-label="도전 링크" readonly hidden>
+<div class="result-next"><h3>이어서 즐기기</h3><div class="result-next-links"><a href="/quiz/">상식 퀴즈 78문항 →</a><a href="./friend/">친구에게 세 문제 내기 →</a><a href="/fortune/dream/">꿈풀이 78편 →</a></div></div></section>
+</div><aside class="places-side" aria-label="이번 도전 현황">
+<section class="side-panel">
+<h2>이번 도전</h2>
+<p class="side-deck" id="side-deck">묶음을 고르면 시작해요</p>
+<p class="side-line"><span>진행</span><strong id="side-progress">0 / 0</strong></p>
+<div class="side-meter" aria-hidden="true"><span id="side-meter"></span></div>
+<dl class="side-stats"><div><dt>정답</dt><dd id="side-score">0</dd></div><div><dt>연속</dt><dd id="side-streak">0</dd></div><div><dt>최고</dt><dd id="side-max">0</dd></div></dl>
+</section>
+<section class="side-panel">
+<h2>묶음 문제</h2>
+<ol class="side-queue" id="side-queue"><li class="side-empty">아직 시작하지 않았어요.</li></ol>
+</section>
+<section class="side-panel">
+<h2>도장 현황</h2>
+<p class="side-line"><span>수집한 장소</span><strong id="side-stamps">0 / 23</strong></p>
+<div class="side-meter" aria-hidden="true"><span id="side-stamp-meter"></span></div>
+<p class="side-note"><a href="#place-stamp-map">도장 지도에서 지역별로 보기 →</a></p>
+</section>
+<section class="side-panel side-links">
+<h2>더 즐기기</h2>
+<ul><li><a href="/quiz/">상식 퀴즈 78문항</a></li><li><a href="./friend/">친구에게 세 문제 내기</a></li><li><a href="#place-stamp-map">도장 지도 보기</a></li><li><a href="/fortune/dream/">꿈풀이 78편</a></li></ul>
+<p class="side-note">데스크톱에서는 숫자 <kbd>1</kbd>–<kbd>4</kbd>로 답을 고르고 <kbd>Enter</kbd>로 다음 문제로 넘어갈 수 있어요.</p>
+</section>
+</aside></div></main>
 <footer>사진은 기존 쇼츠에서 재사용했으며, 문제를 풀면 원본 영상과 사진 출처를 확인할 수 있어요.</footer><!-- notopened 표준 신뢰 푸터 (4종) -->
 <footer class="trust-footer" aria-label="사이트 신뢰 안내">
   <nav aria-label="사이트 안내">
