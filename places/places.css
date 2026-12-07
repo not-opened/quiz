@@ -44,7 +44,35 @@ button.eliminated{opacity:.4;text-decoration:line-through;border-style:dashed;cu
 .result-next-links{display:flex;flex-wrap:wrap;gap:.4rem .9rem}
 .result-next-links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 
-/* 데스크톱: 왼쪽 퀴즈 + 오른쪽 현황 */
+
+/* 2026-12-08 새벽 2차: 묶음 최고 기록·완료 배지·다음 테마 카드·모바일 가독성 */
+.records-line{margin:-.2rem 0 1rem;font-size:.86rem;color:var(--dim);line-height:1.55}
+.decks button{position:relative;display:flex;flex-direction:column;gap:.15rem}
+.decks button.done{border-color:#75dfb6;background:#12241f}
+.decks button .deck-best{align-self:flex-start;margin-top:.2rem;padding:.02rem .45rem;border:1px solid #75dfb6;border-radius:999px;background:rgba(117,223,182,.12);color:#b8f2da;font-size:.74rem;font-weight:800;line-height:1.6}
+.decks button.done strong{color:#d8fff0}
+.hint-btn kbd{display:inline-block;min-width:1.5em;margin-left:.15rem;padding:0 .3em;border:1px solid var(--stroke);border-bottom-width:2px;border-radius:5px;background:#0b1526;font:inherit;font-size:.72rem;font-weight:700;color:var(--dim)}
+.try-grid{display:grid;grid-template-columns:1fr;gap:.5rem;margin-top:.2rem}
+.try-card{display:block;padding:.7rem .85rem;border:1px solid var(--stroke);border-radius:12px;background:#16243b;text-decoration:none;min-height:52px}
+.try-card strong{display:block;font-size:.96rem;color:var(--accent);text-decoration:underline;text-underline-offset:.18em}
+.try-card small{display:block;margin-top:.1rem;font-size:.82rem;color:var(--dim);line-height:1.45}
+.try-card:hover,.try-card:focus-visible{border-color:var(--accent);background:#1b2b46}
+.result-next-extra{margin:.6rem 0 0;font-size:.86rem}
+@media(min-width:640px){.try-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){
+  h1{font-size:clamp(2rem,8.5vw,2.7rem)}
+  .panel img{height:clamp(180px,58vw,300px)}
+  .answers button{min-height:52px;padding:.8rem .85rem;line-height:1.5;text-align:left}
+  .decks button{min-height:84px}
+  .result-stats{grid-template-columns:1fr;gap:.4rem}
+  .result-stats li{display:flex;align-items:baseline;justify-content:space-between;text-align:left;padding:.55rem .8rem}
+  .result-stats span{font-size:.82rem}
+  .result-stats strong{font-size:1.05rem;margin-top:0}
+  .try-card{padding:.8rem .9rem;min-height:56px}
+  .hint-row{gap:.4rem}
+  .hint-btn{width:100%;justify-content:center}
+}
+
 @media(min-width:1000px){
   header,main,footer{width:min(100%,1080px)}
   .places-shell{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
@@ -89,4 +117,16 @@ button.eliminated{opacity:.4;text-decoration:line-through;border-style:dashed;cu
   .side-links a:hover{text-decoration:underline}
   .side-note{margin:.6rem 0 0;font-size:.78rem;color:var(--dim);line-height:1.5}
   .side-note kbd{display:inline-block;min-width:1.5em;text-align:center;padding:0 .35em;border:1px solid var(--stroke);border-bottom-width:2px;border-radius:5px;background:#0b1526;font:inherit;font-size:.75rem;font-weight:700;color:var(--text)}
+}
+
+/* 1280px 이상: 본문 폭과 사진·버튼 여백을 한 단계 키워 데스크톱에서 덜 비어 보이게 */
+@media(min-width:1200px){
+  header,main,footer{width:min(100%,1160px)}
+  .places-shell{grid-template-columns:minmax(0,1fr) 340px;gap:26px}
+  .panel{padding:30px 34px}
+  .panel img{height:clamp(320px,30vw,460px)}
+  .answers button{min-height:60px;font-size:1.02rem}
+  .decks button{min-height:104px}
+  .try-grid{gap:.65rem}
+  .try-card{padding:.85rem 1rem}
 }

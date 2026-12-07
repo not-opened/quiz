@@ -30,6 +30,20 @@ const DECKS=[{"key":"first","name":"1탄 · 국내외 명소","start":0,"end":5}
 const $=id=>document.getElementById(id);
 let deck=null,run=[],index=0,points=0,answered=false,hints=0,streak=0,bestStreak=0,statuses=[];
 const SAVE_PREFIX='notopened.places.v1.';
+const BEST_KEY='notopened.places.best.v1';
+const DECK_ORDER=['first','second','third','fourth','fifth'];
+function loadBests(){
+  try{const raw=JSON.parse(localStorage.getItem(BEST_KEY));return raw&&typeof raw==='object'?raw:{};}catch{return{};}
+}
+function saveBest(key,right,total){
+  if(!key)return loadBests();
+  const all=loadBests(),prev=all[key];
+  if(!prev||right>Number(prev.best)||!prev.done){
+    all[key]={best:Math.max(right,Number(prev&&prev.best)||0),total,done:true,at:new Date().toISOString().slice(0,10)};
+    try{localStorage.setItem(BEST_KEY,JSON.stringify(all));}catch{}
+  }
+  return all;
+}
 const itemById=new Map(ITEMS.map(q=>[q.id,q]));
 const questionsFor=d=>d.ids?d.ids.map(id=>itemById.get(id)):ITEMS.slice(d.start,d.end);
 const params=new URLSearchParams(location.search);
@@ -66,16 +80,34 @@ function clearGame(key){
 let latest=null;
 function renderResumes(){
   latest=null;
+  const bests=loadBests();
   DECKS.forEach(d=>{
     const state=loadGame(d), size=questionsFor(d).length;
-    const small=document.querySelector('[data-key="'+d.key+'"] small');
+    const btn=document.querySelector('[data-key="'+d.key+'"]');
+    const small=btn&&btn.querySelector('small');
     if(small)small.textContent=state?`이어 풀기 · ${state.index+1}/${size}번 문제`:size+'문제'+(d.key==='all'?' · 전체 도전':'');
     if(state&&(!latest||state.savedAt>latest.state.savedAt))latest={deck:d,state};
+    const rec=bests[d.key];
+    if(btn){
+      btn.classList.toggle('done',!!(rec&&rec.done));
+      let badge=btn.querySelector('.deck-best');
+      if(rec){
+        if(!badge){badge=document.createElement('span');badge.className='deck-best';btn.append(badge);}
+        badge.textContent='최고 '+rec.best+'/'+rec.total+(rec.done?' ✓':'');
+        badge.title='이 브라우저에 저장된 최고 기록';
+      }else if(badge)badge.remove();
+    }
   });
   $('resume-card').hidden=!latest;
   if(latest){
     const {deck:d,state}=latest;
     put('resume-info',`${d.name} · ${state.index+1}번 문제 / ${questionsFor(d).length}문제`);
+  }
+  const line=$('records-line');
+  if(line){
+    const done=DECK_ORDER.filter(k=>bests[k]&&bests[k].done).length;
+    const best=DECK_ORDER.reduce((m,k)=>Math.max(m,bests[k]?Number(bests[k].best)||0:0),0);
+    line.textContent=done?`끝까지 푼 묶음 ${done}/5 · 가장 높은 기록 ${best}문제 · 기록은 이 브라우저에만 저장돼요.`:'묶음을 끝까지 풀면 최고 점수가 여기에 저장돼요.';
   }
 }
 const view=(id)=>['choose','game','result'].forEach(x=>$(x).hidden=x!==id);
@@ -216,6 +248,7 @@ document.addEventListener('keydown',e=>{
   if($('game').hidden||e.altKey||e.ctrlKey||e.metaKey)return;
   const tag=(e.target.tagName||'').toLowerCase();
   if(tag==='input'||tag==='textarea'||tag==='select')return;
+  if(!answered&&(e.key==='h'||e.key==='H')){e.preventDefault();if(!$('hint').disabled)$('hint').click();return;}
   if(!answered&&/^[1-4a-d]$/i.test(e.key)){
     const i='1234'.includes(e.key)?Number(e.key)-1:'abcd'.indexOf(e.key.toLowerCase());
     const b=$('choices').children[i];
@@ -226,16 +259,34 @@ $('next').addEventListener('click',()=>{
   if(!answered)return;
   if(++index<run.length){saveGame(null);showQuestion();return;}
   answered=false;if(!deck.single)clearGame(deck.key);
+  const bests=saveBest(deck.key,points,run.length);
   view('result');put('result-name',deck.name);put('score',`${run.length}문제 중 ${points}문제 정답!`);
   const rate=Math.round(points/run.length*100);
   put('result-rate',rate+'%');put('result-streak',String(bestStreak));put('result-hints',String(hints));
   put('result-grade',gradeLine(rate));
+  renderNextDeck(bests);
   updateSide();
   resetShare('shared','share-url');
   $('share').hidden=Boolean(deck.single);
   put('share-result-question',deck.single?'친구에게 이 문제 보내기':'친구에게 마지막 문제 보내기');
   $('score').focus();
 });
+function renderNextDeck(bests){
+  const link=$('next-deck');if(!link)return;
+  const nextKey=DECK_ORDER.find(k=>!(bests[k]&&bests[k].done));
+  const next=nextKey&&DECKS.find(d=>d.key===nextKey);
+  if(next){
+    const rec=bests[nextKey],size=questionsFor(next).length;
+    link.href='?set='+nextKey;
+    put('next-deck-strong','다음 테마: '+next.name+' →');
+    put('next-deck-note',size+'문제 · '+(rec?'내 최고 '+rec.best+'/'+rec.total:'아직 기록 없음'));
+  }else{
+    const all=DECKS.find(d=>d.key==='all');
+    link.href='?set=all';
+    put('next-deck-strong','묶음을 모두 마쳤어요 — 23문제 한 번에 →');
+    put('next-deck-note',all?questionsFor(all).length+'문제 · 전체를 몰아 풀어 보세요.':'전체 기록에 도전해 보세요.');
+  }
+}
 $('again').addEventListener('click',()=>deck.single?launchChallenge(run[0]):launch(deck.key));
 const shareBase='https://notopened.com/quiz/places/';
 function resetShare(status,input){
