@@ -227,6 +227,9 @@ function launchChallenge(q){
   showQuestion();
 }
 function showMenu(){
+  // 묶음 고르기로 돌아오면 직전 라운드 상태를 비워 사이드 패널이 남은 진행을 보여주지 않게 한다.
+  deck=null;run=[];index=0;points=0;answered=false;hints=0;streak=0;bestStreak=0;statuses=[];
+  renderSideQueue();
   renderResumes();view('choose');updateSide();
   (latest?$('resume'):document.querySelector('[data-key]')).focus();
 }

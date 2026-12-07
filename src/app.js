@@ -873,10 +873,22 @@ function renderBrainCard() {
     const pct = Math.round((e.correct / e.total) * 100);
     return `<div class="brain-cat"><span class="brain-cat-name">${escapeHtml(categoryLabel(e.slug))}</span>`
       + `<span class="brain-cat-track"><i style="width:${pct}%"></i></span>`
-      + `<span class="brain-cat-score">${e.correct}/${e.total}</span></div>`;
+      + `<span class="brain-cat-score">${e.correct}/${e.total} · ${pct}%</span></div>`;
   }).join('');
-  const weakLine = brain.weakest && brain.weakest.rate < 1
-    ? `<a class="brain-weak" href="?cat=${brain.weakest.slug}">약점 ‘${escapeHtml(categoryLabel(brain.weakest.slug))}’ 다시 도전 →</a>`
+  const bestPct = Math.round((brain.top.correct / brain.top.total) * 100);
+  const bestLine = brain.top.correct > 0
+    ? `<p class="brain-best">💪 가장 잘 맞힌 영역 <strong>${escapeHtml(categoryLabel(brain.top.slug))}</strong>`
+      + `<span class="brain-sum-pct">${brain.top.correct}/${brain.top.total} · ${bestPct}%</span></p>`
+    : '<p class="brain-best brain-best-none">💪 가장 잘 맞힌 영역 <strong>아직 없음</strong>'
+      + '<span class="brain-sum-pct">다음 판에서 첫 정답을 노려 보세요</span></p>';
+  const weak = brain.weakest;
+  const weakPct = weak ? Math.round((weak.correct / weak.total) * 100) : 0;
+  const weakLine = weak && weak.rate < 1
+    ? `<p class="brain-miss">🧩 보완할 영역 <strong>${escapeHtml(categoryLabel(weak.slug))}</strong>`
+      + `<span class="brain-sum-pct">${weak.correct}/${weak.total} · ${weakPct}%</span></p>`
+    : '<p class="brain-miss brain-miss-done">🧩 보완할 영역 <strong>없음</strong> — 이번 세트의 모든 주제를 맞혔습니다 🎉</p>';
+  const retryLine = weak && weak.rate < 1
+    ? `<a class="brain-weak" href="?cat=${weak.slug}">🎯 약점 ‘${escapeHtml(categoryLabel(weak.slug))}’ 5문항 바로 다시 풀기 →</a>`
     : '<span class="brain-weak brain-weak-done">이번 세트의 모든 주제를 맞혔습니다 🎉</span>';
   box.hidden = false;
   box.innerHTML = `<div class="brain-head">`
@@ -884,9 +896,10 @@ function renderBrainCard() {
     + `<div class="brain-title"><span class="brain-kicker">이번 세트 두뇌 타입</span>`
     + `<strong class="brain-name">${escapeHtml(brain.type.name)}</strong></div>`
     + `<span class="brain-level">${escapeHtml(brain.level.label)}</span></div>`
-    + `<div class="brain-cats" aria-label="주제별 정답 수">${rows}</div>`
+    + `<div class="brain-summary">${bestLine}${weakLine}</div>`
+    + `<div class="brain-cats" aria-label="주제별 정답률">${rows}</div>`
     + `<p class="brain-note">${escapeHtml(brain.level.note)}</p>`
-    + weakLine;
+    + retryLine;
   box.style.setProperty('--brain-color', '#38bdf8');
 }
 
