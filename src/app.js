@@ -716,7 +716,7 @@ function renderWeakMap() {
           + `<span class="weak-score">${score}</span></div>`;
       }).join('')
       + '</div>';
-  } else {
+  } else if (progress.totalAnswered > 0) {
     body += '<p class="weak-clear">🎉 지금은 남은 오답이 없습니다. 이 흐름을 이어 가 보세요.</p>';
   }
   if (strong.length) {
