@@ -839,6 +839,22 @@ const BRAIN_LEVELS = [
   { min: 0, label: 'Lv.1 스타터', note: '첫걸음이면 충분합니다. 한 세트 더 풀면 감이 잡힙니다.' }
 ];
 
+/* 이번 세트에서 가장 많이 틀린 주제(동률이면 정답률이 낮은 쪽) — 결과 카드와 오답 노트가 같은 주제를 가리키게 한다. */
+function weakestSetCategory() {
+  const bySlug = {};
+  roundLog.forEach((r) => {
+    if (!bySlug[r.slug]) bySlug[r.slug] = { total: 0, correct: 0 };
+    bySlug[r.slug].total += 1;
+    if (r.correct) bySlug[r.slug].correct += 1;
+  });
+  const entries = Object.keys(bySlug).map((slug) => {
+    const v = bySlug[slug];
+    return { slug, total: v.total, correct: v.correct, wrong: v.total - v.correct, rate: v.correct / v.total };
+  });
+  entries.sort((a, b) => (b.wrong - a.wrong) || (a.rate - b.rate) || (b.total - a.total) || a.slug.localeCompare(b.slug));
+  return entries[0] && entries[0].wrong > 0 ? entries[0] : null;
+}
+
 function brainSummary() {
   if (!roundLog.length) return null;
   const bySlug = {};
@@ -852,7 +868,7 @@ function brainSummary() {
     return { slug, total: v.total, correct: v.correct, rate: v.correct / v.total };
   });
   entries.sort((a, b) => (b.correct - a.correct) || (b.rate - a.rate) || (a.total - b.total));
-  const weakest = entries.slice().sort((a, b) => (a.rate - b.rate) || (b.total - a.total))[0];
+  const weakest = weakestSetCategory();
   const top = entries[0];
   const type = BRAIN_TYPES[top.slug] || { name: '상식 탐구형', emoji: '🧠' };
   const rate = round.length ? score / round.length : 0;
@@ -1012,7 +1028,8 @@ function renderWrongNotes() {
 
   const byCat = {};
   wrongAnswers.forEach((w) => { byCat[w.slug] = (byCat[w.slug] || 0) + 1; });
-  const weakSlug = Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a])[0];
+  const weakCat = weakestSetCategory();
+  const weakSlug = weakCat ? weakCat.slug : null;
 
   const items = wrongAnswers.map((w, i) => {
     return `<details class="wrong-item"><summary><span class="wrong-no">${i + 1}</span><span class="wrong-q">${escapeHtml(w.question)}</span><span class="wrong-toggle" aria-hidden="true">펼치기</span></summary>`
@@ -1025,7 +1042,7 @@ function renderWrongNotes() {
   }).join('');
 
   const retry = weakSlug
-    ? `<a class="wrong-retry" href="?cat=${weakSlug}">🎯 약점 주제 ‘${escapeHtml(categoryLabel(weakSlug))}’ ${byCat[weakSlug]}문항 틀림 · 이 주제로 재도전 →</a>`
+    ? `<a class="wrong-retry" href="?cat=${weakSlug}">🎯 약점 주제 ‘${escapeHtml(categoryLabel(weakSlug))}’ ${weakCat.wrong}문항 틀림 · 이 주제로 재도전 →</a>`
     : '';
   const retryIds = wrongAnswers.map(w => w.id).join(',');
   const reviewBtn = `<button class="wrong-retry wrong-retry-btn" id="wrongRetryBtn" type="button" data-ids="${escapeHtml(retryIds)}">🔁 틀린 ${wrongAnswers.length}문항만 다시 풀기</button>`;
