@@ -1465,6 +1465,159 @@ button.wrong-retry:active { transform: scale(0.99); }
   font-weight: 600;
 }
 
+/* ------------------------------------------------- 내 약점 지도 (누적 기록, 2026-12-08 4차) */
+.weak-map {
+  margin: 0 0 1.1rem;
+  padding: 14px;
+  background: linear-gradient(160deg, rgba(129, 140, 248, 0.12), rgba(30, 41, 59, 0.55));
+  border: 1px solid rgba(129, 140, 248, 0.32);
+  border-radius: 14px;
+  text-align: left;
+}
+
+.weak-map[hidden] { display: none; }
+
+.weak-map-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.weak-map-head h2 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #e0e7ff;
+}
+
+.weak-map-basis {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.weak-map-lede {
+  margin: 0 0 10px;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.weak-map-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.weak-row {
+  display: grid;
+  grid-template-columns: 4.9rem minmax(0, 1fr) 5rem;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.75rem;
+  color: #cbd5e1;
+}
+
+.weak-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weak-track {
+  height: 8px;
+  border-radius: 99px;
+  background: #0b1220;
+  overflow: hidden;
+}
+
+.weak-track i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f59e0b, #f97316);
+}
+
+.weak-track.is-count i {
+  background: linear-gradient(90deg, #f87171, #fb7185);
+}
+
+.weak-score {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.weak-clear {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #86efac;
+}
+
+.weak-strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 0.76rem;
+  color: #a7f3d0;
+}
+
+.weak-strong strong { color: #f8fafc; font-size: 0.81rem; }
+
+.weak-strong span {
+  margin-left: auto;
+  color: var(--text-hint, var(--text-muted));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.weak-map-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.weak-map-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(129, 140, 248, 0.18);
+  border: 1px solid rgba(129, 140, 248, 0.45);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #e0e7ff;
+  text-decoration: none;
+}
+
+.weak-map-cta:hover,
+.weak-map-cta:focus-visible { background: rgba(129, 140, 248, 0.3); text-decoration: underline; }
+
+.weak-map-side {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.weak-map-side:hover,
+.weak-map-side:focus-visible { text-decoration: underline; }
+
 /* ------------------------------------------------- 폴더블·태블릿: 2열 선택지 + 중앙 정렬 */
 @media (min-width: 600px) {
   .container {

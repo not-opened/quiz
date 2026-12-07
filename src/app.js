@@ -39,8 +39,23 @@ function emptyProgress() {
     streakDays: 0,
     lastPlayDate: null,
     wrongByCat: {},
+    catStats: {},
     bestCombo: 0
   };
+}
+
+/* 주제별 누적 정답/오답 수 — 메인 '내 약점 지도'용. 기존 저장값에는 없으므로 빈 값으로 시작한다. */
+function sanitizeCatStats(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  QUIZ_CATEGORIES.forEach((c) => {
+    const v = raw[c.slug];
+    if (!v || typeof v !== 'object') return;
+    const answered = Math.min(99999, Math.max(0, Math.floor(Number(v.answered) || 0)));
+    const correct = Math.min(answered, Math.max(0, Math.floor(Number(v.correct) || 0)));
+    if (answered > 0) out[c.slug] = { answered, correct };
+  });
+  return out;
 }
 
 function sanitizeWrongByCat(raw) {
@@ -77,6 +92,7 @@ function loadProgress() {
       streakDays: Math.max(0, Math.floor(Number(saved.streakDays) || 0)),
       lastPlayDate: typeof saved.lastPlayDate === 'string' ? saved.lastPlayDate : null,
       wrongByCat: sanitizeWrongByCat(saved.wrongByCat),
+      catStats: sanitizeCatStats(saved.catStats),
       bestCombo: Math.max(0, Math.floor(Number(saved.bestCombo) || 0))
     };
   } catch (e) {
@@ -582,6 +598,83 @@ function renderStats() {
 
   bar.innerHTML = pills.join('');
   bar.hidden = false;
+  renderWeakMap();
+}
+
+/* ------------------------------------------------------ 내 약점 지도 (누적 기록) */
+function cumulativeCategoryRows() {
+  return QUIZ_CATEGORIES.map((c) => {
+    const s = (progress.catStats && progress.catStats[c.slug]) || { answered: 0, correct: 0 };
+    return {
+      slug: c.slug,
+      label: c.label,
+      answered: s.answered,
+      correct: s.correct,
+      rate: s.answered ? s.correct / s.answered : null,
+      wrong: progress.wrongByCat[c.slug] || 0
+    };
+  });
+}
+
+function renderWeakMap() {
+  const box = document.getElementById('weakMap');
+  if (!box) return;
+  const rows = cumulativeCategoryRows();
+  const hasRates = rows.some((r) => r.answered > 0);
+  const wrongRows = rows.filter((r) => r.wrong > 0);
+  if (!progress.totalAnswered && !wrongRows.length) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+
+  const byWeak = wrongRows.slice().sort((a, b) => {
+    const ra = a.rate === null ? 1 : a.rate;
+    const rb = b.rate === null ? 1 : b.rate;
+    return (b.wrong - a.wrong) || (ra - rb) || (b.answered - a.answered);
+  });
+  const strong = rows.filter((r) => r.answered >= 2 && r.rate !== null && r.rate >= 0.6 && !r.wrong)
+    .sort((a, b) => (b.rate - a.rate) || (b.answered - a.answered));
+
+  const header = '<div class="weak-map-head"><h2 id="weakMapTitle">🧭 내 약점 지도</h2>'
+    + `<span class="weak-map-basis">누적 ${progress.totalAnswered}문항`
+    + (progress.totalAnswered ? ` · 정답률 ${Math.round((progress.totalCorrect / progress.totalAnswered) * 100)}%` : '')
+    + '</span></div>';
+
+  let body = '';
+  const maxWrong = byWeak.length ? byWeak[0].wrong : 1;
+  const shown = byWeak.slice(0, 4);
+  if (shown.length) {
+    body += '<div class="weak-map-rows" aria-label="주제별 누적 기록">'
+      + shown.map((r) => {
+        const pct = r.rate === null ? 0 : Math.round(r.rate * 100);
+        const width = r.rate === null ? Math.round((r.wrong / maxWrong) * 100) : pct;
+        const score = r.rate === null ? `오답 ${r.wrong}개` : `${r.correct}/${r.answered} · ${pct}%`;
+        return `<div class="weak-row"><span class="weak-name">${escapeHtml(r.label)}</span>`
+          + `<span class="weak-track${r.rate === null ? ' is-count' : ''}"><i style="width:${Math.max(6, width)}%"></i></span>`
+          + `<span class="weak-score">${score}</span></div>`;
+      }).join('')
+      + '</div>';
+  } else {
+    body += '<p class="weak-clear">🎉 지금은 남은 오답이 없습니다. 이 흐름을 이어 가 보세요.</p>';
+  }
+  if (strong.length) {
+    const top = strong[0];
+    body += `<p class="weak-strong">💪 잘 맞히는 주제 <strong>${escapeHtml(top.label)}</strong>`
+      + `<span>${top.correct}/${top.answered} · ${Math.round(top.rate * 100)}%</span></p>`;
+  }
+  const lede = shown.length
+    ? '가장 많이 틀린 주제부터 모았습니다. 틀린 문항은 다시 맞히면 하나씩 줄어듭니다.'
+    : '푼 주제가 쌓이면 약점 지도가 채워집니다.';
+  const cta = shown.length
+    ? `<a class="weak-map-cta" id="weakMapCta" href="?cat=${shown[0].slug}">🎯 약점 ‘${escapeHtml(shown[0].label)}’ 5문항 바로 풀기 →</a>`
+    : '<a class="weak-map-cta" id="weakMapCta" href="./">⚡ 다음 5문항 도전 →</a>';
+
+  box.innerHTML = header
+    + `<p class="weak-map-lede" id="weakMapLede">${lede}</p>`
+    + body
+    + `<div class="weak-map-foot">${cta}<a class="weak-map-side" href="./places/">📍 사진 퀴즈 23문제 →</a></div>`;
+  box.hidden = false;
 }
 
 function renderEmptyRound() {
@@ -759,6 +852,10 @@ function selectOption(selectedIdx) {
   }
 
   roundLog.push({ slug: q.slug, correct: isCorrect });
+  const catStat = progress.catStats[q.slug] || { answered: 0, correct: 0 };
+  catStat.answered += 1;
+  if (isCorrect) catStat.correct += 1;
+  progress.catStats[q.slug] = catStat;
 
   // 재방문 기록: 푼 문항 ID · 누적 풀이 · 연속 도전 일수
   if (!progress.solved.includes(q.id)) progress.solved.push(q.id);
