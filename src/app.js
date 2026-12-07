@@ -616,13 +616,73 @@ function cumulativeCategoryRows() {
   });
 }
 
+/* ------------------------------------------------------ 사진 퀴즈 기록 연동 (2026-12-08 5차) */
+const PLACES_BEST_KEY = 'notopened.places.best.v1';
+const PLACE_DECKS = [
+  { key: 'first', name: '1탄 · 국내외 명소', size: 5 },
+  { key: 'second', name: '2탄 · 항구에서 경기장까지', size: 5 },
+  { key: 'third', name: '3탄 · 오래된 건축', size: 5 },
+  { key: 'fourth', name: '4탄 · 궁과 성문', size: 4 },
+  { key: 'fifth', name: '5탄 · 돌로 쌓은 명소', size: 4 }
+];
+
+function readPlacesBests() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PLACES_BEST_KEY));
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function readPlacesBestsHasRecord() {
+  const bests = readPlacesBests();
+  return PLACE_DECKS.some((d) => {
+    const rec = bests[d.key];
+    return !!(rec && (rec.done || Number(rec.best) > 0));
+  });
+}
+
+function placesBridgeHtml() {
+  const bests = readPlacesBests();
+  const rows = PLACE_DECKS.map((d) => {
+    const rec = bests[d.key];
+    return {
+      key: d.key,
+      name: d.name,
+      best: rec ? Number(rec.best) || 0 : 0,
+      total: rec && Number(rec.total) > 0 ? Number(rec.total) : d.size,
+      done: !!(rec && rec.done)
+    };
+  });
+  const done = rows.filter((r) => r.done);
+  const bestRow = rows.slice().sort((a, b) => (b.best - a.best) || ((b.done ? 1 : 0) - (a.done ? 1 : 0)))[0];
+  const hasRecord = done.length > 0 || rows.some((r) => r.best > 0);
+  const next = rows.find((r) => !r.done);
+
+  const head = '<div class="weak-places-head"><h3>📍 사진 퀴즈 기록</h3>'
+    + `<span class="weak-places-basis">끝까지 푼 묶음 ${done.length}/5</span></div>`;
+  const line = hasRecord
+    ? `<p class="weak-places-line">최고 기록 <strong>${bestRow.best}/${bestRow.total}</strong> · ${escapeHtml(bestRow.name)}`
+      + (done.length ? ` · 완주 ${done.length}묶음` : '') + '</p>'
+    : '<p class="weak-places-line">아직 사진 퀴즈 기록이 없어요. 사진 한 장의 단서로 명소 23곳을 맞혀 보세요.</p>';
+  const cta = next
+    ? `<a class="weak-places-cta" href="./places/?set=${next.key}">▶ 안 푼 ${escapeHtml(next.name)} 풀기 →</a>`
+    : '<a class="weak-places-cta" href="./places/">📍 사진 퀴즈 5묶음 다시 보기 →</a>';
+  const side = '<a class="weak-places-side" href="./places/">도장 지도 · 친구 도전 →</a>';
+  return `<div class="weak-places">${head}${line}<div class="weak-places-foot">${cta}${side}</div></div>`;
+}
+
 function renderWeakMap() {
   const box = document.getElementById('weakMap');
   if (!box) return;
   const rows = cumulativeCategoryRows();
   const hasRates = rows.some((r) => r.answered > 0);
   const wrongRows = rows.filter((r) => r.wrong > 0);
-  if (!progress.totalAnswered && !wrongRows.length) {
+  const placesHtml = placesBridgeHtml();
+  const placesHasRecord = readPlacesBestsHasRecord();
+  const focusPlaces = location.hash === '#weakMap' || location.hash === '#places';
+  if (!progress.totalAnswered && !wrongRows.length && !placesHasRecord && !focusPlaces) {
     box.hidden = true;
     box.innerHTML = '';
     return;
@@ -637,9 +697,10 @@ function renderWeakMap() {
     .sort((a, b) => (b.rate - a.rate) || (b.answered - a.answered));
 
   const header = '<div class="weak-map-head"><h2 id="weakMapTitle">🧭 내 약점 지도</h2>'
-    + `<span class="weak-map-basis">누적 ${progress.totalAnswered}문항`
-    + (progress.totalAnswered ? ` · 정답률 ${Math.round((progress.totalCorrect / progress.totalAnswered) * 100)}%` : '')
-    + '</span></div>';
+    + (progress.totalAnswered
+      ? `<span class="weak-map-basis">누적 ${progress.totalAnswered}문항 · 정답률 ${Math.round((progress.totalCorrect / progress.totalAnswered) * 100)}%</span>`
+      : '<span class="weak-map-basis">상식 퀴즈 기록 없음</span>')
+    + '</div>';
 
   let body = '';
   const maxWrong = byWeak.length ? byWeak[0].wrong : 1;
@@ -665,7 +726,9 @@ function renderWeakMap() {
   }
   const lede = shown.length
     ? '가장 많이 틀린 주제부터 모았습니다. 틀린 문항은 다시 맞히면 하나씩 줄어듭니다.'
-    : '푼 주제가 쌓이면 약점 지도가 채워집니다.';
+    : (progress.totalAnswered
+      ? '푼 주제가 쌓이면 약점 지도가 채워집니다.'
+      : '상식 퀴즈를 풀면 주제별 약점이 채워집니다. 사진 퀴즈 기록은 아래에 이어집니다.');
   const cta = shown.length
     ? `<a class="weak-map-cta" id="weakMapCta" href="?cat=${shown[0].slug}">🎯 약점 ‘${escapeHtml(shown[0].label)}’ 5문항 바로 풀기 →</a>`
     : '<a class="weak-map-cta" id="weakMapCta" href="./">⚡ 다음 5문항 도전 →</a>';
@@ -673,8 +736,13 @@ function renderWeakMap() {
   box.innerHTML = header
     + `<p class="weak-map-lede" id="weakMapLede">${lede}</p>`
     + body
+    + placesHtml
     + `<div class="weak-map-foot">${cta}<a class="weak-map-side" href="./places/">📍 사진 퀴즈 23문제 →</a></div>`;
   box.hidden = false;
+  if ((location.hash === '#weakMap' || location.hash === '#places') && !box.dataset.hashScrolled) {
+    box.dataset.hashScrolled = '1';
+    if (box.scrollIntoView) setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
 }
 
 function renderEmptyRound() {
@@ -1624,4 +1692,12 @@ if (typeof window !== 'undefined') {
   window.showToast = showToast;
   window.startRetryRound = startRetryRound;
   window.shareDailyInvite = shareDailyInvite;
+  // 사진 퀴즈 페이지에서 /quiz/#weakMap 으로 넘어올 때 약점 지도가 바로 보이게 한다.
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#weakMap' || location.hash === '#places') {
+      renderWeakMap();
+      const box = document.getElementById('weakMap');
+      if (box && !box.hidden && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
 }

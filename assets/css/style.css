@@ -1618,6 +1618,83 @@ button.wrong-retry:active { transform: scale(0.99); }
 .weak-map-side:hover,
 .weak-map-side:focus-visible { text-decoration: underline; }
 
+/* 사진 퀴즈 기록 연동 (2026-12-08 5차) */
+.weak-places {
+  margin: 0 0 10px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.weak-places-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.weak-places-head h3 {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #bae6fd;
+}
+
+.weak-places-basis {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.weak-places-line {
+  margin: 4px 0 8px;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.weak-places-line strong {
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+.weak-places-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.weak-places-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #e0f2fe;
+  text-decoration: none;
+}
+
+.weak-places-cta:hover,
+.weak-places-cta:focus-visible { background: rgba(56, 189, 248, 0.28); text-decoration: underline; }
+
+.weak-places-side {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.weak-places-side:hover,
+.weak-places-side:focus-visible { text-decoration: underline; }
+
 /* ------------------------------------------------- 폴더블·태블릿: 2열 선택지 + 중앙 정렬 */
 @media (min-width: 600px) {
   .container {
