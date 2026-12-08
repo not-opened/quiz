@@ -308,7 +308,7 @@ function renderDailyCard() {
     const tomorrow = kstDateLabel(shiftDateKey(dailyDate, 1));
     streakEl.hidden = false;
     streakEl.innerHTML = streak > 0
-      ? `🔥 오늘의 챌린지 <strong>${streak}일 연속</strong> 참여 중 · 내일(${tomorrow}) 0시에 새 5문항`
+      ? `<span class="streak-line"><img class="streak-badge-img" src="./assets/badge-streak-glass-128.png" width="28" height="28" alt="연속 도전 유리 배지" decoding="async"><span>🔥 오늘의 챌린지 <strong>${streak}일 연속</strong> 참여 중 · 내일(${tomorrow}) 0시에 새 5문항</span></span>`
       : `내일(${tomorrow}) 0시에 새 5문항이 열립니다`;
   }
 }
@@ -705,6 +705,9 @@ function renderWeakMap() {
     + (progress.totalAnswered
       ? `<span class="weak-map-basis">누적 ${progress.totalAnswered}문항 · 정답률 ${Math.round((progress.totalCorrect / progress.totalAnswered) * 100)}%</span>`
       : '<span class="weak-map-basis">상식 퀴즈 기록 없음</span>')
+    + (progress.perfectRounds
+      ? `<span class="weak-map-badge"><img src="./assets/badge-perfect-glass-128.png" width="18" height="18" alt="" decoding="async" aria-hidden="true"><span>만점 배지 <strong>${progress.perfectRounds}</strong></span></span>`
+      : '')
     + '</div>';
 
   let body = '';

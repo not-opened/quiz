@@ -1288,6 +1288,8 @@ button.wrong-retry:active { transform: scale(0.99); }
 }
 .daily-streak[hidden] { display: none; }
 .daily-streak strong { color: #f8fafc; }
+.streak-line { display: inline-flex; align-items: center; gap: 8px; }
+.streak-badge-img { flex: 0 0 auto; width: 28px; height: 28px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(56, 189, 248, 0.35)); }
 .daily-result-next { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
 
 .stat-pill-weak {
@@ -1499,6 +1501,22 @@ button.wrong-retry:active { transform: scale(0.99); }
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
+
+.weak-map-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 4px;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.1);
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+}
+.weak-map-badge img { width: 18px; height: 18px; object-fit: contain; }
+.weak-map-badge strong { color: #fff7c2; }
 
 .weak-map-lede {
   margin: 0 0 10px;
