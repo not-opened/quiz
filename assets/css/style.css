@@ -1984,3 +1984,148 @@ button.wrong-retry:active { transform: scale(0.99); }
 
 .brain-best.brain-best-none strong { color: #cbd5e1; }
 .brain-best.brain-best-none .brain-sum-pct { color: #94a3b8; font-weight: 600; white-space: normal; text-align: right; }
+
+/* ------------------------------------------- 만점 배지 · 친구 도전장 · 콤보 강조 (2026-12-09 1차) */
+.perfect-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: -4px auto 18px;
+  padding: 10px 16px 10px 10px;
+  max-width: 340px;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 16px;
+  background: radial-gradient(120% 140% at 12% 0%, rgba(56, 189, 248, 0.18), rgba(250, 204, 21, 0.10) 55%, #16233b 100%);
+  text-align: left;
+  animation: badgeIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.perfect-badge[hidden] { display: none; }
+
+.perfect-badge-img {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 4px 10px rgba(2, 6, 23, 0.55));
+}
+
+.perfect-badge-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+
+.perfect-badge-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fde68a;
+  line-height: 1.25;
+}
+
+.perfect-badge-sub {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+@keyframes badgeIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 콤보가 3연속을 넘으면 한 단계 더 강조한다 */
+.combo-pop.combo-hot {
+  border-color: rgba(249, 115, 22, 0.85);
+  background: linear-gradient(90deg, rgba(249, 115, 22, 0.35), rgba(250, 204, 21, 0.3));
+  color: #fff7ed;
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35), 0 6px 18px rgba(249, 115, 22, 0.18);
+  animation: comboHot 0.55s ease;
+}
+
+@keyframes comboHot {
+  0% { transform: scale(0.9); }
+  55% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+/* 친구 도전장 상자 */
+.challenge-box {
+  margin: 2px 0 12px;
+  padding: 13px 14px 12px;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.10), rgba(15, 23, 42, 0.4));
+  text-align: left;
+}
+
+.challenge-box-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.challenge-box-title { font-size: 0.94rem; font-weight: 800; color: #e0f2fe; }
+
+.challenge-box-url {
+  font-size: 0.72rem;
+  color: #7dd3fc;
+  background: rgba(2, 6, 23, 0.5);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 7px;
+  padding: 2px 7px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.challenge-box-desc {
+  margin: 7px 0 10px;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+  word-break: keep-all;
+}
+
+.challenge-box-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.challenge-box-btn {
+  flex: 1 1 140px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  background: #1d4ed8;
+  color: #fff;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.challenge-box-btn:hover { background: #2563eb; }
+.challenge-box-btn:active { transform: scale(0.98); }
+
+.challenge-box-btn-ghost {
+  background: transparent;
+  color: #bae6fd;
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+.challenge-box-btn-ghost:hover { background: rgba(56, 189, 248, 0.12); }
+
+.challenge-box-privacy {
+  margin: 9px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #94a3b8;
+}
+
+@media (max-width: 420px) {
+  .perfect-badge { padding: 9px 12px 9px 8px; gap: 10px; }
+  .perfect-badge-img { width: 62px; height: 62px; }
+  .perfect-badge-title { font-size: 0.94rem; }
+  .challenge-box-btn { flex-basis: 100%; }
+}
+
+.stat-pill-badge { border-color: rgba(250, 204, 21, 0.5); color: #fde68a; }

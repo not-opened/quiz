@@ -40,7 +40,8 @@ function emptyProgress() {
     lastPlayDate: null,
     wrongByCat: {},
     catStats: {},
-    bestCombo: 0
+    bestCombo: 0,
+    perfectRounds: 0
   };
 }
 
@@ -93,7 +94,8 @@ function loadProgress() {
       lastPlayDate: typeof saved.lastPlayDate === 'string' ? saved.lastPlayDate : null,
       wrongByCat: sanitizeWrongByCat(saved.wrongByCat),
       catStats: sanitizeCatStats(saved.catStats),
-      bestCombo: Math.max(0, Math.floor(Number(saved.bestCombo) || 0))
+      bestCombo: Math.max(0, Math.floor(Number(saved.bestCombo) || 0)),
+      perfectRounds: Math.max(0, Math.floor(Number(saved.perfectRounds) || 0))
     };
   } catch (e) {
     return base;
@@ -589,6 +591,9 @@ function renderStats() {
   if (progress.bestCombo > 1) {
     pills.push(`<span class="stat-pill">🔥 최고 <strong>${progress.bestCombo}연속</strong></span>`);
   }
+  if (progress.perfectRounds > 0) {
+    pills.push(`<span class="stat-pill stat-pill-badge">🏅 만점 배지 <strong>${progress.perfectRounds}</strong></span>`);
+  }
   pills.push(`<span class="stat-pill">🎯 ${activeCategory ? '이 주제' : '이번 순환'} <strong>${solved}/${pool.length}</strong></span>`);
 
   const weak = weakestCategory();
@@ -837,7 +842,10 @@ function renderQuestion() {
   renderDeskSide();
 
   const comboPop = document.getElementById('comboPop');
-  if (comboPop) comboPop.classList.remove('show');
+  if (comboPop) {
+    comboPop.classList.remove('show');
+    comboPop.classList.remove('combo-hot');
+  }
 
   const expBox = document.getElementById('explanationBox');
   const expHead = document.getElementById('expHead');
@@ -939,7 +947,15 @@ function selectOption(selectedIdx) {
 
   const comboPop = document.getElementById('comboPop');
   if (comboPop && isCorrect && combo >= 2) {
-    comboPop.textContent = `🔥 ${combo}연속 정답!`;
+    const comboText = combo >= 5
+      ? '🏅 5연속 만점 페이스! 만점 배지가 바로 앞이에요'
+      : combo === 4
+        ? '🔥🔥 4연속! 만점 배지까지 딱 1문제'
+        : combo === 3
+          ? '🔥🔥 3연속 정답! 이 기세로 쭉 가 볼까요'
+          : `🔥 ${combo}연속 정답!`;
+    comboPop.textContent = comboText;
+    comboPop.classList.toggle('combo-hot', combo >= 3);
     comboPop.classList.add('show');
     clearTimeout(window._comboPopTimer);
     window._comboPopTimer = setTimeout(() => comboPop.classList.remove('show'), 1800);
@@ -1131,6 +1147,10 @@ function showResults() {
   const ring = document.querySelector('.score-circle');
   if (ring && full) ring.style.setProperty('--pct', `${Math.round((score / full) * 100)}%`);
 
+  // 만점 배지: 이번 세트를 전부 맞혔을 때. 오답 복습은 배지 수에 넣지 않는다.
+  const perfectRound = full > 0 && score === full;
+  if (perfectRound && !retryMode) progress.perfectRounds = (progress.perfectRounds || 0) + 1;
+
   // 최고 점수 갱신 (세트 정답률 기준) — 오답 복습은 세트 구성이 달라 최고 점수에서 제외
   const rate = full ? score / full : 0;
   const bestRate = progress.bestRound ? progress.bestScore / progress.bestRound : -1;
@@ -1141,13 +1161,37 @@ function showResults() {
   const prevDaily = dailyMode ? todayDailyEntry() : null;
   saveProgress();
   renderStats();
+  renderPerfectBadge(perfectRound ? (retryMode ? 'review' : 'new') : '');
   renderResultStats();
   renderBrainCard();
+  renderChallengeBox();
   if (dailyMode && !retryMode) saveDailyResult();
   renderDailyBox(prevDaily);
   renderWrongNotes();
   renderChallengeCard();
   renderDeskSide();
+}
+
+function renderPerfectBadge(kind) {
+  const box = document.getElementById('perfectBadge');
+  if (!box) return;
+  if (!kind) {
+    box.hidden = true;
+    return;
+  }
+  const title = document.getElementById('perfectBadgeTitle');
+  const sub = document.getElementById('perfectBadgeSub');
+  box.hidden = false;
+  if (kind === 'review') {
+    if (title) title.textContent = '복습 만점!';
+    if (sub) sub.textContent = `틀렸던 ${round.length}문항을 이번에 모두 맞혔습니다`;
+    return;
+  }
+  const count = progress.perfectRounds || 1;
+  const dailyNote = dailyMode ? ' · 오늘의 5문항 만점' : '';
+  const streakNote = progress.streakDays > 1 ? ` · 🔥 ${progress.streakDays}일 연속 도전` : '';
+  if (title) title.textContent = '만점 배지 획득!';
+  if (sub) sub.textContent = `통산 ${count}번째 만점${dailyNote}${streakNote}`;
 }
 
 function renderDailyBox(prevEntry) {
@@ -1239,6 +1283,7 @@ function renderResultStats() {
       <div class="result-stat"><span class="k">📚 누적 풀이</span><span class="v">${progress.totalAnswered}문제 · ${accuracy}%</span></div>
       <div class="result-stat"><span class="k">🏆 최고 점수</span><span class="v">${progress.bestScore} / ${progress.bestRound}</span></div>
       <div class="result-stat"><span class="k">🔥 최대 연속 정답</span><span class="v">${maxCombo}연속${progress.bestCombo > maxCombo ? ` (최고 ${progress.bestCombo})` : ''}</span></div>
+      <div class="result-stat"><span class="k">🏅 만점 배지</span><span class="v">${progress.perfectRounds || 0}개</span></div>
       <div class="result-stat"><span class="k">${cycleLabel}</span><span class="v">${cycleValue}</span></div>
     `;
   }
@@ -1311,6 +1356,21 @@ export function nextRoundSet() {
 /* -------------------------------------------------------------------- 공유 */
 
 const RESULT_IMAGE_FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif';
+const PERFECT_BADGE_SRC = './assets/badge-perfect-glass-128.png';
+let perfectBadgeImagePromise = null;
+
+/* 만점 배지 이미지를 결과 이미지 캔버스에도 한 번만 불러 쓴다. 실패해도 이미지는 그대로 만든다. */
+function loadPerfectBadgeImage() {
+  if (perfectBadgeImagePromise) return perfectBadgeImagePromise;
+  perfectBadgeImagePromise = new Promise((resolve) => {
+    if (typeof Image !== 'function') { resolve(null); return; }
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = PERFECT_BADGE_SRC;
+  });
+  return perfectBadgeImagePromise;
+}
 
 function shareUrl() {
   return activeCategory ? `${SHARE_BASE_URL}?cat=${activeCategory}` : SHARE_BASE_URL;
@@ -1332,7 +1392,8 @@ function sharePayload() {
   const url = dailyShare ? `${SHARE_BASE_URL}?daily=1&ch=${score}&t=${round.length}&d=${dailyDate}` : shareUrl();
   const streakLine = progress.streakDays > 1 ? `\n🔥 연속 ${progress.streakDays}일째 도전 중!` : '';
   const brainLine = retryMode ? '' : brainShareLine();
-  const meLine = `나의 등급: ${rank}${brainLine ? ` · ${brainLine}` : ''}${streakLine}`;
+  const perfectLine = (!retryMode && round.length > 0 && score === round.length) ? ' · 🏅 만점 배지' : '';
+  const meLine = `나의 등급: ${rank}${brainLine ? ` · ${brainLine}` : ''}${perfectLine}${streakLine}`;
   const head = dailyShare
     ? `[notopened 상식 퀴즈] ${kstDateLabel(dailyDate)} 오늘의 챌린지 — ${round.length}문제 중 ${score}문제를 맞췄습니다!`
     : `[notopened 상식 퀴즈] ${round.length}문제 중 ${score}문제를 맞췄습니다!`;
@@ -1348,8 +1409,7 @@ function sharePayload() {
   };
 }
 
-/* 오늘의 챌린지 초대: 아직 풀지 않은 사람도 친구에게 같은 5문항을 먼저 보낼 수 있다. */
-function dailyInvitePayload() {
+/* 오늘의 챌린지 초대: 아직 풀지 않은 사람도 친구에게 같은 5문항을 먼저 보낼 수 있다. */function dailyInvitePayload() {
   const url = `${SHARE_BASE_URL}?daily=1`;
   return {
     title: `${kstDateLabel(dailyDate)} 오늘의 상식 챌린지`,
@@ -1359,8 +1419,69 @@ function dailyInvitePayload() {
   };
 }
 
-async function shareDailyInvite() {
-  const payload = dailyInvitePayload();
+/* 결과 화면 도전장 상자: 링크에 무엇이 담기는지 먼저 보여 주고 한 번에 보낸다. */
+function challengeBoxPayload() {
+  const payload = sharePayload();
+  const dailyShare = dailyMode && !retryMode;
+  const shown = payload.url.replace(/^https?:\/\//, '');
+  const desc = dailyShare
+    ? `친구는 ${kstDateLabel(dailyDate)} 오늘의 5문항을 같은 문제로 받고, 내 ${score}/${round.length}점과 나란히 비교합니다.`
+    : activeCategory
+      ? `친구는 ‘${categoryLabel(activeCategory)}’ 주제의 새 5문항으로 도전합니다. 내 점수는 링크에 담기지 않습니다.`
+      : '친구는 자유 모드 5문항으로 도전합니다. 내 점수는 링크에 담기지 않습니다.';
+  return { payload, shown, desc };
+}
+
+function renderChallengeBox() {
+  const box = document.getElementById('challengeShareBox');
+  if (!box) return;
+  const { payload, shown, desc } = challengeBoxPayload();
+  const urlEl = document.getElementById('challengeBoxUrl');
+  const descEl = document.getElementById('challengeBoxDesc');
+  const titleEl = document.getElementById('challengeBoxTitle');
+  if (urlEl) urlEl.textContent = shown;
+  if (descEl) descEl.textContent = desc;
+  if (titleEl) {
+    titleEl.textContent = (dailyMode && !retryMode) ? '💌 같은 5문항으로 친구에게 도전장' : '💌 친구에게 도전장 보내기';
+  }
+  box.dataset.url = payload.url;
+  box.dataset.text = payload.nativeShareText;
+  box.dataset.clipboard = payload.clipboardShareText;
+}
+
+async function copyChallengeText() {
+  const box = document.getElementById('challengeShareBox');
+  if (!box) return;
+  const text = box.dataset.clipboard || '';
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('도전장 문구를 복사했어요. 카톡에 붙여넣기 해주세요');
+      return;
+    } catch (e) { /* 아래 fallback */ }
+  }
+  fallbackCopyText(text);
+}
+
+async function nativeShareChallenge() {
+  const box = document.getElementById('challengeShareBox');
+  if (!box) return;
+  const url = box.dataset.url || '';
+  const text = box.dataset.text || '';
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'notopened 상식 퀴즈 도전장', text, url });
+      showToast('도전장을 보냈습니다!');
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  await copyChallengeText();
+}
+
+async function shareDailyInvite() {  const payload = dailyInvitePayload();
   if (navigator.share) {
     try {
       await navigator.share({ title: payload.title, text: payload.nativeShareText, url: payload.url });
@@ -1392,7 +1513,7 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawResultImage(ctx, scoreValue, total, comment, dateLabel, brainLabel) {
+function drawResultImage(ctx, scoreValue, total, comment, dateLabel, brainLabel, badgeImg) {
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(0, 0, 1080, 1350);
 
@@ -1437,6 +1558,19 @@ function drawResultImage(ctx, scoreValue, total, comment, dateLabel, brainLabel)
   ctx.fillStyle = '#38bdf8';
   ctx.fillText('1일 1상식 두뇌 퀴즈', 540, 470);
 
+  if (badgeImg) {
+    const bw = 150;
+    const bh = 150;
+    const bx = 1008 - 28 - bw;
+    const by = 150 + 28;
+    try {
+      ctx.drawImage(badgeImg, bx, by, bw, bh);
+      ctx.font = `800 26px ${RESULT_IMAGE_FONT}`;
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('PERFECT', bx + bw / 2, by + bh + 26);
+    } catch (e) { /* 배지를 그리지 못해도 결과 이미지는 유지 */ }
+  }
+
   if (dateLabel) {
     ctx.font = `700 34px ${RESULT_IMAGE_FONT}`;
     ctx.fillStyle = '#facc15';
@@ -1479,17 +1613,18 @@ function drawResultImage(ctx, scoreValue, total, comment, dateLabel, brainLabel)
   ctx.fillText('notopened.com/quiz', 540, 1248);
 }
 
-export async function createResultImageFile(scoreValue, total, comment, dateLabel, brainLabel) {
+export async function createResultImageFile(scoreValue, total, comment, dateLabel, brainLabel, perfect) {
   if (typeof document === 'undefined') return null;
   if (document.fonts && document.fonts.ready) {
     try { await document.fonts.ready; } catch (e) { /* 폰트 대기 실패는 무시 */ }
   }
+  const badgeImg = perfect && total > 0 && scoreValue === total ? await loadPerfectBadgeImage() : null;
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1350;
   const ctx = canvas.getContext('2d');
   if (!ctx || typeof canvas.toBlob !== 'function') return null;
-  drawResultImage(ctx, scoreValue, total, comment || '오늘의 상식 한 판을 마쳤습니다.', dateLabel || '', brainLabel || '');
+  drawResultImage(ctx, scoreValue, total, comment || '오늘의 상식 한 판을 마쳤습니다.', dateLabel || '', brainLabel || '', badgeImg);
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob || typeof File !== 'function') return null;
   return new File([blob], 'notopened-quiz-result.png', { type: 'image/png' });
@@ -1550,7 +1685,8 @@ export async function shareResultLink() {
 export async function shareResult() {
   const payload = sharePayload();
   const total = round.length || 5;
-  const file = await createResultImageFile(score, total, payload.comment, payload.dateLabel, payload.brainLabel);
+  const perfect = !retryMode && score === total;
+  const file = await createResultImageFile(score, total, payload.comment, payload.dateLabel, payload.brainLabel, perfect);
   if (canShareResultFile(file)) {
     await copyShareTextAndUrl(payload);
     try {
@@ -1574,7 +1710,8 @@ export async function shareResult() {
 
 export async function saveResultImage() {
   const total = round.length || 5;
-  const file = await createResultImageFile(score, total, resultComment(), (dailyMode && !retryMode) ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '', retryMode ? '' : brainShareLine());
+  const perfect = !retryMode && score === total;
+  const file = await createResultImageFile(score, total, resultComment(), (dailyMode && !retryMode) ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '', retryMode ? '' : brainShareLine(), perfect);
   if (!file) {
     showToast('결과 이미지를 만들지 못했습니다.');
     return;
@@ -1674,6 +1811,12 @@ function setupEventListeners() {
 
   const inviteBtn = document.getElementById('dailyInvite');
   if (inviteBtn) inviteBtn.addEventListener('click', shareDailyInvite);
+
+  const copyChallengeBtn = document.getElementById('copyChallengeBtn');
+  if (copyChallengeBtn) copyChallengeBtn.addEventListener('click', copyChallengeText);
+
+  const nativeChallengeBtn = document.getElementById('nativeChallengeBtn');
+  if (nativeChallengeBtn) nativeChallengeBtn.addEventListener('click', nativeShareChallenge);
 }
 
 if (typeof window !== 'undefined') {

@@ -31,7 +31,7 @@
   <title>notopened 1일 1상식 두뇌 퀴즈</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🧠</text></svg>">
   <link rel="canonical" href="https://notopened.com/quiz/">
-  <link rel="stylesheet" href="./assets/css/style.css?v=71">
+  <link rel="stylesheet" href="./assets/css/style.css?v=72">
 
   <!-- Schema.org Structured Data (Quiz/Educational Rich Snippets) -->
   <script type="application/ld+json">
@@ -258,6 +258,15 @@
         <div class="score-total" id="scoreTotal">점</div>
       </div>
 
+      <!-- 하이디 CCO 2.5D 유리 만점 배지 (2026-12-08 17:35 납품 · 128×128) -->
+      <div class="perfect-badge" id="perfectBadge" hidden>
+        <img class="perfect-badge-img" id="perfectBadgeImg" src="./assets/badge-perfect-glass-128.png" width="128" height="128" alt="만점 배지 — 이번 세트 전 문항 정답" decoding="async">
+        <div class="perfect-badge-body">
+          <strong class="perfect-badge-title" id="perfectBadgeTitle">만점 배지 획득!</strong>
+          <span class="perfect-badge-sub" id="perfectBadgeSub">통산 1번째 만점</span>
+        </div>
+      </div>
+
       <h2 class="rank-title" id="rankTitle">두뇌 등급 산출 중</h2>
       <p class="rank-desc" id="rankDesc">퀴즈 풀이 결과 분석 완료</p>
 
@@ -298,6 +307,21 @@
         <button class="share-btn share-btn-main" id="shareBtn" type="button">📋 결과 복사 / 공유하기</button>
         <button class="share-btn share-btn-link" id="shareLinkBtn" type="button">링크 공유</button>
       </div>
+
+      <!-- 친구 도전장: 링크에 무엇이 담기는지 먼저 보여 주고 한 번에 보낸다 -->
+      <div class="challenge-box" id="challengeShareBox">
+        <div class="challenge-box-head">
+          <strong class="challenge-box-title" id="challengeBoxTitle">💌 친구에게 도전장 보내기</strong>
+          <code class="challenge-box-url" id="challengeBoxUrl">notopened.com/quiz/</code>
+        </div>
+        <p class="challenge-box-desc" id="challengeBoxDesc">같은 문제로 친구와 점수를 겨뤄 보세요.</p>
+        <div class="challenge-box-actions">
+          <button class="challenge-box-btn" id="copyChallengeBtn" type="button">도전장 문구 복사</button>
+          <button class="challenge-box-btn challenge-box-btn-ghost" id="nativeChallengeBtn" type="button">카톡·문자로 보내기</button>
+        </div>
+        <p class="challenge-box-privacy">링크에는 점수·출제일만 담기고 이름·연락처·생년월일은 담기지 않습니다.</p>
+      </div>
+
       <button class="share-btn" id="saveResultBtn" type="button">결과 이미지 저장</button>
       <button class="next-btn" id="nextSetBtn" style="display:block; margin-top:8px;" type="button">⚡ 다음 미풀이 5문항 도전</button>
       <a class="next-btn daily-free-link" id="dailyFreeLink" style="display:none; margin-top:8px; text-align:center; text-decoration:none;" href="./">🎲 자유 모드로 다른 5문항 더 풀기</a>
@@ -398,7 +422,7 @@
 
   <div class="toast" id="toast" role="alert" aria-live="assertive">결과가 클립보드에 복사되었습니다!</div>
 
-  <script type="module" src="./src/app.js?v=71"></script>
+  <script type="module" src="./src/app.js?v=72"></script>
 
   <!-- 쿠팡 파트너스 다이나믹 배너: 680px 위젯을 화면 폭에 맞춰 축소 (가로 오버플로 0) -->
   <script>

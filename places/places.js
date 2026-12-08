@@ -267,6 +267,7 @@ $('next').addEventListener('click',()=>{
   const rate=Math.round(points/run.length*100);
   put('result-rate',rate+'%');put('result-streak',String(bestStreak));put('result-hints',String(hints));
   put('result-grade',gradeLine(rate));
+  renderPerfect(run.length?rate===100&&!deck.single:false);
   renderNextDeck(bests);
   updateSide();
   resetShare('shared','share-url');
@@ -274,6 +275,16 @@ $('next').addEventListener('click',()=>{
   put('share-result-question',deck.single?'친구에게 이 문제 보내기':'친구에게 마지막 문제 보내기');
   $('score').focus();
 });
+function renderPerfect(isPerfect){
+  const box=$('place-perfect');if(!box)return;
+  box.hidden=!isPerfect;
+  if(!isPerfect)return;
+  const KEY='notopened.places.perfect.v1';
+  let list=[];
+  try{const raw=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(raw))list=raw.slice(0,50);}catch{}
+  if(!list.includes(deck.key)){list.push(deck.key);try{localStorage.setItem(KEY,JSON.stringify(list));}catch{}}
+  put('place-perfect-sub',`이 묶음 전 문항 정답 · 만점 ${list.length}묶음`);
+}
 function renderNextDeck(bests){
   const link=$('next-deck');if(!link)return;
   const nextKey=DECK_ORDER.find(k=>!(bests[k]&&bests[k].done));

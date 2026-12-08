@@ -130,3 +130,12 @@ button.eliminated{opacity:.4;text-decoration:line-through;border-style:dashed;cu
   .try-grid{gap:.65rem}
   .try-card{padding:.85rem 1rem}
 }
+
+/* 만점 배지 (하이디 CCO 2.5D 유리 에셋, 2026-12-09 1차) */
+.place-perfect{display:flex;align-items:center;gap:12px;margin:.4rem 0 .6rem;padding:10px 14px 10px 8px;border:1px solid rgba(250,204,21,.45);border-radius:14px;background:radial-gradient(120% 140% at 10% 0%,rgba(125,211,252,.16),rgba(250,204,21,.10) 55%,#0d1830 100%);text-align:left}
+.place-perfect[hidden]{display:none}
+.place-perfect img{width:64px;height:64px;flex:0 0 auto;filter:drop-shadow(0 4px 10px rgba(2,6,23,.55))}
+.place-perfect p{margin:0;display:flex;flex-direction:column;gap:2px}
+.place-perfect strong{color:#fde68a;font-size:.98rem}
+.place-perfect span{color:#cbd5e1;font-size:.82rem;line-height:1.4}
+@media(max-width:420px){.place-perfect img{width:54px;height:54px}.place-perfect{padding:9px 12px 9px 7px}}
