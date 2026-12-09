@@ -117,6 +117,7 @@ function showQuestion(savedChoice=null){
   document.dispatchEvent(new Event('notopened:place-question'));
   const q=run[index];
   answered=false;view('game');$('feedback').hidden=true;$('visit-note').hidden=true;$('travel-article').hidden=true;$('travel-article-link').removeAttribute('href');
+  const reg=$('answer-region');if(reg){reg.hidden=true;reg.textContent='';}
   resetShare('question-shared','question-share-url');
   $('hint').disabled=false;put('hint-status','');
   put('back',deck.single?'다른 문제 고르기':'다른 묶음 고르기');
@@ -142,7 +143,10 @@ function answer(choice,b,restoring=false){
   statuses[index]=ok?'ok':'no';
   $('hint').disabled=true;
   [...$('choices').children].forEach((el,i)=>{el.disabled=true;if(q.choices[i]===q.answer)el.classList.add('correct');});if(!ok)b.classList.add('incorrect');
-  put('verdict',(ok?'정답! ':'정답은 ')+q.answer);put('clue',q.clue);$('short').href='https://www.youtube.com/shorts/'+q.id;
+  put('verdict',(ok?'정답! ':'정답은 ')+q.answer);
+  const reg=$('answer-region');
+  if(reg){reg.hidden=!q.region;reg.textContent=q.region?'📍 '+q.region:'';}
+  put('clue',q.clue);$('short').href='https://www.youtube.com/shorts/'+q.id;
   const cr=$('credit');cr.replaceChildren(document.createTextNode('사진: '+q.author));
   if(q.license){
     cr.append(' / Wikimedia Commons · ');
@@ -244,7 +248,7 @@ $('hint').addEventListener('click',()=>{
   if(wrong.length<=1)return;
   const pick=wrong[Math.floor(Math.random()*wrong.length)];
   pick.classList.add('eliminated');pick.disabled=true;hints++;
-  put('hint-status','오답 하나를 지웠어요. 남은 선택지에서 골라 보세요.');
+  put('hint-status',(q.region?'💡 이곳은 '+q.region+'에 있어요. ':'')+'오답 하나를 지웠어요. 남은 선택지에서 골라 보세요.');
   if(wrong.length===2){$('hint').disabled=true;}
 });
 document.addEventListener('keydown',e=>{
@@ -267,6 +271,7 @@ $('next').addEventListener('click',()=>{
   const rate=Math.round(points/run.length*100);
   put('result-rate',rate+'%');put('result-streak',String(bestStreak));put('result-hints',String(hints));
   put('result-grade',gradeLine(rate));
+  renderMissed();
   renderPerfect(run.length?rate===100&&!deck.single:false);
   renderNextDeck(bests);
   updateSide();
@@ -275,6 +280,24 @@ $('next').addEventListener('click',()=>{
   put('share-result-question',deck.single?'친구에게 이 문제 보내기':'친구에게 마지막 문제 보내기');
   $('score').focus();
 });
+/* 2026-12-10 새벽 4차: 결과에서 이번에 틀린 곳을 지역과 함께 다시 읽기 */
+function renderMissed(){
+  const list=$('result-missed'),titleEl=$('result-missed-title');
+  if(!list||!titleEl)return;
+  const missed=run.filter((q,i)=>statuses[i]==='no');
+  list.replaceChildren();
+  if(!missed.length){list.hidden=true;titleEl.hidden=true;return;}
+  for(const q of missed){
+    const li=document.createElement('li');
+    const strong=document.createElement('strong');strong.textContent=q.answer;
+    const region=document.createElement('span');region.className='rm-region';region.textContent=q.region||'';
+    li.append(strong,region);
+    list.append(li);
+  }
+  titleEl.hidden=false;
+  titleEl.textContent='이번에 틀린 '+missed.length+'곳 — 지역과 함께 다시 읽어 보세요';
+  list.hidden=false;
+}
 function renderPerfect(isPerfect){
   const box=$('place-perfect');if(!box)return;
   box.hidden=!isPerfect;

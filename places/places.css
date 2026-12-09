@@ -139,3 +139,15 @@ button.eliminated{opacity:.4;text-decoration:line-through;border-style:dashed;cu
 .place-perfect strong{color:#fde68a;font-size:.98rem}
 .place-perfect span{color:#cbd5e1;font-size:.82rem;line-height:1.4}
 @media(max-width:420px){.place-perfect img{width:54px;height:54px}.place-perfect{padding:9px 12px 9px 7px}}
+
+/* ---- 2026-12-10 새벽 4차: 정답 해설 상자·지역 표기·결과 오답 목록 ---- */
+.answer-region{display:inline-flex;align-items:center;margin:.1rem 0 .55rem;padding:.2rem .6rem;border:1px solid var(--stroke);border-radius:999px;background:#16243b;color:var(--accent);font-size:.84rem;font-weight:750;line-height:1.5}
+.clue-box{margin:.1rem 0 .7rem;padding:.7rem .85rem;border:1px solid var(--stroke);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;background:#16243b}
+.clue-label{margin:0 0 .2rem;font-size:.74rem;font-weight:800;letter-spacing:.04em;color:var(--accent)}
+#clue{margin:0;font-size:.98rem;line-height:1.7;color:#e8eefb;word-break:keep-all}
+.result-missed-title{margin:.2rem 0 .45rem;font-size:.92rem;font-weight:800;color:var(--accent)}
+.result-missed{list-style:none;display:grid;gap:.35rem;margin:0 0 .9rem;padding:0}
+.result-missed li{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:.5rem .7rem;border:1px solid var(--stroke);border-radius:10px;background:#16243b;font-size:.92rem}
+.result-missed strong{color:var(--text);font-weight:750}
+.result-missed .rm-region{color:var(--dim);font-size:.82rem;white-space:nowrap}
+@media(max-width:405px){#clue{font-size:.95rem;line-height:1.68}.result-missed li{font-size:.9rem}}

@@ -687,19 +687,34 @@ function placesBridgeHtml() {
 function wrongBankHtml() {
   const bank = Array.isArray(progress.wrongBank) ? progress.wrongBank : [];
   if (!bank.length) return '';
-  const byCat = {};
-  bank.forEach((id) => {
-    const q = quizData.find((x) => x.id === id);
-    if (q) byCat[q.category] = (byCat[q.category] || 0) + 1;
-  });
+  const byCat = wrongBankByCat(bank);
   const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+  const topCat = top ? QUIZ_CATEGORIES.find((c) => c.slug === top[0]) : null;
+  const topIds = top ? bank.filter((id) => {
+    const q = quizData.find((x) => x.id === id);
+    return q && q.slug === top[0];
+  }) : [];
   const total = Math.min(bank.length, ROUND_SIZE);
+  const topicBtn = topCat && topIds.length
+    ? `<button type="button" class="weak-bank-btn weak-bank-topic" id="weakBankCatBtn" data-slug="${topCat.slug}">🎯 가장 많이 틀린 ‘${escapeHtml(topCat.label)}’ ${topIds.length}문항만 다시 풀기 →</button>`
+    : '';
   return '<div class="weak-bank" id="weakBank">'
     + `<div class="weak-bank-head"><strong>🧺 누적 오답 노트</strong><span>${bank.length}문항</span></div>`
-    + `<p class="weak-bank-line">${top ? `‘${escapeHtml(top[0])}’이 가장 많아요. ` : ''}지난 세트까지 틀린 문항이 남아 있고, 다시 맞히면 하나씩 지워집니다.</p>`
-    + `<button type="button" class="weak-bank-btn" id="weakBankBtn">🔁 누적 오답 ${total}문항 다시 풀기 →</button>`
+    + `<p class="weak-bank-line">${topCat ? `오답이 가장 많은 주제는 <strong>‘${escapeHtml(topCat.label)}’ ${topIds.length}문항</strong>입니다. ` : ''}지난 세트까지 틀린 문항이 남아 있고, 다시 맞히면 하나씩 지워집니다.</p>`
+    + topicBtn
+    + `<button type="button" class="weak-bank-btn weak-bank-all" id="weakBankBtn">🔁 누적 오답 ${total}문항 다시 풀기 →</button>`
     + (bank.length > total ? `<span class="weak-bank-more">한 번에 ${ROUND_SIZE}문항씩, ${Math.ceil(bank.length / ROUND_SIZE)}번에 걸쳐 정리</span>` : '')
     + '</div>';
+}
+
+/* 주제별 누적 오답 문항 수 (slug → 문항 수) */
+function wrongBankByCat(bank) {
+  const map = {};
+  (Array.isArray(bank) ? bank : []).forEach((id) => {
+    const q = quizData.find((x) => x.id === id);
+    if (q) map[q.slug] = (map[q.slug] || 0) + 1;
+  });
+  return map;
 }
 
 function renderWeakMap() {
@@ -717,10 +732,12 @@ function renderWeakMap() {
     return;
   }
 
+  const bankByCat = wrongBankByCat(progress.wrongBank);
   const byWeak = wrongRows.slice().sort((a, b) => {
     const ra = a.rate === null ? 1 : a.rate;
     const rb = b.rate === null ? 1 : b.rate;
-    return (b.wrong - a.wrong) || (ra - rb) || (b.answered - a.answered);
+    return ((bankByCat[b.slug] || 0) - (bankByCat[a.slug] || 0))
+      || (b.wrong - a.wrong) || (ra - rb) || (b.answered - a.answered);
   });
   const strong = rows.filter((r) => r.answered >= 2 && r.rate !== null && r.rate >= 0.6 && !r.wrong)
     .sort((a, b) => (b.rate - a.rate) || (b.answered - a.answered));
@@ -735,18 +752,33 @@ function renderWeakMap() {
     + '</div>';
 
   let body = '';
-  const maxWrong = byWeak.length ? byWeak[0].wrong : 1;
+  const maxWrong = byWeak.length ? Math.max(byWeak[0].wrong, 1) : 1;
   const shown = byWeak.slice(0, 4);
   if (shown.length) {
+    const focus = shown[0];
+    const focusBank = bankByCat[focus.slug] || 0;
+    const focusBits = [];
+    if (focusBank) focusBits.push(`오답 노트 ${focusBank}문항`);
+    if (focus.wrong) focusBits.push(`누적 오답 ${focus.wrong}회`);
+    if (focus.rate !== null) focusBits.push(`정답률 ${Math.round(focus.rate * 100)}% (${focus.correct}/${focus.answered})`);
+    body += '<p class="weak-focus" id="weakFocus"><span class="weak-focus-k">가장 취약한 영역</span>'
+      + `<strong>${escapeHtml(focus.label)}</strong>`
+      + (focusBits.length ? `<span class="weak-focus-v">${focusBits.join(' · ')}</span>` : '')
+      + '</p>';
     body += '<div class="weak-map-rows" aria-label="주제별 누적 기록">'
       + shown.map((r) => {
         const pct = r.rate === null ? 0 : Math.round(r.rate * 100);
         const width = r.rate === null ? Math.round((r.wrong / maxWrong) * 100) : pct;
+        const bankN = bankByCat[r.slug] || 0;
         const score = r.rate === null ? `오답 ${r.wrong}개` : `${r.correct}/${r.answered} · ${pct}%`;
-        return `<div class="weak-row"><span class="weak-name">${escapeHtml(r.label)}</span>`
+        return `<div class="weak-row${bankN ? ' is-banked' : ''}"><span class="weak-name">${escapeHtml(r.label)}</span>`
           + `<span class="weak-track${r.rate === null ? ' is-count' : ''}"><i style="width:${Math.max(6, width)}%"></i></span>`
-          + `<span class="weak-score">${score}</span></div>`;
+          + `<span class="weak-score">${score}${bankN ? `<span class="weak-bankcount" title="누적 오답 노트에 남은 ${bankN}문항">노트 ${bankN}</span>` : ''}</span>`
+          + '</div>';
       }).join('')
+      + (byWeak.length > shown.length
+        ? `<p class="weak-more">오답이 있는 주제가 ${byWeak.length - shown.length}개 더 있습니다. 누적 오답 노트에서 한 번에 정리할 수 있어요.</p>`
+        : '')
       + '</div>';
   } else if (progress.totalAnswered > 0) {
     body += '<p class="weak-clear">🎉 지금은 남은 오답이 없습니다. 이 흐름을 이어 가 보세요.</p>';
@@ -762,7 +794,7 @@ function renderWeakMap() {
       ? '푼 주제가 쌓이면 약점 지도가 채워집니다.'
       : '상식 퀴즈를 풀면 주제별 약점이 채워집니다. 사진 퀴즈 기록은 아래에 이어집니다.');
   const cta = shown.length
-    ? `<a class="weak-map-cta" id="weakMapCta" href="?cat=${shown[0].slug}">🎯 약점 ‘${escapeHtml(shown[0].label)}’ 5문항 바로 풀기 →</a>`
+    ? `<a class="weak-map-cta" id="weakMapCta" href="?cat=${shown[0].slug}">🎯 ‘${escapeHtml(shown[0].label)}’ 새 5문항 풀기 →</a>`
     : '<a class="weak-map-cta" id="weakMapCta" href="./">⚡ 다음 5문항 도전 →</a>';
 
   box.innerHTML = header
@@ -775,6 +807,17 @@ function renderWeakMap() {
   if (!box.dataset.bankWired) {
     box.dataset.bankWired = '1';
     box.addEventListener('click', (event) => {
+      const catBtn = event.target.closest('#weakBankCatBtn');
+      if (catBtn) {
+        event.preventDefault();
+        const slug = catBtn.dataset.slug;
+        const ids = (progress.wrongBank || []).filter((id) => {
+          const q = quizData.find((x) => x.id === id);
+          return q && q.slug === slug;
+        });
+        if (ids.length) startRetryRound(ids);
+        return;
+      }
       const btn = event.target.closest('#weakBankBtn');
       if (!btn) return;
       event.preventDefault();
@@ -946,15 +989,18 @@ function selectOption(selectedIdx) {
   combo = isCorrect ? combo + 1 : 0;
   if (combo > maxCombo) maxCombo = combo;
   if (maxCombo > (progress.bestCombo || 0)) progress.bestCombo = maxCombo;
-  if (isCorrect && progress.wrongByCat[q.slug]) {
-    progress.wrongByCat[q.slug] = Math.max(0, progress.wrongByCat[q.slug] - 1);
-    if (!progress.wrongByCat[q.slug]) delete progress.wrongByCat[q.slug];
-  }
   // 누적 오답 노트: 틀리면 남기고, 다시 맞히면 지운다.
+  // 주제별 오답 수는 그 문항이 노트에서 빠질 때만 줄여, 한 번도 틀리지 않은 정답에 숫자가 깎이지 않게 한다.
   if (Array.isArray(progress.wrongBank)) {
     if (isCorrect) {
       const at = progress.wrongBank.indexOf(q.id);
-      if (at !== -1) progress.wrongBank.splice(at, 1);
+      if (at !== -1) {
+        progress.wrongBank.splice(at, 1);
+        if (progress.wrongByCat[q.slug]) {
+          progress.wrongByCat[q.slug] = Math.max(0, progress.wrongByCat[q.slug] - 1);
+          if (!progress.wrongByCat[q.slug]) delete progress.wrongByCat[q.slug];
+        }
+      }
     } else if (!progress.wrongBank.includes(q.id)) {
       progress.wrongBank.push(q.id);
     }
