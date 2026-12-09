@@ -1177,7 +1177,7 @@ function renderBrainCard() {
       + `<span class="brain-sum-pct">${weak.correct}/${weak.total} · ${weakPct}%</span></p>`
     : '<p class="brain-miss brain-miss-done">🧩 보완할 영역 <strong>없음</strong> — 이번 세트의 모든 주제를 맞혔습니다 🎉</p>';
   const retryLine = weak && weak.rate < 1
-    ? `<a class="brain-weak" href="?cat=${weak.slug}">🎯 약점 ‘${escapeHtml(categoryLabel(weak.slug))}’ 5문항 바로 다시 풀기 →</a>`
+    ? `<a class="brain-weak" href="?cat=${weak.slug}">🎯 약점 ‘${escapeHtml(categoryLabel(weak.slug))}’ 문제 더 풀기 →</a>`
     : '<span class="brain-weak brain-weak-done">이번 세트의 모든 주제를 맞혔습니다 🎉</span>';
   box.hidden = false;
   box.innerHTML = `<div class="brain-head">`
@@ -1190,6 +1190,35 @@ function renderBrainCard() {
     + `<p class="brain-note">${escapeHtml(brain.level.note)}</p>`
     + retryLine;
   box.style.setProperty('--brain-color', '#38bdf8');
+}
+
+/* 결과 → 이어서 하기: 누적 오답 → 약점 지도 → 사진 퀴즈 (2026-12-10 6차) */
+function renderResultNext() {
+  const list = document.getElementById('resultNextList');
+  if (!list) return;
+  const bank = Array.isArray(progress.wrongBank) ? progress.wrongBank : [];
+  const extra = Math.max(0, bank.length - wrongAnswers.length);
+  const weak = weakestCategory();
+  const rows = [];
+  if (extra > 0) {
+    rows.push('<button type="button" class="rn-row rn-primary" id="rnBankBtn">'
+      + '<span class="rn-ico" aria-hidden="true">🧺</span>'
+      + '<span class="rn-body"><strong>누적 오답 노트 ' + bank.length + '문항 다시 풀기</strong>'
+      + '<span>지난 세트에서 남은 ' + extra + '문항 포함</span></span>'
+      + '<span class="rn-go" aria-hidden="true">→</span></button>');
+  }
+  rows.push('<a class="rn-row" href="#weakMap">'
+    + '<span class="rn-ico" aria-hidden="true">🧭</span>'
+    + '<span class="rn-body"><strong>내 약점 지도 보기</strong><span>'
+    + (weak ? '가장 취약한 주제 ‘' + escapeHtml(categoryLabel(weak.slug)) + '’' : '주제별 누적 정답률과 잘 맞히는 주제')
+    + '</span></span><span class="rn-go" aria-hidden="true">↑</span></a>');
+  rows.push('<a class="rn-row" href="https://notopened.com/quiz/places/" rel="noopener noreferrer">'
+    + '<span class="rn-ico" aria-hidden="true">📍</span>'
+    + '<span class="rn-body"><strong>사진 퀴즈 — 여기 어디게?</strong><span>사진 한 장의 단서로 명소 23곳 맞히기</span></span>'
+    + '<span class="rn-go" aria-hidden="true">→</span></a>');
+  list.innerHTML = rows.join('');
+  const bankBtn = document.getElementById('rnBankBtn');
+  if (bankBtn) bankBtn.addEventListener('click', () => startRetryRound(progress.wrongBank || []));
 }
 
 function brainShareLine() {
@@ -1256,6 +1285,7 @@ function showResults() {
   renderPerfectBadge(perfectRound ? (retryMode ? 'review' : 'new') : '');
   renderResultStats();
   renderBrainCard();
+  renderResultNext();
   renderChallengeBox();
   if (dailyMode && !retryMode) saveDailyResult();
   renderDailyBox(prevDaily);
@@ -1329,8 +1359,6 @@ function renderWrongNotes() {
 
   const byCat = {};
   wrongAnswers.forEach((w) => { byCat[w.slug] = (byCat[w.slug] || 0) + 1; });
-  const weakCat = weakestSetCategory();
-  const weakSlug = weakCat ? weakCat.slug : null;
 
   const items = wrongAnswers.map((w, i) => {
     return `<details class="wrong-item"><summary><span class="wrong-no">${i + 1}</span><span class="wrong-q">${escapeHtml(w.question)}</span><span class="wrong-toggle" aria-hidden="true">펼치기</span></summary>`
@@ -1342,9 +1370,6 @@ function renderWrongNotes() {
       + '</div></details>';
   }).join('');
 
-  const retry = weakSlug
-    ? `<a class="wrong-retry" href="?cat=${weakSlug}">🎯 약점 주제 ‘${escapeHtml(categoryLabel(weakSlug))}’ ${weakCat.wrong}문항 틀림 · 이 주제로 재도전 →</a>`
-    : '';
   const retryIds = wrongAnswers.map(w => w.id).join(',');
   const reviewBtn = `<button class="wrong-retry wrong-retry-btn" id="wrongRetryBtn" type="button" data-ids="${escapeHtml(retryIds)}">🔁 틀린 ${wrongAnswers.length}문항만 다시 풀기</button>`;
 
@@ -1353,7 +1378,7 @@ function renderWrongNotes() {
     ? `<p class="wrong-bank-note">🧺 누적 오답 노트에 ${bankLeft}문항이 남아 있습니다. 맞히면 하나씩 지워집니다.</p>`
     : '';
   box.innerHTML = `<div class="wrong-head"><strong>🗒️ 오답 노트</strong><span class="wrong-sub">틀린 ${wrongAnswers.length}문항의 해설을 펼쳐 보세요</span></div>`
-    + items + reviewBtn + retry + bankNote;
+    + items + reviewBtn + bankNote;
 
   const reviewEl = document.getElementById('wrongRetryBtn');
   if (reviewEl) {

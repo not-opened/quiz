@@ -31,7 +31,7 @@
   <title>notopened 1일 1상식 두뇌 퀴즈</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🧠</text></svg>">
   <link rel="canonical" href="https://notopened.com/quiz/">
-  <link rel="stylesheet" href="./assets/css/style.css?v=75">
+  <link rel="stylesheet" href="./assets/css/style.css?v=76">
 
   <!-- Schema.org Structured Data (Quiz/Educational Rich Snippets) -->
   <script type="application/ld+json">
@@ -277,35 +277,29 @@
       <!-- 두뇌 타입 결과 카드: 이번 세트에서 가장 강한 주제 + 티어 + 주제별 정답 -->
       <div class="brain-card" id="brainCard" hidden></div>
 
-      <div class="result-stats" id="resultStats" aria-label="누적 도전 기록"></div>
-
-      <!-- 오답 노트: 이번 세트에서 틀린 문항 해설 + 약점 주제 재도전 -->
-      <div class="wrong-notes" id="wrongNotes" hidden></div>
-
-      <!-- 다음 놀이 동선: 결과에서 바로 이어서 즐기는 3개 콘텐츠 -->
-      <nav class="next-trail" aria-label="다음 놀이 동선">
-        <h3>다음 놀이 동선</h3>
-        <p class="next-trail-lead">여기서 끝내지 말고 30초씩 이어서 즐겨 보세요.</p>
-        <a href="https://notopened.com/quiz/places/" rel="noopener noreferrer">
-          <span class="nt-ico" aria-hidden="true">📍</span>
-          <span class="nt-body"><strong>여기 어디게? 사진 퀴즈</strong><span>사진 한 장의 단서로 명소 23곳 맞히기</span></span>
-          <span class="nt-go" aria-hidden="true">→</span>
-        </a>
-        <a href="https://notopened.com/go-chess/" rel="noopener noreferrer">
-          <span class="nt-ico" aria-hidden="true">♟️</span>
-          <span class="nt-body"><strong>바둑·체스·장기 한 수</strong><span>오늘의 한 수 퍼즐과 입문 해설</span></span>
-          <span class="nt-go" aria-hidden="true">→</span>
-        </a>
-        <a href="https://notopened.com/fortune/" rel="noopener noreferrer">
-          <span class="nt-ico" aria-hidden="true">🔮</span>
-          <span class="nt-body"><strong>사주·꿈풀이·MBTI 궁합</strong><span>가입 없이 보는 오늘의 운세</span></span>
-          <span class="nt-go" aria-hidden="true">→</span>
-        </a>
+      <!-- 이어서 하기: 누적 오답 복습 → 약점 지도 → 사진 퀴즈 (2026-12-10 6차) -->
+      <nav class="result-next" id="resultNext" aria-labelledby="resultNextTitle">
+        <h3 id="resultNextTitle">이어서 하기</h3>
+        <p class="result-next-lead">이번 오답을 정리한 뒤, 약점 주제와 사진 퀴즈로 이어집니다.</p>
+        <div class="rn-list" id="resultNextList"></div>
       </nav>
 
-      <div class="share-row">
-        <button class="share-btn share-btn-main" id="shareBtn" type="button">📋 결과 복사 / 공유하기</button>
-        <button class="share-btn share-btn-link" id="shareLinkBtn" type="button">링크 공유</button>
+      <div class="result-stats" id="resultStats" aria-label="누적 도전 기록"></div>
+
+      <!-- 오답 노트: 이번 세트에서 틀린 문항 해설 + 이번 세트만 다시 풀기 -->
+      <div class="wrong-notes" id="wrongNotes" hidden></div>
+
+
+      <!-- 다음 도전·공유·저장: 한 묶음으로 간격을 맞추고 주 동작을 맨 위에 (2026-12-10 6차) -->
+      <div class="result-actions">
+        <button class="next-btn" id="nextSetBtn" type="button">⚡ 다음 미풀이 5문항 도전</button>
+        <a class="next-btn daily-free-link" id="dailyFreeLink" style="display:none" href="./">🎲 자유 모드로 다른 5문항 더 풀기</a>
+        <div class="share-row">
+          <button class="share-btn share-btn-main" id="shareBtn" type="button">📋 결과 복사 / 공유하기</button>
+          <button class="share-btn share-btn-link" id="shareLinkBtn" type="button">링크 공유</button>
+        </div>
+        <button class="share-btn" id="saveResultBtn" type="button">🖼️ 결과 이미지 저장</button>
+        <button class="result-restart" id="restartBtn" type="button">🔄 이번 세트 다시 도전하기</button>
       </div>
 
       <!-- 친구 도전장: 링크에 무엇이 담기는지 먼저 보여 주고 한 번에 보낸다 -->
@@ -322,10 +316,21 @@
         <p class="challenge-box-privacy">링크에는 점수·출제일만 담기고 이름·연락처·생년월일은 담기지 않습니다.</p>
       </div>
 
-      <button class="share-btn" id="saveResultBtn" type="button">결과 이미지 저장</button>
-      <button class="next-btn" id="nextSetBtn" style="display:block; margin-top:8px;" type="button">⚡ 다음 미풀이 5문항 도전</button>
-      <a class="next-btn daily-free-link" id="dailyFreeLink" style="display:none; margin-top:8px; text-align:center; text-decoration:none;" href="./">🎲 자유 모드로 다른 5문항 더 풀기</a>
-      <button class="next-btn btn-secondary" id="restartBtn" style="display:block; margin-top:8px;" type="button">🔄 이번 세트 다시 도전하기</button>
+      <!-- 다른 코너: 사진 퀴즈는 위 '이어서 하기'로 옮기고, 나머지 두 코너만 (2026-12-10 6차) -->
+      <nav class="next-trail" aria-label="다른 코너">
+        <h3>다른 코너</h3>
+        <p class="next-trail-lead">30초씩, 다른 코너도 이어서 즐겨 보세요.</p>
+        <a href="https://notopened.com/go-chess/" rel="noopener noreferrer">
+          <span class="nt-ico" aria-hidden="true">♟️</span>
+          <span class="nt-body"><strong>바둑·체스·장기 한 수</strong><span>오늘의 한 수 퍼즐과 입문 해설</span></span>
+          <span class="nt-go" aria-hidden="true">→</span>
+        </a>
+        <a href="https://notopened.com/fortune/" rel="noopener noreferrer">
+          <span class="nt-ico" aria-hidden="true">🔮</span>
+          <span class="nt-body"><strong>사주·꿈풀이·MBTI 궁합</strong><span>가입 없이 보는 오늘의 운세</span></span>
+          <span class="nt-go" aria-hidden="true">→</span>
+        </a>
+      </nav>
 
       <!-- 결과 화면 하단: 유튜브 퀴즈 재생목록 -->
       <section class="yt-playlist" aria-labelledby="ytPlaylistTitle">
@@ -422,7 +427,7 @@
 
   <div class="toast" id="toast" role="alert" aria-live="assertive">결과가 클립보드에 복사되었습니다!</div>
 
-  <script type="module" src="./src/app.js?v=75"></script>
+  <script type="module" src="./src/app.js?v=76"></script>
 
   <!-- 쿠팡 파트너스 다이나믹 배너: 680px 위젯을 화면 폭에 맞춰 축소 (가로 오버플로 0) -->
   <script>
