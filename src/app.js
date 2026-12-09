@@ -41,7 +41,9 @@ function emptyProgress() {
     wrongByCat: {},
     catStats: {},
     bestCombo: 0,
-    perfectRounds: 0
+    perfectRounds: 0,
+    /* 누적 오답 문항 ID — 세트가 끝나도 남아 다음에 틀린 문제만 다시 풀 수 있다 (2026-12-10). */
+    wrongBank: []
   };
 }
 
@@ -95,7 +97,10 @@ function loadProgress() {
       wrongByCat: sanitizeWrongByCat(saved.wrongByCat),
       catStats: sanitizeCatStats(saved.catStats),
       bestCombo: Math.max(0, Math.floor(Number(saved.bestCombo) || 0)),
-      perfectRounds: Math.max(0, Math.floor(Number(saved.perfectRounds) || 0))
+      perfectRounds: Math.max(0, Math.floor(Number(saved.perfectRounds) || 0)),
+      wrongBank: Array.isArray(saved.wrongBank)
+        ? [...new Set(saved.wrongBank.map(id => String(id)).filter(id => validIds.has(id)))]
+        : []
     };
   } catch (e) {
     return base;
@@ -678,6 +683,25 @@ function placesBridgeHtml() {
   return `<div class="weak-places">${head}${line}<div class="weak-places-foot">${cta}${side}</div></div>`;
 }
 
+/* 누적 오답 노트: 세트가 바뀌어도 남는 틀린 문항 (2026-12-10 새벽 1차) */
+function wrongBankHtml() {
+  const bank = Array.isArray(progress.wrongBank) ? progress.wrongBank : [];
+  if (!bank.length) return '';
+  const byCat = {};
+  bank.forEach((id) => {
+    const q = quizData.find((x) => x.id === id);
+    if (q) byCat[q.category] = (byCat[q.category] || 0) + 1;
+  });
+  const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+  const total = Math.min(bank.length, ROUND_SIZE);
+  return '<div class="weak-bank" id="weakBank">'
+    + `<div class="weak-bank-head"><strong>🧺 누적 오답 노트</strong><span>${bank.length}문항</span></div>`
+    + `<p class="weak-bank-line">${top ? `‘${escapeHtml(top[0])}’이 가장 많아요. ` : ''}지난 세트까지 틀린 문항이 남아 있고, 다시 맞히면 하나씩 지워집니다.</p>`
+    + `<button type="button" class="weak-bank-btn" id="weakBankBtn">🔁 누적 오답 ${total}문항 다시 풀기 →</button>`
+    + (bank.length > total ? `<span class="weak-bank-more">한 번에 ${ROUND_SIZE}문항씩, ${Math.ceil(bank.length / ROUND_SIZE)}번에 걸쳐 정리</span>` : '')
+    + '</div>';
+}
+
 function renderWeakMap() {
   const box = document.getElementById('weakMap');
   if (!box) return;
@@ -744,9 +768,19 @@ function renderWeakMap() {
   box.innerHTML = header
     + `<p class="weak-map-lede" id="weakMapLede">${lede}</p>`
     + body
+    + wrongBankHtml()
     + placesHtml
     + `<div class="weak-map-foot">${cta}<a class="weak-map-side" href="./places/">📍 사진 퀴즈 23문제 →</a></div>`;
   box.hidden = false;
+  if (!box.dataset.bankWired) {
+    box.dataset.bankWired = '1';
+    box.addEventListener('click', (event) => {
+      const btn = event.target.closest('#weakBankBtn');
+      if (!btn) return;
+      event.preventDefault();
+      startRetryRound(progress.wrongBank || []);
+    });
+  }
   if ((location.hash === '#weakMap' || location.hash === '#places') && !box.dataset.hashScrolled) {
     box.dataset.hashScrolled = '1';
     if (box.scrollIntoView) setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
@@ -915,6 +949,15 @@ function selectOption(selectedIdx) {
   if (isCorrect && progress.wrongByCat[q.slug]) {
     progress.wrongByCat[q.slug] = Math.max(0, progress.wrongByCat[q.slug] - 1);
     if (!progress.wrongByCat[q.slug]) delete progress.wrongByCat[q.slug];
+  }
+  // 누적 오답 노트: 틀리면 남기고, 다시 맞히면 지운다.
+  if (Array.isArray(progress.wrongBank)) {
+    if (isCorrect) {
+      const at = progress.wrongBank.indexOf(q.id);
+      if (at !== -1) progress.wrongBank.splice(at, 1);
+    } else if (!progress.wrongBank.includes(q.id)) {
+      progress.wrongBank.push(q.id);
+    }
   }
   if (!isCorrect) {
     progress.wrongByCat[q.slug] = Math.min(999, (progress.wrongByCat[q.slug] || 0) + 1);
@@ -1259,8 +1302,12 @@ function renderWrongNotes() {
   const retryIds = wrongAnswers.map(w => w.id).join(',');
   const reviewBtn = `<button class="wrong-retry wrong-retry-btn" id="wrongRetryBtn" type="button" data-ids="${escapeHtml(retryIds)}">🔁 틀린 ${wrongAnswers.length}문항만 다시 풀기</button>`;
 
+  const bankLeft = Array.isArray(progress.wrongBank) ? progress.wrongBank.length : 0;
+  const bankNote = bankLeft
+    ? `<p class="wrong-bank-note">🧺 누적 오답 노트에 ${bankLeft}문항이 남아 있습니다. 맞히면 하나씩 지워집니다.</p>`
+    : '';
   box.innerHTML = `<div class="wrong-head"><strong>🗒️ 오답 노트</strong><span class="wrong-sub">틀린 ${wrongAnswers.length}문항의 해설을 펼쳐 보세요</span></div>`
-    + items + reviewBtn + retry;
+    + items + reviewBtn + retry + bankNote;
 
   const reviewEl = document.getElementById('wrongRetryBtn');
   if (reviewEl) {

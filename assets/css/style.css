@@ -1636,6 +1636,66 @@ button.wrong-retry:active { transform: scale(0.99); }
 .weak-map-side:hover,
 .weak-map-side:focus-visible { text-decoration: underline; }
 
+/* 누적 오답 노트 (2026-12-10 새벽 1차) */
+.weak-bank {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 12px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(248, 113, 113, 0.34);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.weak-bank-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+
+.weak-bank-head strong { font-size: 0.79rem; color: #fecaca; }
+
+.weak-bank-head span {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fca5a5;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.weak-bank-line { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--text-muted); word-break: keep-all; }
+
+.weak-bank-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  background: rgba(248, 113, 113, 0.16);
+  color: #fee2e2;
+  font-family: inherit;
+  font-size: 0.79rem;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+
+.weak-bank-btn:hover,
+.weak-bank-btn:focus-visible { background: rgba(248, 113, 113, 0.26); }
+.weak-bank-btn:active { transform: scale(0.99); }
+
+.weak-bank-more { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+
+.wrong-bank-note {
+  margin: 8px 0 0;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px dashed rgba(248, 113, 113, 0.32);
+  background: rgba(248, 113, 113, 0.06);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
 /* 사진 퀴즈 기록 연동 (2026-12-08 5차) */
 .weak-places {
   margin: 0 0 10px;
