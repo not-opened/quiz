@@ -151,3 +151,8 @@ button.eliminated{opacity:.4;text-decoration:line-through;border-style:dashed;cu
 .result-missed strong{color:var(--text);font-weight:750}
 .result-missed .rm-region{color:var(--dim);font-size:.82rem;white-space:nowrap}
 @media(max-width:405px){#clue{font-size:.95rem;line-height:1.68}.result-missed li{font-size:.9rem}}
+
+/* 2026-12-11 새벽 5차: 결과에서 틀린 곳만 다시 풀기 (영문 /en/guess-korea/와 같은 동작) */
+#retry-missed{border-color:var(--accent);background:rgba(253,230,138,.12);color:var(--accent);font-weight:800}
+#retry-missed:hover:not(:disabled){background:rgba(253,230,138,.2)}
+@media(max-width:405px){#retry-missed{width:100%}}

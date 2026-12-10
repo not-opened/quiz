@@ -265,20 +265,41 @@ document.addEventListener('keydown',e=>{
 $('next').addEventListener('click',()=>{
   if(!answered)return;
   if(++index<run.length){saveGame(null);showQuestion();return;}
-  answered=false;if(!deck.single)clearGame(deck.key);
-  const bests=saveBest(deck.key,points,run.length);
-  view('result');put('result-name',deck.name);put('score',`${run.length}문제 중 ${points}문제 정답!`);
+  answered=false;if(!deck.single&&!deck.retry)clearGame(deck.key);
+  const bests=deck.retry?loadBests():saveBest(deck.key,points,run.length);
+  view('result');put('result-name',deck.retry?deck.name+' · 묶음 최고 기록은 그대로':deck.name);put('score',`${run.length}문제 중 ${points}문제 정답!`);
   const rate=Math.round(points/run.length*100);
   put('result-rate',rate+'%');put('result-streak',String(bestStreak));put('result-hints',String(hints));
   put('result-grade',gradeLine(rate));
   renderMissed();
-  renderPerfect(run.length?rate===100&&!deck.single:false);
+  renderPerfect(run.length?rate===100&&!deck.single&&!deck.retry:false);
+  renderRetry();
   renderNextDeck(bests);
   updateSide();
   resetShare('shared','share-url');
-  $('share').hidden=Boolean(deck.single);
+  $('share').hidden=Boolean(deck.single)||Boolean(deck.retry);
   put('share-result-question',deck.single?'친구에게 이 문제 보내기':'친구에게 마지막 문제 보내기');
   $('score').focus();
+});
+/* 2026-12-11 새벽 5차: 결과에서 이번에 틀린 곳만 바로 다시 풀기 (영문 /en/guess-korea/와 같은 동작 — 묶음 최고 기록은 그대로) */
+function renderRetry(){
+  const btn=$('retry-missed');if(!btn)return;
+  const missed=run.filter((q,i)=>statuses[i]==='no');
+  if(deck.single||!missed.length){btn.hidden=true;return;}
+  btn.hidden=false;
+  btn.textContent='틀린 곳만 다시 풀기 ('+missed.length+')';
+  btn.setAttribute('aria-label','이번에 틀린 '+missed.length+'곳만 다시 풀기. 묶음 최고 기록은 그대로예요.');
+}
+function launchRetry(ids){
+  const items=ids.map(id=>itemById.get(id)).filter(Boolean);
+  if(!items.length)return;
+  deck={key:'retry',name:'틀린 곳 다시 풀기',retry:true};
+  run=items;index=0;points=0;answered=false;hints=0;streak=0;bestStreak=0;statuses=run.map(()=>null);
+  renderSideQueue();showQuestion();
+}
+$('retry-missed').addEventListener('click',()=>{
+  if($('result').hidden)return;
+  launchRetry(run.filter((q,i)=>statuses[i]==='no').map(q=>q.id));
 });
 /* 2026-12-10 새벽 4차: 결과에서 이번에 틀린 곳을 지역과 함께 다시 읽기 */
 function renderMissed(){
@@ -324,7 +345,7 @@ function renderNextDeck(bests){
     put('next-deck-note',all?questionsFor(all).length+'문제 · 전체를 몰아 풀어 보세요.':'전체 기록에 도전해 보세요.');
   }
 }
-$('again').addEventListener('click',()=>deck.single?launchChallenge(run[0]):launch(deck.key));
+$('again').addEventListener('click',()=>deck.single?launchChallenge(run[0]):deck.retry?launchRetry(run.map(q=>q.id)):launch(deck.key));
 const shareBase='https://notopened.com/quiz/places/';
 function resetShare(status,input){
   put(status,'');$(input).hidden=true;$(input).value='';
@@ -343,7 +364,7 @@ function shareQuestion(q,status,input){
 $('share-question').addEventListener('click',()=>shareQuestion(run[index],'question-shared','question-share-url'));
 $('share-result-question').addEventListener('click',()=>shareQuestion(run[run.length-1],'shared','share-url'));
 $('share').addEventListener('click',()=>{
-  if(deck.single)return;
+  if(deck.single||deck.retry)return;
   const url=new URL(shareBase);url.searchParams.set('set',deck.key);
   const rate=Math.round(points/run.length*100);
   const text=`여기 어디게? ${run.length}문제 중 ${points}개(${rate}%) 맞혔어요. 같은 문제에 도전해 보세요!`;
