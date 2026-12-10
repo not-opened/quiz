@@ -31,7 +31,7 @@
   <title>notopened 1일 1상식 두뇌 퀴즈</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🧠</text></svg>">
   <link rel="canonical" href="https://notopened.com/quiz/">
-  <link rel="stylesheet" href="./assets/css/style.css?v=76">
+  <link rel="stylesheet" href="./assets/css/style.css?v=77">
 
   <!-- Schema.org Structured Data (Quiz/Educational Rich Snippets) -->
   <script type="application/ld+json">
@@ -270,6 +270,9 @@
       <h2 class="rank-title" id="rankTitle">두뇌 등급 산출 중</h2>
       <p class="rank-desc" id="rankDesc">퀴즈 풀이 결과 분석 완료</p>
 
+      <!-- 세트 소요 시간 · 30초 스피드 (2026-12-10 7차) -->
+      <p class="speed-line" id="speedLine" hidden></p>
+
       <div class="completion-banner" id="completionBanner" hidden></div>
 
       <div class="daily-result" id="dailyResult" hidden></div>
@@ -413,6 +416,7 @@
       <ul>
         <li><strong>점수는 어떻게 매기나요?</strong> 5문항 중 맞힌 개수가 그대로 점수가 됩니다. 연속으로 맞히면 콤보 표시가 뜨지만 점수가 더해지지는 않습니다.</li>
         <li><strong>기록은 어디에 저장되나요?</strong> 연속 도전 일수와 최고 점수는 내 브라우저에만 저장되고 서버로 보내지 않습니다. 브라우저 기록을 지우면 함께 사라집니다.</li>
+        <li><strong>스피드 표시는 어떻게 받나요?</strong> 세트를 시작해 마지막 문항을 고르기까지 걸린 시간을 결과 화면에 보여 주고, 30초 안에 끝내면 ⚡ 스피드 표시가 붙습니다. 다른 탭을 보고 있던 시간은 빼고 세며, 가장 빨랐던 기록과 스피드 횟수는 내 브라우저에만 남습니다.</li>
         <li><strong>같은 문제가 또 나오나요?</strong> 무작위로 출제되므로 가끔 겹칩니다. 오늘의 5문항은 자정에 한 번만 바뀝니다.</li>
         <li><strong>친구에게 문제를 보낼 수 있나요?</strong> 결과 화면의 ‘링크 공유’로 그 세트의 도전장을 보낼 수 있습니다. 링크에는 점수와 출제일만 담기고 이름은 담기지 않습니다.</li>
       </ul>
@@ -427,7 +431,7 @@
 
   <div class="toast" id="toast" role="alert" aria-live="assertive">결과가 클립보드에 복사되었습니다!</div>
 
-  <script type="module" src="./src/app.js?v=76"></script>
+  <script type="module" src="./src/app.js?v=77"></script>
 
   <!-- 쿠팡 파트너스 다이나믹 배너: 680px 위젯을 화면 폭에 맞춰 축소 (가로 오버플로 0) -->
   <script>

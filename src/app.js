@@ -7,6 +7,8 @@ const DAILY_KEY = 'notopened.quiz.daily.v1';
 const CHALLENGE_KEY = 'notopened.quiz.challenge.v1';
 const ROUND_SIZE = 5;
 const CYCLE_SIZE = quizData.length;
+/* 한 세트를 이 시간 안에 끝내면 결과 화면에 ⚡ 스피드 표시가 붙는다. */
+const SPEED_LIMIT_SEC = 30;
 /* 도전장 링크의 출제일 형식 (KST YYYY-MM-DD) */
 const CHALLENGE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -25,12 +27,18 @@ let combo = 0;
 let maxCombo = 0;
 let retryMode = false;
 let roundLog = [];
+/* 세트 소요 시간: 화면을 보고 있는 시간만 세어 30초 스피드 표시에 쓴다 (2026-12-10 7차). */
+let elapsedMs = 0;
+let timerSince = null;
+let timerFinished = false;
 
 /* ---------------------------------------------------------------- 상태 저장 */
 
 function emptyProgress() {
   return {
     solved: [],
+    bestTimeSec: 0,
+    speedRounds: 0,
     cycle: 1,
     totalAnswered: 0,
     totalCorrect: 0,
@@ -98,6 +106,8 @@ function loadProgress() {
       catStats: sanitizeCatStats(saved.catStats),
       bestCombo: Math.max(0, Math.floor(Number(saved.bestCombo) || 0)),
       perfectRounds: Math.max(0, Math.floor(Number(saved.perfectRounds) || 0)),
+      bestTimeSec: Math.min(3600, Math.max(0, Math.floor(Number(saved.bestTimeSec) || 0))),
+      speedRounds: Math.max(0, Math.floor(Number(saved.speedRounds) || 0)),
       wrongBank: Array.isArray(saved.wrongBank)
         ? [...new Set(saved.wrongBank.map(id => String(id)).filter(id => validIds.has(id)))]
         : []
@@ -111,6 +121,46 @@ function saveProgress() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   } catch (e) { /* 저장소를 쓸 수 없는 환경(사생활 보호 모드 등)에서도 퀴즈는 계속 진행 */ }
+}
+
+/* ------------------------------------------------------- 세트 소요 시간 (30초 스피드) */
+
+function nowMs() {
+  if (typeof performance !== 'undefined' && typeof performance.now === 'function') return performance.now();
+  return Date.now();
+}
+
+function resetTimer() {
+  elapsedMs = 0;
+  timerFinished = false;
+  timerSince = (typeof document !== 'undefined' && document.visibilityState === 'hidden') ? null : nowMs();
+}
+
+function pauseTimer() {
+  if (timerSince === null) return;
+  elapsedMs += nowMs() - timerSince;
+  timerSince = null;
+}
+
+function resumeTimer() {
+  if (timerFinished || timerSince !== null) return;
+  timerSince = nowMs();
+}
+
+function finishTimer() {
+  if (timerFinished) return;
+  pauseTimer();
+  timerFinished = true;
+}
+
+/* 화면을 보고 푼 시간(초). 탭을 벗어난 시간은 세지 않는다. */
+function setElapsedSeconds() {
+  const ms = elapsedMs + (timerSince !== null ? nowMs() - timerSince : 0);
+  return Math.max(1, Math.round(ms / 1000));
+}
+
+function formatSeconds(sec) {
+  return sec >= 60 ? `${Math.floor(sec / 60)}분 ${sec % 60}초` : `${sec}초`;
 }
 
 /* ------------------------------------------------------------ 날짜 · 연속 일수 */
@@ -436,6 +486,7 @@ function shuffle(list) {
 function startRound() {
   retryMode = false;
   roundCycleReset = false;
+  resetTimer();
   wrongAnswers = [];
   roundLog = [];
   combo = 0;
@@ -487,6 +538,7 @@ function startRetryRound(ids) {
   }
   retryMode = true;
   roundCycleReset = false;
+  resetTimer();
   round = pool.slice(0, ROUND_SIZE);
   currentIdx = 0;
   score = 0;
@@ -598,6 +650,9 @@ function renderStats() {
   }
   if (progress.perfectRounds > 0) {
     pills.push(`<span class="stat-pill stat-pill-badge">🏅 만점 배지 <strong>${progress.perfectRounds}</strong></span>`);
+  }
+  if (progress.bestTimeSec > 0) {
+    pills.push(`<span class="stat-pill stat-pill-speed">⚡ 스피드 <strong>${progress.speedRounds || 0}회</strong> · 최고 <strong>${progress.bestTimeSec}초</strong></span>`);
   }
   pills.push(`<span class="stat-pill">🎯 ${activeCategory ? '이 주제' : '이번 순환'} <strong>${solved}/${pool.length}</strong></span>`);
 
@@ -1020,6 +1075,7 @@ function selectOption(selectedIdx) {
   }
 
   roundLog.push({ slug: q.slug, correct: isCorrect });
+  if (roundLog.length >= round.length) finishTimer();
   const catStat = progress.catStats[q.slug] || { answered: 0, correct: 0 };
   catStat.answered += 1;
   if (isCorrect) catStat.correct += 1;
@@ -1280,6 +1336,14 @@ function showResults() {
     progress.bestRound = full;
   }
   const prevDaily = dailyMode ? todayDailyEntry() : null;
+  // 30초 스피드: 세트를 시작해 마지막 문항을 고르기까지 화면을 보고 푼 시간 (오답 복습은 시간만)
+  const sec = setElapsedSeconds();
+  const prevBestTime = progress.bestTimeSec || 0;
+  const speedSet = !retryMode && full > 0 && sec <= SPEED_LIMIT_SEC;
+  if (!retryMode && full > 0 && (!prevBestTime || sec < prevBestTime)) progress.bestTimeSec = sec;
+  if (speedSet) progress.speedRounds = (progress.speedRounds || 0) + 1;
+  speedSummary = { sec, speed: speedSet, prevBest: prevBestTime };
+  renderSpeedLine();
   saveProgress();
   renderStats();
   renderPerfectBadge(perfectRound ? (retryMode ? 'review' : 'new') : '');
@@ -1292,6 +1356,29 @@ function showResults() {
   renderWrongNotes();
   renderChallengeCard();
   renderDeskSide();
+}
+
+let speedSummary = null;
+
+function renderSpeedLine() {
+  const el = document.getElementById('speedLine');
+  if (!el) return;
+  if (!speedSummary) {
+    el.hidden = true;
+    el.textContent = '';
+    return;
+  }
+  const { sec, speed, prevBest } = speedSummary;
+  el.hidden = false;
+  el.className = 'speed-line' + (speed ? ' is-speed' : '');
+  if (retryMode) {
+    el.innerHTML = `<span class="speed-ico" aria-hidden="true">⏱️</span>오답 복습 ${formatSeconds(sec)} — 이번엔 ${score} / ${round.length}문항`;
+    return;
+  }
+  const bestLine = prevBest && sec < prevBest ? ' · 내 최고 기록 갱신' : (prevBest && prevBest === sec ? ' · 내 최고 기록' : '');
+  el.innerHTML = speed
+    ? `<span class="speed-ico" aria-hidden="true">⚡</span><strong>${SPEED_LIMIT_SEC}초 스피드!</strong> 이번 세트 ${formatSeconds(sec)}${bestLine}`
+    : `<span class="speed-ico" aria-hidden="true">⏱️</span>이번 세트 ${formatSeconds(sec)} · ${SPEED_LIMIT_SEC}초 안에 풀면 <strong>⚡ 스피드</strong> 표시${bestLine}`;
 }
 
 function renderPerfectBadge(kind) {
@@ -1405,6 +1492,7 @@ function renderResultStats() {
       <div class="result-stat"><span class="k">🏆 최고 점수</span><span class="v">${progress.bestScore} / ${progress.bestRound}</span></div>
       <div class="result-stat"><span class="k">🔥 최대 연속 정답</span><span class="v">${maxCombo}연속${progress.bestCombo > maxCombo ? ` (최고 ${progress.bestCombo})` : ''}</span></div>
       <div class="result-stat"><span class="k">🏅 만점 배지</span><span class="v">${progress.perfectRounds || 0}개</span></div>
+      <div class="result-stat"><span class="k">⏱️ 이번 세트</span><span class="v">${speedSummary ? `${formatSeconds(speedSummary.sec)}${speedSummary.speed ? ' · ⚡ 스피드' : ''}` : '-'}</span></div>
       <div class="result-stat"><span class="k">${cycleLabel}</span><span class="v">${cycleValue}</span></div>
     `;
   }
@@ -1445,6 +1533,7 @@ function renderResultStats() {
 }
 
 export function restartQuiz() {
+  resetTimer();
   currentIdx = 0;
   score = 0;
   answered = false;
@@ -1514,7 +1603,9 @@ function sharePayload() {
   const streakLine = progress.streakDays > 1 ? `\n🔥 연속 ${progress.streakDays}일째 도전 중!` : '';
   const brainLine = retryMode ? '' : brainShareLine();
   const perfectLine = (!retryMode && round.length > 0 && score === round.length) ? ' · 🏅 만점 배지' : '';
-  const meLine = `나의 등급: ${rank}${brainLine ? ` · ${brainLine}` : ''}${perfectLine}${streakLine}`;
+  const speedSec = speedSummary ? speedSummary.sec : 0;
+  const speedShareLine = (!retryMode && speedSec > 0 && speedSec <= SPEED_LIMIT_SEC) ? ` · ⚡ ${speedSec}초 스피드` : '';
+  const meLine = `나의 등급: ${rank}${brainLine ? ` · ${brainLine}` : ''}${perfectLine}${speedShareLine}${streakLine}`;
   const head = dailyShare
     ? `[notopened 상식 퀴즈] ${kstDateLabel(dailyDate)} 오늘의 챌린지 — ${round.length}문제 중 ${score}문제를 맞췄습니다!`
     : `[notopened 상식 퀴즈] ${round.length}문제 중 ${score}문제를 맞췄습니다!`;
@@ -1910,6 +2001,12 @@ function setupKeyboardShortcuts() {
 }
 
 function setupEventListeners() {
+  // 탭을 벗어난 시간은 세트 소요 시간에서 뺐다가 돌아오면 다시 센다.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') pauseTimer();
+    else resumeTimer();
+  });
+
   const nextBtn = document.getElementById('nextBtn');
   if (nextBtn) nextBtn.addEventListener('click', nextQuestion);
 

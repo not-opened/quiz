@@ -2398,6 +2398,49 @@ button.wrong-retry:active { transform: scale(0.99); }
 .result-restart:hover,
 .result-restart:focus-visible { color: var(--text-main); }
 
+/* 세트 소요 시간 · 30초 스피드 (2026-12-10 7차) */
+.speed-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  margin: -12px 0 18px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: #0f172a;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.speed-line strong { color: var(--text-main); font-weight: 750; }
+.speed-ico { font-size: 0.95rem; line-height: 1; }
+
+.speed-line.is-speed {
+  border-color: rgba(250, 204, 21, 0.55);
+  background-color: rgba(250, 204, 21, 0.1);
+  color: #fde68a;
+}
+
+.speed-line.is-speed strong { color: #facc15; }
+
+.stat-pill-speed { border-color: rgba(250, 204, 21, 0.45); color: #fde68a; }
+
+@media (max-width: 380px) {
+  .speed-line { font-size: 0.78rem; padding: 7px 10px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .speed-line.is-speed { animation: speedIn 0.32s ease-out; }
+  @keyframes speedIn {
+    0% { transform: scale(0.97); opacity: 0.4; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+}
+
 @media (max-width: 380px) {
   .result-next { padding: 12px 11px 13px; }
   .rn-row { padding: 9px 10px; gap: 9px; }
