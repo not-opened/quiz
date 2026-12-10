@@ -1592,6 +1592,11 @@ export function restartQuiz() {
   answered = false;
   combo = 0;
   maxCombo = 0;
+  /* 2026-12-11 2차: 같은 세트를 다시 풀 때도 오답·진행 기록을 새로 시작한다.
+     예전에는 roundLog가 남아 첫 문항에서 시간이 멈추고 스피드가 잘못 붙었다. */
+  wrongAnswers = [];
+  roundLog = [];
+  speedSummary = null;
   const resultCard = document.getElementById('resultCard');
   const quizCard = document.getElementById('quizCard');
   if (resultCard) resultCard.classList.remove('show');
