@@ -652,7 +652,10 @@ function renderStats() {
     pills.push(`<span class="stat-pill stat-pill-badge">🏅 만점 배지 <strong>${progress.perfectRounds}</strong></span>`);
   }
   if (progress.bestTimeSec > 0) {
-    pills.push(`<span class="stat-pill stat-pill-speed">⚡ 스피드 <strong>${progress.speedRounds || 0}회</strong> · 최고 <strong>${progress.bestTimeSec}초</strong></span>`);
+    const speedCount = progress.speedRounds || 0;
+    pills.push(speedCount > 0
+      ? `<span class="stat-pill stat-pill-speed">⚡ 스피드 <strong>${speedCount}회</strong> · 최고 <strong>${progress.bestTimeSec}초</strong></span>`
+      : `<span class="stat-pill">⏱️ 최고 <strong>${progress.bestTimeSec}초</strong></span>`);
   }
   pills.push(`<span class="stat-pill">🎯 ${activeCategory ? '이 주제' : '이번 순환'} <strong>${solved}/${pool.length}</strong></span>`);
 
