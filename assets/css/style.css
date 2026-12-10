@@ -226,6 +226,43 @@ header p {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* 풀이 중 30초 스피드 칩 (2026-12-11 2차) */
+.question-meta .qm-right {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.speed-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border: 1px solid rgba(250, 204, 21, 0.42);
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.1);
+  color: #fde68a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.speed-live[hidden] { display: none; }
+.speed-live.is-hot {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.22);
+}
+.speed-live.is-over {
+  border-color: rgba(148, 163, 184, 0.42);
+  background: rgba(148, 163, 184, 0.14);
+  color: #94a3b8;
+}
+@media (max-width: 400px) {
+  .question-meta { font-size: 0.76rem; gap: 6px; }
+  .question-meta .qm-right { gap: 6px; }
+  .speed-live { font-size: 0.68rem; padding: 1px 6px; }
+}
 
 .question-text {
   font-size: 1.15rem;

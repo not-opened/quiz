@@ -1,5 +1,6 @@
 import { quizData, QUIZ_CATEGORIES } from './data.js';
 import { initTouchInteractions } from './touchHandler.js';
+import { SPEED_LIMIT_MS, SPEED_LIMIT_SEC, isSpeedRun, displaySeconds } from './speed.js';
 
 const SHARE_BASE_URL = 'https://notopened.com/quiz/';
 const STORAGE_KEY = 'notopened.quiz.progress.v1';
@@ -7,8 +8,6 @@ const DAILY_KEY = 'notopened.quiz.daily.v1';
 const CHALLENGE_KEY = 'notopened.quiz.challenge.v1';
 const ROUND_SIZE = 5;
 const CYCLE_SIZE = quizData.length;
-/* 한 세트를 이 시간 안에 끝내면 결과 화면에 ⚡ 스피드 표시가 붙는다. */
-const SPEED_LIMIT_SEC = 30;
 /* 도전장 링크의 출제일 형식 (KST YYYY-MM-DD) */
 const CHALLENGE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -134,6 +133,7 @@ function resetTimer() {
   elapsedMs = 0;
   timerFinished = false;
   timerSince = (typeof document !== 'undefined' && document.visibilityState === 'hidden') ? null : nowMs();
+  startSpeedMeter();
 }
 
 function pauseTimer() {
@@ -151,16 +151,58 @@ function finishTimer() {
   if (timerFinished) return;
   pauseTimer();
   timerFinished = true;
+  updateSpeedMeter();
+  stopSpeedMeter();
 }
 
-/* 화면을 보고 푼 시간(초). 탭을 벗어난 시간은 세지 않는다. */
-function setElapsedSeconds() {
-  const ms = elapsedMs + (timerSince !== null ? nowMs() - timerSince : 0);
-  return Math.max(1, Math.round(ms / 1000));
+/* 화면을 보고 푼 실제 시간(ms). 탭을 벗어난 시간은 세지 않는다. */
+function elapsedRawMs() {
+  return elapsedMs + (timerSince !== null ? nowMs() - timerSince : 0);
 }
 
 function formatSeconds(sec) {
   return sec >= 60 ? `${Math.floor(sec / 60)}분 ${sec % 60}초` : `${sec}초`;
+}
+
+/* ------------------------------- 풀이 중 30초 스피드 미터 (2026-12-11 2차)
+   30초가 얼마나 남았는지 풀면서 보여 준다. 세는 방식은 결과 판정과 같은 타이머(elapsedRawMs)를 쓴다. */
+let speedMeterTimer = null;
+
+function updateSpeedMeter() {
+  const el = document.getElementById('speedLive');
+  const txt = document.getElementById('speedLiveText');
+  if (!el || !txt) return;
+  const ms = elapsedRawMs();
+  if (timerFinished || ms <= 0) {
+    el.hidden = true;
+    return;
+  }
+  const leftMs = SPEED_LIMIT_MS - ms;
+  const over = leftMs < 0;
+  el.hidden = false;
+  el.classList.toggle('is-over', over);
+  el.classList.toggle('is-hot', !over && leftMs <= 10000);
+  txt.textContent = over ? `${SPEED_LIMIT_SEC}초 초과` : `${Math.max(1, Math.ceil(leftMs / 1000))}초 남음`;
+}
+
+function startSpeedMeter() {
+  stopSpeedMeter();
+  updateSpeedMeter();
+  if (typeof setInterval !== 'function') return;
+  speedMeterTimer = setInterval(updateSpeedMeter, 250);
+}
+
+function stopSpeedMeter() {
+  if (speedMeterTimer !== null) {
+    clearInterval(speedMeterTimer);
+    speedMeterTimer = null;
+  }
+}
+
+function hideSpeedMeter() {
+  stopSpeedMeter();
+  const el = document.getElementById('speedLive');
+  if (el) el.hidden = true;
 }
 
 /* ------------------------------------------------------------ 날짜 · 연속 일수 */
@@ -1285,6 +1327,11 @@ function brainShareLine() {
   return brain ? `${brain.type.name} ${brain.level.label}` : '';
 }
 
+/* 결과 화면·공유 텍스트·결과 이미지가 같은 판정(speedSummary.speed)을 쓰도록 한 곳에서 만든다. */
+function speedBadgeLabel() {
+  return speedSummary && speedSummary.speed ? `⚡ ${speedSummary.sec}초 스피드` : '';
+}
+
 function showResults() {
   if (!round.length) return;
   const quizCard = document.getElementById('quizCard');
@@ -1339,13 +1386,16 @@ function showResults() {
     progress.bestRound = full;
   }
   const prevDaily = dailyMode ? todayDailyEntry() : null;
-  // 30초 스피드: 세트를 시작해 마지막 문항을 고르기까지 화면을 보고 푼 시간 (오답 복습은 시간만)
-  const sec = setElapsedSeconds();
+  // 30초 스피드: 세트를 시작해 마지막 문항을 고르기까지 화면을 보고 푼 실제 시간(ms)으로 한 번만 정한다 (오답 복습은 시간만)
+  const elapsed = elapsedRawMs();
+  const withinSpeed = isSpeedRun(elapsed);
+  const speedSet = !retryMode && full > 0 && withinSpeed;
+  const sec = elapsed > 0 ? displaySeconds(elapsed, withinSpeed) : 0;
   const prevBestTime = progress.bestTimeSec || 0;
-  const speedSet = !retryMode && full > 0 && sec <= SPEED_LIMIT_SEC;
-  if (!retryMode && full > 0 && (!prevBestTime || sec < prevBestTime)) progress.bestTimeSec = sec;
+  if (!retryMode && full > 0 && elapsed > 0 && (!prevBestTime || sec < prevBestTime)) progress.bestTimeSec = sec;
   if (speedSet) progress.speedRounds = (progress.speedRounds || 0) + 1;
-  speedSummary = { sec, speed: speedSet, prevBest: prevBestTime };
+  speedSummary = { sec, speed: speedSet, prevBest: prevBestTime, ms: Math.round(elapsed) };
+  hideSpeedMeter();
   renderSpeedLine();
   saveProgress();
   renderStats();
@@ -1606,8 +1656,7 @@ function sharePayload() {
   const streakLine = progress.streakDays > 1 ? `\n🔥 연속 ${progress.streakDays}일째 도전 중!` : '';
   const brainLine = retryMode ? '' : brainShareLine();
   const perfectLine = (!retryMode && round.length > 0 && score === round.length) ? ' · 🏅 만점 배지' : '';
-  const speedSec = speedSummary ? speedSummary.sec : 0;
-  const speedShareLine = (!retryMode && speedSec > 0 && speedSec <= SPEED_LIMIT_SEC) ? ` · ⚡ ${speedSec}초 스피드` : '';
+  const speedShareLine = (speedSummary && speedSummary.speed) ? ` · ⚡ ${speedSummary.sec}초 스피드` : '';
   const meLine = `나의 등급: ${rank}${brainLine ? ` · ${brainLine}` : ''}${perfectLine}${speedShareLine}${streakLine}`;
   const head = dailyShare
     ? `[notopened 상식 퀴즈] ${kstDateLabel(dailyDate)} 오늘의 챌린지 — ${round.length}문제 중 ${score}문제를 맞췄습니다!`
@@ -1728,7 +1777,7 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawResultImage(ctx, scoreValue, total, comment, dateLabel, brainLabel, badgeImg) {
+function drawResultImage(ctx, scoreValue, total, comment, dateLabel, brainLabel, badgeImg, speedLabel) {
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(0, 0, 1080, 1350);
 
@@ -1816,6 +1865,13 @@ function drawResultImage(ctx, scoreValue, total, comment, dateLabel, brainLabel,
     ctx.fillText(brainLabel, 540, 1004);
   }
 
+  /* 결과 화면·공유 텍스트와 같은 배지 — 실제 30,000ms 이내일 때만 그린다. */
+  if (speedLabel) {
+    ctx.font = `800 32px ${RESULT_IMAGE_FONT}`;
+    ctx.fillStyle = '#facc15';
+    ctx.fillText(speedLabel, 540, brainLabel ? 1056 : 1004);
+  }
+
   ctx.strokeStyle = '#334155';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -1828,7 +1884,7 @@ function drawResultImage(ctx, scoreValue, total, comment, dateLabel, brainLabel,
   ctx.fillText('notopened.com/quiz', 540, 1248);
 }
 
-export async function createResultImageFile(scoreValue, total, comment, dateLabel, brainLabel, perfect) {
+export async function createResultImageFile(scoreValue, total, comment, dateLabel, brainLabel, perfect, speedLabel) {
   if (typeof document === 'undefined') return null;
   if (document.fonts && document.fonts.ready) {
     try { await document.fonts.ready; } catch (e) { /* 폰트 대기 실패는 무시 */ }
@@ -1839,7 +1895,7 @@ export async function createResultImageFile(scoreValue, total, comment, dateLabe
   canvas.height = 1350;
   const ctx = canvas.getContext('2d');
   if (!ctx || typeof canvas.toBlob !== 'function') return null;
-  drawResultImage(ctx, scoreValue, total, comment || '오늘의 상식 한 판을 마쳤습니다.', dateLabel || '', brainLabel || '', badgeImg);
+  drawResultImage(ctx, scoreValue, total, comment || '오늘의 상식 한 판을 마쳤습니다.', dateLabel || '', brainLabel || '', badgeImg, speedLabel || '');
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob || typeof File !== 'function') return null;
   return new File([blob], 'notopened-quiz-result.png', { type: 'image/png' });
@@ -1901,7 +1957,7 @@ export async function shareResult() {
   const payload = sharePayload();
   const total = round.length || 5;
   const perfect = !retryMode && score === total;
-  const file = await createResultImageFile(score, total, payload.comment, payload.dateLabel, payload.brainLabel, perfect);
+  const file = await createResultImageFile(score, total, payload.comment, payload.dateLabel, payload.brainLabel, perfect, speedBadgeLabel());
   if (canShareResultFile(file)) {
     await copyShareTextAndUrl(payload);
     try {
@@ -1926,7 +1982,7 @@ export async function shareResult() {
 export async function saveResultImage() {
   const total = round.length || 5;
   const perfect = !retryMode && score === total;
-  const file = await createResultImageFile(score, total, resultComment(), (dailyMode && !retryMode) ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '', retryMode ? '' : brainShareLine(), perfect);
+  const file = await createResultImageFile(score, total, resultComment(), (dailyMode && !retryMode) ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '', retryMode ? '' : brainShareLine(), perfect, speedBadgeLabel());
   if (!file) {
     showToast('결과 이미지를 만들지 못했습니다.');
     return;
