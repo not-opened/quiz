@@ -293,7 +293,9 @@ function renderRetry(){
 function launchRetry(ids){
   const items=ids.map(id=>itemById.get(id)).filter(Boolean);
   if(!items.length)return;
-  deck={key:'retry',name:'틀린 곳 다시 풀기',retry:true};
+  // 복습을 다시 돌려도 처음 묶음을 기억해 결과 화면에서 그 묶음으로 돌아갈 수 있게 한다.
+  const from=deck&&deck.retryFrom?deck.retryFrom:(deck&&deck.key&&!deck.retry?{key:deck.key,name:deck.name}:null);
+  deck={key:'retry',name:'틀린 곳 다시 풀기',retry:true,retryFrom:from};
   run=items;index=0;points=0;answered=false;hints=0;streak=0;bestStreak=0;statuses=run.map(()=>null);
   renderSideQueue();showQuestion();
 }
@@ -331,6 +333,33 @@ function renderPerfect(isPerfect){
 }
 function renderNextDeck(bests){
   const link=$('next-deck');if(!link)return;
+  /* 2026-12-11 새벽 6차: '틀린 곳 다시 풀기'를 마친 결과에서는 '다음 테마' 대신
+     아직 틀린 곳이 있으면 약점 복습으로, 다 맞혔으면 그 묶음 재도전으로 안내한다. */
+  const nextTitle=$('result-next-title');
+  const weak=$('weak-deck');
+  if(weak)weak.hidden=false;
+  if(deck.retry){
+    const missed=run.filter((q,i)=>statuses[i]==='no');
+    const from=deck.retryFrom;
+    if(nextTitle)nextTitle.textContent=missed.length?'복습에서 남은 곳 — 다음 걸음':'복습 완료 — 다음 걸음';
+    if(missed.length){
+      // 첫 카드가 약점 지도로 바뀌므로 같은 목적지의 셋째 카드는 숨긴다.
+      if(weak)weak.hidden=true;
+      link.href='/quiz/#weakMap';
+      put('next-deck-strong','🧭 약점 복습: 상식 퀴즈 약점 지도 →');
+      put('next-deck-note','이번 복습에서 '+missed.length+'곳이 남았어요. 위 목록을 다시 읽고, 틀린 주제부터 상식 퀴즈로 이어 풀어 보세요.');
+      return;
+    }
+    if(from){
+      const fromDeck=DECKS.find(d=>d.key===from.key);
+      const size=fromDeck?questionsFor(fromDeck).length:0;
+      link.href='?set='+from.key;
+      put('next-deck-strong','복습 완료 — '+from.name+' 다시 도전 →');
+      put('next-deck-note',(size?size+'문제 · ':'')+'방금 복습한 사진으로 이번엔 한 번에 다 맞혀 보세요.');
+      return;
+    }
+  }
+  if(nextTitle)nextTitle.textContent='이어서 즐기기';
   const nextKey=DECK_ORDER.find(k=>!(bests[k]&&bests[k].done));
   const next=nextKey&&DECKS.find(d=>d.key===nextKey);
   if(next){
