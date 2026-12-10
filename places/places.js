@@ -337,14 +337,17 @@ function renderNextDeck(bests){
      아직 틀린 곳이 있으면 약점 복습으로, 다 맞혔으면 그 묶음 재도전으로 안내한다. */
   const nextTitle=$('result-next-title');
   const weak=$('weak-deck');
+  const extraWeak=$('extra-weak');
   if(weak)weak.hidden=false;
+  if(extraWeak)extraWeak.hidden=false;
   if(deck.retry){
     const missed=run.filter((q,i)=>statuses[i]==='no');
     const from=deck.retryFrom;
     if(nextTitle)nextTitle.textContent=missed.length?'복습에서 남은 곳 — 다음 걸음':'복습 완료 — 다음 걸음';
     if(missed.length){
-      // 첫 카드가 약점 지도로 바뀌므로 같은 목적지의 셋째 카드는 숨긴다.
+      // 첫 카드가 약점 지도로 바뀌므로 같은 목적지의 셋째 카드·아래 링크는 숨긴다.
       if(weak)weak.hidden=true;
+      if(extraWeak)extraWeak.hidden=true;
       link.href='/quiz/#weakMap';
       put('next-deck-strong','🧭 약점 복습: 상식 퀴즈 약점 지도 →');
       put('next-deck-note','이번 복습에서 '+missed.length+'곳이 남았어요. 위 목록을 다시 읽고, 틀린 주제부터 상식 퀴즈로 이어 풀어 보세요.');
