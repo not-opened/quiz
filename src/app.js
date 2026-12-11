@@ -1202,7 +1202,8 @@ const BRAIN_TYPES = {
   health: { name: '건강 지킴형', emoji: '💪' },
   nature: { name: '자연 관찰형', emoji: '🌿' },
   life: { name: '생활 지혜형', emoji: '🧰' },
-  tech: { name: '디지털 탐구형', emoji: '💻' }
+  tech: { name: '디지털 탐구형', emoji: '💻' },
+  proverb: { name: '속담 지혜형', emoji: '📜' }
 };
 
 const BRAIN_LEVELS = [
