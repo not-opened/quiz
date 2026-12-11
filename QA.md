@@ -333,3 +333,12 @@
 - 라이브(배포 후 `557a724`, Pages built): 360/390/673/768/1280px 5폭에서 동일 흐름 재현 — 팁 5폭 모두 표시, 오버플로 0·콘솔 오류 0. 12경로×5폭 60측정 전부 HTTP 200·오버플로 0. 증빙 `downloads/night-boost-1212-r5/`(`qa-live-sweep.json`, `qa-live-functional.json`, `live-places-*.png`).
 - 참고: `/quiz/places/friend/`의 `<img id="photo">`는 정답 가림용 빈 자리(런타임에 src 주입)라 스윕의 '깨진 이미지' 5건은 이 자리표시자이며 변경 전과 같다.
 - 미검증: 실기기 브라우저, Safari/Firefox.
+
+## v7.7 추가 검증 (2026-12-12 02:55 KST 새벽 웹 업그레이드 6차) — 결과 '이어서 하기'에 아직 안 푼 주제 칩·오늘의 카드 동선
+
+- 구현: 결과 화면 `이어서 하기`(`#resultNext`)의 `rn-list` 아래에 주제 칩 블록(`#resultNextTopics`/`#resultNextChips`) 추가. `progress.solved`와 `quizData`로 주제 8종의 남은 문항을 세어 **남은 문항이 많은 주제부터** 정렬하고, 한 문항도 안 푼 주제는 노란 테두리(`rn-chip-fresh`), 다 푼 주제는 `다 풀었어요 ✓`(`rn-chip-done`)로 표시한다. 칩은 `?cat=` 딥링크(속담·사자성어 포함)이고, 헤더에 `아직 안 푼 주제 N개 · M문항` 합계를 적는다. 같은 목록에 `/today/` 오늘의 카드 행을 추가하고 안내문을 `아직 안 푼 주제와 사진 퀴즈·오늘의 카드로 이어집니다`로 고쳤다. `style.css?v=79`·`app.js?v=79`.
+- 개인정보: 칩·행 링크에는 주제 키와 고정 주소만 실리고 이름·점수·생년월일은 실리지 않는다(기존 정책과 동일).
+- 로컬(Playwright, `serve_root`에 `/quiz/` 실경로로 서빙): 360/390/673/768/1280px 5폭에서 결과 화면 표시·가로 오버플로 0·콘솔 오류 0·깨진 이미지 0. 새 기록 상태에서 칩 8개(과학 18·역사 14·건강 13·세계 13·생활 11·동물 11·속담 10·IT 8), 헤더 `아직 안 푼 주제 8개 · 93문항`. `?cat=proverb` 5문항 정답 진행 뒤 속담 칩 `5문항 남음`(`rn-chip`, 새 테두리 해제). 속담 10문항을 모두 푼 기록을 심으면 `속담·사자성어다 풀었어요 ✓`(`rn-chip-done`), 헤더 `7개 · 83문항`. 칩 높이 34px(390)·32px(360).
+- 라이브(배포 후 `f6e0a0e`, Pages `built`): 5폭×13경로 65측정 전부 HTTP 200·가로 오버플로 0·콘솔 오류 0·깨진 이미지 0. `/quiz/` 결과에서 칩 8개·오늘의 카드 행(`https://notopened.com/today/`) 표시, `?cat=proverb` 진행 뒤 속담 5문항 남음, 속담 전 문항 완료 기록에서 `다 풀었어요 ✓` 확인. 증빙 `downloads/night-boost-1212-r6/`(`qa-live-r6.json` `qa-local.json`, `live-quiz-*.png`, `quiz-next-*.png`).
+- 참고: 로컬에서 `/quiz/`를 루트로 서빙하면 `trust-footer.css`(`/quiz/` 기준 상대경로)·`/assets/page-views.js`가 404가 되는데, 배포 경로(`/quiz/`)로 서빙하면 사라지는 로컬 전용 현상이다. 라이브 스윕에서는 404 0건.
+- 미검증: 실기기 브라우저, Safari/Firefox.
