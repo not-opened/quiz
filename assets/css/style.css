@@ -2398,6 +2398,48 @@ button.wrong-retry:active { transform: scale(0.99); }
 
 .rn-row.rn-primary .rn-body strong { color: #bae6fd; }
 
+/* 2026-12-12 새벽 6차: 아직 안 푼 주제 칩 — 결과 화면에서 남은 문항 수와 함께 한눈에 */
+.rn-topics { margin-top: 12px; }
+.rn-topics[hidden] { display: none; }
+
+.rn-topics-label {
+  margin: 0 0 7px;
+  font-size: 0.74rem;
+  font-weight: 750;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: #c7d2fe;
+  word-break: keep-all;
+}
+
+.rn-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.rn-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.62);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  word-break: keep-all;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.rn-chip:hover { border-color: rgba(56, 189, 248, 0.55); background: rgba(15, 23, 42, 0.9); }
+.rn-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.rn-chip-count { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); }
+.rn-chip-fresh { border-color: rgba(250, 204, 21, 0.45); }
+.rn-chip-fresh .rn-chip-count { color: #fde68a; }
+.rn-chip-done { opacity: 0.62; }
+
 /* 하단 동작 묶음: 간격·높이·우선순위를 한 곳에서 맞춘다 */
 .result-actions {
   display: grid;
@@ -2482,6 +2524,7 @@ button.wrong-retry:active { transform: scale(0.99); }
   .result-next { padding: 12px 11px 13px; }
   .rn-row { padding: 9px 10px; gap: 9px; }
   .rn-body strong { font-size: 0.84rem; }
+  .rn-chip { min-height: 32px; padding: 5px 9px; font-size: 0.74rem; }
   .share-btn-main { font-size: 0.88rem; padding: 12px 10px; }
   .share-btn-link { font-size: 0.78rem; padding: 10px; }
 }

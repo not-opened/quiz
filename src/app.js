@@ -1318,9 +1318,51 @@ function renderResultNext() {
     + '<span class="rn-ico" aria-hidden="true">📍</span>'
     + '<span class="rn-body"><strong>사진 퀴즈 — 여기 어디게?</strong><span>사진 한 장의 단서로 명소 23곳 맞히기</span></span>'
     + '<span class="rn-go" aria-hidden="true">→</span></a>');
+  /* 2026-12-12 새벽 6차: 퀴즈를 닫고 생활 정보로 넘어가는 길 — 기한 있는 지원금·축제 요약 */
+  rows.push('<a class="rn-row" href="https://notopened.com/today/" rel="noopener noreferrer">'
+    + '<span class="rn-ico" aria-hidden="true">📰</span>'
+    + '<span class="rn-body"><strong>오늘의 카드 — 지금 확인할 생활·여행 소식</strong>'
+    + '<span>기한이 있는 지원금·축제를 하루 한 장으로 정리</span></span>'
+    + '<span class="rn-go" aria-hidden="true">→</span></a>');
   list.innerHTML = rows.join('');
   const bankBtn = document.getElementById('rnBankBtn');
   if (bankBtn) bankBtn.addEventListener('click', () => startRetryRound(progress.wrongBank || []));
+  renderResultTopics();
+}
+
+/* 결과 → 아직 안 푼 주제: 주제별 남은 문항을 세어 칩으로 보여 준다.
+   남은 문항이 많은 주제를 앞에 두고, 아직 한 문항도 안 푼 주제는 노란 테두리로 표시한다.
+   칩은 ?cat= 링크라서 누르면 그 주제 5문항으로 바로 넘어간다. (2026-12-12 새벽 6차) */
+function renderResultTopics() {
+  const box = document.getElementById('resultNextTopics');
+  const chips = document.getElementById('resultNextChips');
+  const label = document.getElementById('resultNextTopicsLabel');
+  if (!box || !chips) return;
+  const solved = new Set(Array.isArray(progress.solved) ? progress.solved : []);
+  const rows = QUIZ_CATEGORIES.map((c) => {
+    const items = quizData.filter((q) => q.slug === c.slug);
+    const done = items.filter((q) => solved.has(q.id)).length;
+    return { slug: c.slug, label: c.label, total: items.length, remaining: items.length - done, fresh: items.length > 0 && done === 0 };
+  }).filter((r) => r.total > 0);
+  if (!rows.length) {
+    box.hidden = true;
+    chips.innerHTML = '';
+    return;
+  }
+  rows.sort((a, b) => (b.remaining - a.remaining) || a.label.localeCompare(b.label, 'ko'));
+  chips.innerHTML = rows.map((r) => {
+    const cls = 'rn-chip' + (r.remaining ? '' : ' rn-chip-done') + (r.fresh ? ' rn-chip-fresh' : '');
+    const count = r.remaining ? `${r.remaining}문항 남음` : '다 풀었어요 ✓';
+    return `<a class="${cls}" href="?cat=${r.slug}">${escapeHtml(r.label)}<span class="rn-chip-count">${count}</span></a>`;
+  }).join('');
+  const left = rows.filter((r) => r.remaining);
+  const leftTotal = left.reduce((n, r) => n + r.remaining, 0);
+  if (label) {
+    label.textContent = left.length
+      ? `아직 안 푼 주제 ${left.length}개 · ${leftTotal}문항 — 누르면 그 주제 5문항`
+      : '모든 주제를 한 번씩 풀었어요 — 주제를 누르면 새 5문항이 열립니다';
+  }
+  box.hidden = false;
 }
 
 function brainShareLine() {

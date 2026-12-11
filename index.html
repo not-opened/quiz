@@ -31,7 +31,7 @@
   <title>notopened 1일 1상식 두뇌 퀴즈</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🧠</text></svg>">
   <link rel="canonical" href="https://notopened.com/quiz/">
-  <link rel="stylesheet" href="./assets/css/style.css?v=78">
+  <link rel="stylesheet" href="./assets/css/style.css?v=79">
 
   <!-- Schema.org Structured Data (Quiz/Educational Rich Snippets) -->
   <script type="application/ld+json">
@@ -287,8 +287,13 @@
       <!-- 이어서 하기: 누적 오답 복습 → 약점 지도 → 사진 퀴즈 (2026-12-10 6차) -->
       <nav class="result-next" id="resultNext" aria-labelledby="resultNextTitle">
         <h3 id="resultNextTitle">이어서 하기</h3>
-        <p class="result-next-lead">이번 오답을 정리한 뒤, 약점 주제와 사진 퀴즈로 이어집니다.</p>
+        <p class="result-next-lead">이번 오답을 정리한 뒤, 아직 안 푼 주제와 사진 퀴즈·오늘의 카드로 이어집니다.</p>
         <div class="rn-list" id="resultNextList"></div>
+        <!-- 2026-12-12 새벽 6차: 아직 안 푼 주제를 남은 문항 수와 함께 한 줄에 -->
+        <div class="rn-topics" id="resultNextTopics" hidden>
+          <p class="rn-topics-label" id="resultNextTopicsLabel">아직 안 푼 주제로 바로 이어서</p>
+          <div class="rn-chips" id="resultNextChips" aria-label="아직 안 푼 주제 바로가기"></div>
+        </div>
       </nav>
 
       <div class="result-stats" id="resultStats" aria-label="누적 도전 기록"></div>
@@ -435,7 +440,7 @@
 
   <div class="toast" id="toast" role="alert" aria-live="assertive">결과가 클립보드에 복사되었습니다!</div>
 
-  <script type="module" src="./src/app.js?v=78"></script>
+  <script type="module" src="./src/app.js?v=79"></script>
 
   <!-- 쿠팡 파트너스 다이나믹 배너: 680px 위젯을 화면 폭에 맞춰 축소 (가로 오버플로 0) -->
   <script>
