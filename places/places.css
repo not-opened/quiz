@@ -147,9 +147,13 @@ button.eliminated{opacity:.4;text-decoration:line-through;border-style:dashed;cu
 #clue{margin:0;font-size:.98rem;line-height:1.7;color:#e8eefb;word-break:keep-all}
 .result-missed-title{margin:.2rem 0 .45rem;font-size:.92rem;font-weight:800;color:var(--accent)}
 .result-missed{list-style:none;display:grid;gap:.35rem;margin:0 0 .9rem;padding:0}
-.result-missed li{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:.5rem .7rem;border:1px solid var(--stroke);border-radius:10px;background:#16243b;font-size:.92rem}
+.result-missed li{display:flex;flex-direction:column;align-items:stretch;gap:.3rem;padding:.5rem .7rem;border:1px solid var(--stroke);border-radius:10px;background:#16243b;font-size:.92rem}
+.result-missed .rm-head{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
 .result-missed strong{color:var(--text);font-weight:750}
 .result-missed .rm-region{color:var(--dim);font-size:.82rem;white-space:nowrap}
+/* 2026-12-12 새벽 5차: 틀린 곳 한 줄 기억 팁 (영문 /en/guess-korea/ 'Remember it'과 같은 자리) */
+.result-missed .rm-tip{margin:0;padding-top:.32rem;border-top:1px dashed var(--stroke);color:var(--dim);font-size:.84rem;line-height:1.5;word-break:keep-all}
+.result-missed .rm-tip b{color:var(--accent);font-weight:750}
 @media(max-width:405px){#clue{font-size:.95rem;line-height:1.68}.result-missed li{font-size:.9rem}}
 
 /* 2026-12-11 새벽 5차: 결과에서 틀린 곳만 다시 풀기 (영문 /en/guess-korea/와 같은 동작) */

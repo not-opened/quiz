@@ -303,7 +303,9 @@ $('retry-missed').addEventListener('click',()=>{
   if($('result').hidden)return;
   launchRetry(run.filter((q,i)=>statuses[i]==='no').map(q=>q.id));
 });
-/* 2026-12-10 새벽 4차: 결과에서 이번에 틀린 곳을 지역과 함께 다시 읽기 */
+/* 2026-12-10 새벽 4차: 결과에서 이번에 틀린 곳을 지역과 함께 다시 읽기
+   2026-12-12 새벽 5차: 영문 /en/guess-korea/의 'Remember it' 한 줄과 수준을 맞춰
+   틀린 곳마다 짧은 문화·지역 기억 팁(items.js의 tip)을 함께 남긴다. */
 function renderMissed(){
   const list=$('result-missed'),titleEl=$('result-missed-title');
   if(!list||!titleEl)return;
@@ -312,13 +314,21 @@ function renderMissed(){
   if(!missed.length){list.hidden=true;titleEl.hidden=true;return;}
   for(const q of missed){
     const li=document.createElement('li');
+    const head=document.createElement('div');head.className='rm-head';
     const strong=document.createElement('strong');strong.textContent=q.answer;
     const region=document.createElement('span');region.className='rm-region';region.textContent=q.region||'';
-    li.append(strong,region);
+    head.append(strong,region);
+    li.append(head);
+    if(q.tip){
+      const tip=document.createElement('p');tip.className='rm-tip';
+      const label=document.createElement('b');label.textContent='기억하기 · ';
+      tip.append(label,document.createTextNode(q.tip));
+      li.append(tip);
+    }
     list.append(li);
   }
   titleEl.hidden=false;
-  titleEl.textContent='이번에 틀린 '+missed.length+'곳 — 지역과 함께 다시 읽어 보세요';
+  titleEl.textContent='이번에 틀린 '+missed.length+'곳 — 지역과 한 줄 팁을 함께 다시 읽어 보세요';
   list.hidden=false;
 }
 function renderPerfect(isPerfect){
