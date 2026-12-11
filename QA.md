@@ -324,3 +324,12 @@
 - 로컬(Playwright): 360/390/673/768/1280px에서 가로 오버플로 0·깨진 이미지 0·JS 오류 0. `?cat=proverb` 딥링크에서 주제 칩 '속담·사자성어 10' 표시, 5문항 정답 진행 시 결과 카드 `5/5 · 속담 지혜형 · Lv.5 마스터 · ⚡30초 스피드(4초)`.
 - 라이브(배포 후 `a6cfe30`, Pages built): 동일 5폭 80측정(16경로) 전부 PASS, `/quiz/?cat=proverb` 5문항 정답 진행 결과 `5/5 · 속담 지혜형 · Lv.5 · 30초 스피드(5초)`, 콘솔 오류 0. 증빙 `downloads/night-boost-1212-r2/`(`qa-quiz-local.json`, `qa-live-sweep.json`, `qa-live-interactive.json`, 스크린샷 2장).
 - 미검증: 실기기 브라우저, Safari/Firefox.
+
+## v7.6 추가 검증 (2026-12-12 02:35 KST 새벽 웹 업그레이드 5차) — `/quiz/places/` 틀린 곳 한 줄 기억 팁
+
+- 구현: `places/items.js` 23곳에 `tip` 필드(문화·지역 한 줄 기억 팁) 추가, `places/places.js` 결과의 `이번에 틀린 N곳` 목록을 제목+지역 한 줄, 팁 한 줄 구조로 확장. 영문 `/en/guess-korea/`의 'Remember it: …' 한 줄과 같은 자리·같은 수준.
+- 데이터 검사(스크립트): 23곳 전부 `tip` 보유(누락 0), 기존 필드(id·answer·region·choices·prompt·clue) 보존, `items.js` 13,212 bytes.
+- 로컬(Playwright): 360/390/673/1280px에서 1탄 5문항(3번째 오답) 진행 후 결과 목록에 `시카고 · 미국 · 시카고 · 기억하기 · …` 표기, 팁 높이 67px(360)/26px(1280), 가로 오버플로 0·JS 오류 0.
+- 라이브(배포 후 `557a724`, Pages built): 360/390/673/768/1280px 5폭에서 동일 흐름 재현 — 팁 5폭 모두 표시, 오버플로 0·콘솔 오류 0. 12경로×5폭 60측정 전부 HTTP 200·오버플로 0. 증빙 `downloads/night-boost-1212-r5/`(`qa-live-sweep.json`, `qa-live-functional.json`, `live-places-*.png`).
+- 참고: `/quiz/places/friend/`의 `<img id="photo">`는 정답 가림용 빈 자리(런타임에 src 주입)라 스윕의 '깨진 이미지' 5건은 이 자리표시자이며 변경 전과 같다.
+- 미검증: 실기기 브라우저, Safari/Firefox.
