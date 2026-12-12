@@ -1312,7 +1312,28 @@ function renderNextPick() {
   const weakRow = weak ? rows.find((r) => r.slug === weak.slug) : null;
   const wrongHere = Array.isArray(wrongAnswers) ? wrongAnswers.length : 0;
   const pick = {};
-  if (!retryMode && bank > 0) {
+  /* 2026-12-13 새벽 5차: 오답 복습을 마친 결과에서는 '다음 한 걸음'이 복습의 남은 몫을 먼저 가리킨다.
+     아직 남은 오답이 있으면 한 번 더, 다 비웠으면 새 5문항으로 끊김 없이 이어진다. */
+  if (retryMode) {
+    if (bank > 0) {
+      Object.assign(pick, {
+        kind: 'bank',
+        ico: '🔁',
+        title: '남은 오답 ' + bank + '문항 한 번 더',
+        why: (wrongHere ? '이번 복습에서 ' + wrongHere + '문항은 아직 헷갈렸어요. ' : '')
+          + '오답 노트에 ' + bank + '문항이 남아 있고, 다시 맞히면 하나씩 지워집니다.',
+        cta: '남은 오답 이어서 풀기'
+      });
+    } else {
+      Object.assign(pick, {
+        kind: 'fresh',
+        ico: '🎉',
+        title: '오답 노트를 다 비웠어요 — 새 5문항',
+        why: '틀렸던 ' + round.length + '문항을 이번 복습에서 모두 맞혔습니다. 오답 노트가 비었으니 새 5문항으로 이어 가세요.',
+        cta: '새 5문항 도전'
+      });
+    }
+  } else if (!retryMode && bank > 0) {
     Object.assign(pick, {
       kind: 'bank',
       ico: '🧺',
@@ -1350,12 +1371,14 @@ function renderNextPick() {
       cta: '사진 퀴즈로 넘어가기'
     });
   }
-  const kicker = retryMode ? '이번 복습을 마친 뒤' : '오늘의 다음 한 걸음';
+  const kicker = retryMode ? '복습을 마친 지금' : '오늘의 다음 한 걸음';
   const action = pick.kind === 'bank'
     ? `<button type="button" class="rn-pick-btn" id="rnPickBank">${pick.ico} ${pick.cta} <span aria-hidden="true">→</span></button>`
-    : pick.kind === 'cat'
-      ? `<a class="rn-pick-btn" href="?cat=${pick.slug}">${pick.ico} ${pick.cta} <span aria-hidden="true">→</span></a>`
-      : `<a class="rn-pick-btn" href="https://notopened.com/quiz/places/" rel="noopener noreferrer">${pick.ico} ${pick.cta} <span aria-hidden="true">→</span></a>`;
+    : pick.kind === 'fresh'
+      ? `<button type="button" class="rn-pick-btn" id="rnPickFresh">${pick.ico} ${pick.cta} <span aria-hidden="true">→</span></button>`
+      : pick.kind === 'cat'
+        ? `<a class="rn-pick-btn" href="?cat=${pick.slug}">${pick.ico} ${pick.cta} <span aria-hidden="true">→</span></a>`
+        : `<a class="rn-pick-btn" href="https://notopened.com/quiz/places/" rel="noopener noreferrer">${pick.ico} ${pick.cta} <span aria-hidden="true">→</span></a>`;
   box.innerHTML = `<p class="rn-pick-kicker">${kicker}</p>`
     + `<p class="rn-pick-title"><strong>${escapeHtml(pick.title)}</strong></p>`
     + `<p class="rn-pick-why">${escapeHtml(pick.why)}</p>`
@@ -1363,6 +1386,11 @@ function renderNextPick() {
   box.hidden = false;
   const pickBtn = document.getElementById('rnPickBank');
   if (pickBtn) pickBtn.addEventListener('click', () => startRetryRound(progress.wrongBank || []));
+  const freshBtn = document.getElementById('rnPickFresh');
+  if (freshBtn) freshBtn.addEventListener('click', () => {
+    const next = document.getElementById('nextSetBtn');
+    if (next) next.click();
+  });
 }
 
 function renderResultNext() {
@@ -1377,7 +1405,7 @@ function renderResultNext() {
     rows.push('<button type="button" class="rn-row rn-primary" id="rnBankBtn">'
       + '<span class="rn-ico" aria-hidden="true">🧺</span>'
       + '<span class="rn-body"><strong>누적 오답 노트 ' + bank.length + '문항 다시 풀기</strong>'
-      + '<span>지난 세트에서 남은 ' + extra + '문항 포함</span></span>'
+      + '<span>' + (retryMode ? '이번 복습에서 남은 ' + extra + '문항 포함' : '지난 세트에서 남은 ' + extra + '문항 포함') + '</span></span>'
       + '<span class="rn-go" aria-hidden="true">→</span></button>');
   }
   rows.push('<a class="rn-row" href="#weakMap">'
