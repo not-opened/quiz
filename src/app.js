@@ -1295,9 +1295,80 @@ function renderBrainCard() {
 }
 
 /* 결과 → 이어서 하기: 누적 오답 → 약점 지도 → 사진 퀴즈 (2026-12-10 6차) */
+/* 2026-12-13 새벽 2차: '다음 한 걸음' 추천 — 이번 세트에서 틀린 문항·아직 안 푼 주제를 보고
+   네 갈래(누적 오답 / 약점 주제 / 사진 퀴즈 / 다음 5문항) 중 하나를 이유와 함께 먼저 권한다.
+   추천을 눌러도 아래 목록의 다른 길은 그대로 남는다. */
+function renderNextPick() {
+  const box = document.getElementById('resultNextPick');
+  if (!box) return;
+  const bank = Array.isArray(progress.wrongBank) ? progress.wrongBank.length : 0;
+  const solved = new Set(Array.isArray(progress.solved) ? progress.solved : []);
+  const rows = QUIZ_CATEGORIES.map((c) => {
+    const items = quizData.filter((q) => q.slug === c.slug);
+    const done = items.filter((q) => solved.has(q.id)).length;
+    return { slug: c.slug, label: c.label, total: items.length, remaining: items.length - done };
+  }).filter((r) => r.total > 0 && r.remaining > 0);
+  const weak = weakestCategory();
+  const weakRow = weak ? rows.find((r) => r.slug === weak.slug) : null;
+  const wrongHere = Array.isArray(wrongAnswers) ? wrongAnswers.length : 0;
+  const pick = {};
+  if (!retryMode && bank > 0) {
+    Object.assign(pick, {
+      kind: 'bank',
+      ico: '🧺',
+      title: '누적 오답 ' + bank + '문항 정리하기',
+      why: (wrongHere && bank > wrongHere)
+        ? '이번 세트에서 ' + wrongHere + '문항, 지난 세트에서 ' + (bank - wrongHere) + '문항 — 오답 노트에 ' + bank + '문항이 남아 있어요. 다시 맞히면 하나씩 지워집니다.'
+        : '이번 세트에서 틀린 ' + bank + '문항이 오답 노트에 남아 있어요. 다시 맞히면 하나씩 지워집니다.',
+      cta: '오답 다시 풀기'
+    });
+  } else if (weakRow) {
+    Object.assign(pick, {
+      kind: 'cat',
+      slug: weakRow.slug,
+      ico: '🎯',
+      title: '약점 ‘' + weakRow.label + '’ ' + Math.min(5, weakRow.remaining) + '문항',
+      why: '누적 오답이 가장 많은 주제예요. 아직 안 푼 ' + weakRow.remaining + '문항이 남아 있어 오늘 한 번 더 풀면 기록이 바뀝니다.',
+      cta: '약점 주제로 바로 가기'
+    });
+  } else if (rows.length) {
+    const most = rows.slice().sort((a, b) => b.remaining - a.remaining)[0];
+    Object.assign(pick, {
+      kind: 'cat',
+      slug: most.slug,
+      ico: '🧩',
+      title: '아직 안 푼 ‘' + most.label + '’ ' + Math.min(5, most.remaining) + '문항',
+      why: '이번 세트에서는 약점 기록이 남지 않았어요. 남은 문항이 가장 많은 주제(' + most.remaining + '문항)로 새 5문항을 이어 가면 좋습니다.',
+      cta: '그 주제로 바로 가기'
+    });
+  } else {
+    Object.assign(pick, {
+      kind: 'places',
+      ico: '📍',
+      title: '사진 퀴즈 — 여기 어디게?',
+      why: '98문항을 모두 한 번씩 풀었어요. 같은 상식을 사진 한 장으로 확인하는 23문제는 빈칸 없이 이어집니다.',
+      cta: '사진 퀴즈로 넘어가기'
+    });
+  }
+  const kicker = retryMode ? '이번 복습을 마친 뒤' : '오늘의 다음 한 걸음';
+  const action = pick.kind === 'bank'
+    ? `<button type="button" class="rn-pick-btn" id="rnPickBank">${pick.ico} ${pick.cta} <span aria-hidden="true">→</span></button>`
+    : pick.kind === 'cat'
+      ? `<a class="rn-pick-btn" href="?cat=${pick.slug}">${pick.ico} ${pick.cta} <span aria-hidden="true">→</span></a>`
+      : `<a class="rn-pick-btn" href="https://notopened.com/quiz/places/" rel="noopener noreferrer">${pick.ico} ${pick.cta} <span aria-hidden="true">→</span></a>`;
+  box.innerHTML = `<p class="rn-pick-kicker">${kicker}</p>`
+    + `<p class="rn-pick-title"><strong>${escapeHtml(pick.title)}</strong></p>`
+    + `<p class="rn-pick-why">${escapeHtml(pick.why)}</p>`
+    + action;
+  box.hidden = false;
+  const pickBtn = document.getElementById('rnPickBank');
+  if (pickBtn) pickBtn.addEventListener('click', () => startRetryRound(progress.wrongBank || []));
+}
+
 function renderResultNext() {
   const list = document.getElementById('resultNextList');
   if (!list) return;
+  renderNextPick();
   const bank = Array.isArray(progress.wrongBank) ? progress.wrongBank : [];
   const extra = Math.max(0, bank.length - wrongAnswers.length);
   const weak = weakestCategory();
@@ -1687,6 +1758,23 @@ function shareUrl() {
   return activeCategory ? `${SHARE_BASE_URL}?cat=${activeCategory}` : SHARE_BASE_URL;
 }
 
+/* 2026-12-13 새벽 2차: 공유 문구에 이번 세트 한 줄 평 — 점수만 있던 자리에 표정을 더한다. */
+function scoreQuip() {
+  const full = round.length || 0;
+  if (!full || retryMode) return '';
+  const missed = full - score;
+  const lines = {
+    perfect: '🎯 한 문제도 안 틀렸습니다 — 오늘 상식 온도 100℃',
+    one: '😤 한 문제만 아쉽습니다 — 다음 판은 만점 가자',
+    middle: `🙂 ${score}문제면 상위권 — 남은 ${missed}문제는 오늘의 숙제`, 
+    low: '🌱 오늘은 워밍업 — 틀린 해설 한 줄만 읽고 내일 다시'
+  };
+  if (missed === 0) return lines.perfect;
+  if (missed === 1) return lines.one;
+  const rate = score / full;
+  return rate >= 0.4 ? lines.middle : lines.low;
+}
+
 function resultComment() {
   const desc = document.getElementById('rankDesc');
   const title = document.getElementById('rankTitle');
@@ -1706,6 +1794,8 @@ function sharePayload() {
   const perfectLine = (!retryMode && round.length > 0 && score === round.length) ? ' · 🏅 만점 배지' : '';
   const speedShareLine = (speedSummary && speedSummary.speed) ? ` · ⚡ ${speedSummary.sec}초 스피드` : '';
   const meLine = `나의 등급: ${rank}${brainLine ? ` · ${brainLine}` : ''}${perfectLine}${speedShareLine}${streakLine}`;
+  const quipLine = scoreQuip();
+  const quipBlock = quipLine ? `${quipLine}\n` : '';
   const head = dailyShare
     ? `[notopened 상식 퀴즈] ${kstDateLabel(dailyDate)} 오늘의 챌린지 — ${round.length}문제 중 ${score}문제를 맞췄습니다!`
     : `[notopened 상식 퀴즈] ${round.length}문제 중 ${score}문제를 맞췄습니다!`;
@@ -1716,8 +1806,8 @@ function sharePayload() {
     comment: resultComment(),
     dateLabel: dailyShare ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '',
     brainLabel: brainLine,
-    nativeShareText: `${head}\n${meLine}\n${dailyShare ? '같은 5문항, 너는 몇 점일까? 👉' : '지금 바로 도전해보세요!'} ${tag}`,
-    clipboardShareText: `${head}\n${meLine}\n${dailyShare ? '같은 5문항, 너는 몇 점일까? 👉' : '도전하기 👉'} ${url}\n${tag}`
+    nativeShareText: `${head}\n${meLine}\n${quipBlock}${dailyShare ? '같은 5문항, 너는 몇 점일까? 👉' : '지금 바로 도전해보세요!'} ${tag}`,
+    clipboardShareText: `${head}\n${meLine}\n${quipBlock}${dailyShare ? '같은 5문항, 너는 몇 점일까? 👉' : '도전하기 👉'} ${url}\n${tag}`
   };
 }
 

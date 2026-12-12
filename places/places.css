@@ -31,7 +31,12 @@
 .hint-btn[disabled]{opacity:.5;cursor:default;border-color:var(--stroke);color:var(--dim)}
 .hint-status{margin:0;color:var(--dim);font-size:.84rem}
 .hint-status:empty{display:none}
-button.eliminated{opacity:.4;text-decoration:line-through;border-style:dashed;cursor:default}
+/* 2026-12-13 새벽 2차: 힌트 결과를 지역 칩 + 한 줄로 나눠 읽기 쉽게 */
+.hint-status.is-structured{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .5rem;flex:1 1 100%;line-height:1.5}
+.hint-region{display:inline-flex;align-items:center;padding:.1rem .55rem;border:1px solid var(--stroke);border-radius:999px;background:#16243b;color:var(--accent);font-size:.82rem;font-weight:750;line-height:1.5;white-space:nowrap}
+.hint-line{font-size:.84rem;color:var(--dim);word-break:keep-all}
+button.eliminated{color:#8b98ad;text-decoration:line-through;border-style:dashed;cursor:default;background:#131d30}
+button.eliminated::after{content:'힌트로 지움';display:inline-block;margin-left:.4rem;padding:0 .35rem;border-radius:999px;background:#2b3a55;color:#dbe3f0;font-size:.68rem;font-weight:700;line-height:1.55;text-decoration:none}
 
 /* 결과: 등급·세부 지표·이어서 즐기기 */
 .result-grade{margin:.1rem 0 .7rem;font-size:1.02rem;color:var(--accent);font-weight:750}
@@ -150,7 +155,7 @@ button.eliminated{opacity:.4;text-decoration:line-through;border-style:dashed;cu
 .result-missed li{display:flex;flex-direction:column;align-items:stretch;gap:.3rem;padding:.5rem .7rem;border:1px solid var(--stroke);border-radius:10px;background:#16243b;font-size:.92rem}
 .result-missed .rm-head{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
 .result-missed strong{color:var(--text);font-weight:750}
-.result-missed .rm-region{color:var(--dim);font-size:.82rem;white-space:nowrap}
+.result-missed .rm-region{display:inline-block;padding:.05rem .45rem;border:1px solid var(--stroke);border-radius:999px;background:#1b2b46;color:var(--dim);font-size:.78rem;font-weight:700;white-space:nowrap}
 /* 2026-12-12 새벽 5차: 틀린 곳 한 줄 기억 팁 (영문 /en/guess-korea/ 'Remember it'과 같은 자리) */
 .result-missed .rm-tip{margin:0;padding-top:.32rem;border-top:1px dashed var(--stroke);color:var(--dim);font-size:.84rem;line-height:1.5;word-break:keep-all}
 .result-missed .rm-tip b{color:var(--accent);font-weight:750}

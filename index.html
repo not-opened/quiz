@@ -31,7 +31,7 @@
   <title>notopened 1일 1상식 두뇌 퀴즈</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🧠</text></svg>">
   <link rel="canonical" href="https://notopened.com/quiz/">
-  <link rel="stylesheet" href="./assets/css/style.css?v=79">
+  <link rel="stylesheet" href="./assets/css/style.css?v=80">
 
   <!-- Schema.org Structured Data (Quiz/Educational Rich Snippets) -->
   <script type="application/ld+json">
@@ -172,7 +172,7 @@
       <span class="brand-name">notopened</span>
     </a>
     <!-- 상단: 퀴즈 유튜브 재생목록 -->
-    <a id="top-quiz-playlist" class="yt-banner" href="https://www.youtube.com/watch?v=_P0JbypRIug&amp;list=PLHooM0lsEB1c" target="_blank" rel="noopener noreferrer" aria-label="유튜브 퀴즈 정주행 재생목록 (새 탭)"><span aria-hidden="true">📺</span><span>유튜브에서 퀴즈 정주행 — 한 번에 몰아보기</span><span aria-hidden="true">→</span></a>
+    <a id="top-quiz-playlist" class="yt-banner" href="https://www.youtube.com/playlist?list=PLHooM0lsEB1c" target="_blank" rel="noopener noreferrer" aria-label="유튜브 퀴즈 정주행 재생목록 (새 탭)"><span aria-hidden="true">📺</span><span>유튜브에서 퀴즈 정주행 — 한 번에 몰아보기</span><span aria-hidden="true">→</span></a>
     <a class="yt-banner" href="https://www.youtube.com/@notopened" target="_blank" rel="noopener noreferrer" aria-label="notopened 공식 유튜브 채널 (새 탭)"><span class="yt-play" aria-hidden="true">▶</span><span>notopened 공식 유튜브 — 매일 30초 쇼츠 보러가기</span><span class="yt-arrow" aria-hidden="true">→</span></a>
 
     <header role="banner">
@@ -287,7 +287,9 @@
       <!-- 이어서 하기: 누적 오답 복습 → 약점 지도 → 사진 퀴즈 (2026-12-10 6차) -->
       <nav class="result-next" id="resultNext" aria-labelledby="resultNextTitle">
         <h3 id="resultNextTitle">이어서 하기</h3>
-        <p class="result-next-lead">이번 오답을 정리한 뒤, 아직 안 푼 주제와 사진 퀴즈·오늘의 카드로 이어집니다.</p>
+        <p class="result-next-lead">이번 결과로 고른 한 걸음부터, 누적 오답과 아직 안 푼 주제·사진 퀴즈·오늘의 카드까지 이어집니다.</p>
+        <!-- 2026-12-13 새벽 2차: 이번 세트 결과로 고른 '다음 한 걸음' 한 줄 추천 -->
+        <div class="rn-pick" id="resultNextPick" hidden></div>
         <div class="rn-list" id="resultNextList"></div>
         <!-- 2026-12-12 새벽 6차: 아직 안 푼 주제를 남은 문항 수와 함께 한 줄에 -->
         <div class="rn-topics" id="resultNextTopics" hidden>
@@ -349,8 +351,9 @@
         <h3 id="ytPlaylistTitle">🎬 영상으로 한 문제 더</h3>
         <p>같은 퀴즈를 영상으로 이어서 풀어 보세요.</p>
         <div class="yt-playlist-links">
-          <a href="https://www.youtube.com/watch?v=dV662akcHcQ&amp;list=PLa36iA8DMfmE" target="_blank" rel="noopener noreferrer">🔍 확대 사진 퀴즈</a>
-          <a href="https://www.youtube.com/watch?v=_P0JbypRIug&amp;list=PLHooM0lsEB1c" target="_blank" rel="noopener noreferrer">📺 퀴즈 정주행</a>
+          <a href="https://www.youtube.com/watch?v=tlKmUGV7r9g" target="_blank" rel="noopener noreferrer">🦕 최신 롱폼 · 공룡 퀴즈 12문제</a>
+          <a href="https://www.youtube.com/playlist?list=PLa36iA8DMfmE" target="_blank" rel="noopener noreferrer">🔍 확대 사진 퀴즈 50편</a>
+          <a href="https://www.youtube.com/playlist?list=PLHooM0lsEB1c" target="_blank" rel="noopener noreferrer">📺 퀴즈 정주행 32편</a>
         </div>
       </section>
 
@@ -440,7 +443,7 @@
 
   <div class="toast" id="toast" role="alert" aria-live="assertive">결과가 클립보드에 복사되었습니다!</div>
 
-  <script type="module" src="./src/app.js?v=79"></script>
+  <script type="module" src="./src/app.js?v=80"></script>
 
   <!-- 쿠팡 파트너스 다이나믹 배너: 680px 위젯을 화면 폭에 맞춰 축소 (가로 오버플로 0) -->
   <script>

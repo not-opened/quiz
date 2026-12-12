@@ -119,7 +119,7 @@ function showQuestion(savedChoice=null){
   answered=false;view('game');$('feedback').hidden=true;$('visit-note').hidden=true;$('travel-article').hidden=true;$('travel-article-link').removeAttribute('href');
   const reg=$('answer-region');if(reg){reg.hidden=true;reg.textContent='';}
   resetShare('question-shared','question-share-url');
-  $('hint').disabled=false;put('hint-status','');
+  $('hint').disabled=false;put('hint-status','');$('hint-status').classList.remove('is-structured');
   put('back',deck.single?'다른 문제 고르기':'다른 묶음 고르기');
   put('set-name',deck.name);put('count',`${index+1} / ${run.length}`);
   $('progress').max=run.length;$('progress').value=index;
@@ -248,7 +248,16 @@ $('hint').addEventListener('click',()=>{
   if(wrong.length<=1)return;
   const pick=wrong[Math.floor(Math.random()*wrong.length)];
   pick.classList.add('eliminated');pick.disabled=true;hints++;
-  put('hint-status',(q.region?'💡 이곳은 '+q.region+'에 있어요. ':'')+'오답 하나를 지웠어요. 남은 선택지에서 골라 보세요.');
+  /* 2026-12-13 새벽 2차: 힌트 결과를 지역 칩 + 한 줄로 나눠 읽기 쉽게. 지운 선택지에도 표시를 남긴다. */
+  pick.dataset.hint='1';
+  const left=[...$('choices').children].filter(el=>!el.classList.contains('eliminated')).length;
+  const status=$('hint-status');
+  status.replaceChildren();
+  if(q.region){const chip=document.createElement('span');chip.className='hint-region';chip.textContent='📍 '+q.region;status.append(chip);}
+  const line=document.createElement('span');line.className='hint-line';
+  line.textContent='오답 하나를 지웠어요 — 남은 선택지 '+left+'개'+(left>2?' · 한 번 더 쓸 수 있어요':'');
+  status.append(line);
+  status.classList.add('is-structured');
   if(wrong.length===2){$('hint').disabled=true;}
 });
 document.addEventListener('keydown',e=>{
