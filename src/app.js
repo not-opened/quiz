@@ -1420,6 +1420,11 @@ function renderResultNext() {
     + '<span class="rn-ico" aria-hidden="true">📍</span>'
     + '<span class="rn-body"><strong>사진 퀴즈 — 여기 어디게?</strong><span>사진 한 장의 단서로 명소 23곳 맞히기</span></span>'
     + '<span class="rn-go" aria-hidden="true">→</span></a>');
+  /* 2026-12-14 5차: 네 번째 코너(바둑·체스·장기)로도 바로 넘어가게 — 결과 화면의 다음 동선 보완 */
+  rows.push('<a class="rn-row" href="https://notopened.com/go-chess/" rel="noopener noreferrer">'
+    + '<span class="rn-ico" aria-hidden="true">♟</span>'
+    + '<span class="rn-body"><strong>바둑·체스·장기 한 수</strong><span>하루 한 문제, 힌트와 해설로 두는 법 익히기</span></span>'
+    + '<span class="rn-go" aria-hidden="true">→</span></a>');
   /* 2026-12-12 새벽 6차: 퀴즈를 닫고 생활 정보로 넘어가는 길 — 기한 있는 지원금·축제 요약 */
   rows.push('<a class="rn-row" href="https://notopened.com/today/" rel="noopener noreferrer">'
     + '<span class="rn-ico" aria-hidden="true">📰</span>'
