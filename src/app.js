@@ -1391,17 +1391,20 @@ function renderNextPick() {
     const next = document.getElementById('nextSetBtn');
     if (next) next.click();
   });
+  return pick.kind;
 }
 
 function renderResultNext() {
   const list = document.getElementById('resultNextList');
   if (!list) return;
-  renderNextPick();
+  /* 2026-12-14 3차: '다음 한 걸음'이 이미 누적 오답을 권했으면 아래 목록에서 같은 버튼을 빼
+     바로 밑에 같은 CTA가 두 번 서지 않게 한다. 목록의 다른 길은 그대로 둔다. */
+  const pickKind = renderNextPick();
   const bank = Array.isArray(progress.wrongBank) ? progress.wrongBank : [];
   const extra = Math.max(0, bank.length - wrongAnswers.length);
   const weak = weakestCategory();
   const rows = [];
-  if (extra > 0) {
+  if (extra > 0 && pickKind !== 'bank') {
     rows.push('<button type="button" class="rn-row rn-primary" id="rnBankBtn">'
       + '<span class="rn-ico" aria-hidden="true">🧺</span>'
       + '<span class="rn-body"><strong>누적 오답 노트 ' + bank.length + '문항 다시 풀기</strong>'
