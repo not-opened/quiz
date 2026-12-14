@@ -40,6 +40,9 @@ button.eliminated::after{content:'힌트로 지움';display:inline-block;margin-
 
 /* 결과: 등급·세부 지표·이어서 즐기기 */
 .result-grade{margin:.1rem 0 .7rem;font-size:1.02rem;color:var(--accent);font-weight:750}
+.result-record{margin:-.35rem 0 .8rem;font-size:.92rem;font-weight:650;color:var(--ink,#2b2b2b);background:rgba(255,206,84,.16);border:1px solid rgba(214,158,46,.35);border-radius:10px;padding:.5rem .7rem;line-height:1.45}
+.result-record.is-new{background:rgba(84,200,130,.14);border-color:rgba(40,150,85,.35)}
+.result-record:empty{display:none}
 .result-stats{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:0;margin:.2rem 0 1rem}
 .result-stats li{padding:.6rem .5rem;border:1px solid var(--stroke);border-radius:12px;background:#16243b;text-align:center}
 .result-stats span{display:block;font-size:.76rem;color:var(--dim)}

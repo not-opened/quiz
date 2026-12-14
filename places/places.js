@@ -275,11 +275,13 @@ $('next').addEventListener('click',()=>{
   if(!answered)return;
   if(++index<run.length){saveGame(null);showQuestion();return;}
   answered=false;if(!deck.single&&!deck.retry)clearGame(deck.key);
+  const prevBest=(!deck.single&&!deck.retry&&deck.key)?loadBests()[deck.key]:null;
   const bests=deck.retry?loadBests():saveBest(deck.key,points,run.length);
   view('result');put('result-name',deck.retry?deck.name+' · 묶음 최고 기록은 그대로':deck.name);put('score',`${run.length}문제 중 ${points}문제 정답!`);
   const rate=Math.round(points/run.length*100);
   put('result-rate',rate+'%');put('result-streak',String(bestStreak));put('result-hints',String(hints));
   put('result-grade',gradeLine(rate));
+  renderRecord(prevBest);
   renderMissed();
   renderPerfect(run.length?rate===100&&!deck.single&&!deck.retry:false);
   renderRetry();
@@ -290,6 +292,28 @@ $('next').addEventListener('click',()=>{
   put('share-result-question',deck.single?'친구에게 이 문제 보내기':'친구에게 마지막 문제 보내기');
   $('score').focus();
 });
+/* 2026-12-15 새벽 3차: 결과에서 '내 최고 기록'과 이번 판을 나란히 보여 주고,
+   신기록이면 축하 · 아니면 몇 문제 차이인지 알려 다음 도전 이유를 만든다. */
+function renderRecord(prevBest){
+  const el=$('result-record');if(!el)return;
+  el.classList.remove('is-new');
+  if(deck.single||deck.retry){el.hidden=true;el.textContent='';return;}
+  const total=run.length;
+  let text='',fresh=false;
+  if(!prevBest){
+    text='📌 이 묶음 첫 기록이에요 — 다음 판에서 이 기록('+points+'/'+total+')을 넘어 보세요.';
+  }else if(points>Number(prevBest.best)){
+    text='🏅 신기록! 내 최고 '+prevBest.best+'/'+prevBest.total+' → '+points+'/'+total;
+    fresh=true;
+  }else if(points===Number(prevBest.best)){
+    text='내 최고 기록과 같은 '+points+'/'+total+' — 한 문제만 더 맞히면 신기록이에요.';
+  }else{
+    text='내 최고 '+prevBest.best+'/'+prevBest.total+'까지 '+(Number(prevBest.best)-points)+'문제 남았어요.';
+  }
+  el.textContent=text;
+  el.hidden=false;
+  el.classList.toggle('is-new',fresh);
+}
 /* 2026-12-11 새벽 5차: 결과에서 이번에 틀린 곳만 바로 다시 풀기 (영문 /en/guess-korea/와 같은 동작 — 묶음 최고 기록은 그대로) */
 function renderRetry(){
   const btn=$('retry-missed');if(!btn)return;
