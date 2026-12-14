@@ -320,11 +320,18 @@ function renderRecord(prevBest){
 /* 2026-12-11 새벽 5차: 결과에서 이번에 틀린 곳만 바로 다시 풀기 (영문 /en/guess-korea/와 같은 동작 — 묶음 최고 기록은 그대로) */
 function renderRetry(){
   const btn=$('retry-missed');if(!btn)return;
+  const step=$('result-step'),note=$('result-step-note');
   const missed=run.filter((q,i)=>statuses[i]==='no');
-  if(deck.single||!missed.length){btn.hidden=true;return;}
+  /* 2026-12-15 새벽 5차: 기록 줄과 복습 버튼을 '다음 한 걸음' 한 칸으로 묶고,
+     이 칸은 다시 풀 곳이 있을 때만 보여 준다(모두 맞혔으면 기록 줄만 남는다). */
+  if(deck.single||!missed.length){btn.hidden=true;if(step)step.hidden=true;return;}
   btn.hidden=false;
   btn.textContent='틀린 곳만 다시 풀기 ('+missed.length+')';
   btn.setAttribute('aria-label','이번에 틀린 '+missed.length+'곳만 다시 풀기. 묶음 최고 기록은 그대로예요.');
+  if(step)step.hidden=false;
+  if(note)note.textContent=recordFresh
+    ?'신기록이에요. 이번에 틀린 곳을 한 번 더 보면 다음 판이 더 편해져요.'
+    :'복습은 내 최고 기록을 바꾸지 않아요 — 틀린 곳을 한 번 더 보고 새 판에 도전해 보세요.';
 }
 function launchRetry(ids){
   const items=ids.map(id=>itemById.get(id)).filter(Boolean);

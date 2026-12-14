@@ -40,9 +40,19 @@ button.eliminated::after{content:'힌트로 지움';display:inline-block;margin-
 
 /* 결과: 등급·세부 지표·이어서 즐기기 */
 .result-grade{margin:.1rem 0 .7rem;font-size:1.02rem;color:var(--accent);font-weight:750}
-.result-record{margin:-.35rem 0 .8rem;font-size:.92rem;font-weight:650;color:var(--ink,#2b2b2b);background:rgba(255,206,84,.16);border:1px solid rgba(214,158,46,.35);border-radius:10px;padding:.5rem .7rem;line-height:1.45}
-.result-record.is-new{background:rgba(84,200,130,.14);border-color:rgba(40,150,85,.35)}
+/* 2026-12-15 새벽 5차: 결과 화면 세로 리듬 — '내 최고 기록'을 어두운 카드 위에서도 읽히는 톤으로 바꾸고,
+   기록 줄과 '틀린 곳만 다시 풀기'를 '다음 한 걸음' 한 칸으로 묶어 360px에서 242px 떨어져 있던 두 요소를 붙였다. */
+.result-record{margin:.1rem 0 .55rem;font-size:.94rem;font-weight:700;color:#ffe9a8;background:rgba(253,230,138,.1);border:1px solid rgba(253,230,138,.36);border-radius:10px;padding:.55rem .75rem;line-height:1.5}
+.result-record.is-new{background:rgba(117,223,182,.13);border-color:rgba(117,223,182,.42);color:#c6f7e2}
 .result-record:empty{display:none}
+.result-step{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .65rem;margin:0 0 1rem;padding:.6rem .75rem .7rem;border:1px solid var(--stroke);border-radius:14px;background:#16243b}
+.result-step-label{margin:0;flex:1 1 100%;font-size:.76rem;font-weight:800;letter-spacing:.04em;color:var(--accent)}
+.result-step-note{margin:0;flex:1 1 100%;font-size:.82rem;line-height:1.5;color:var(--dim)}
+.result-step .retry-missed{flex:1 1 100%;margin:0}
+.result-share{margin-top:.35rem}
+.result-share-label{margin:0 0 .5rem;font-size:.94rem;color:var(--dim)}
+.result-share .row{margin-top:0}
+@media(min-width:420px){.result-step{flex-wrap:nowrap}.result-step-label{flex:0 0 auto;order:0}.result-step .retry-missed{flex:0 0 auto;order:1;min-height:44px}.result-step-note{flex:1 1 100%;order:2}}
 .result-stats{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:0;margin:.2rem 0 1rem}
 .result-stats li{padding:.6rem .5rem;border:1px solid var(--stroke);border-radius:12px;background:#16243b;text-align:center}
 .result-stats span{display:block;font-size:.76rem;color:var(--dim)}
