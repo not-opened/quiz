@@ -1910,8 +1910,10 @@ function sharePayload() {
      따로 한 줄을 늘이지 않으려고 기존 연속 줄 뒤에 붙인다. */
   const weekDays = dailyShare ? recentDailyRows(7).days : 0;
   const weekTail = weekDays >= 2 ? ` · 📅 최근 7일 중 ${weekDays}일 참여` : '';
-  const streakLine = progress.streakDays > 1
-    ? `\n🔥 연속 ${progress.streakDays}일째 도전 중!${weekTail}`
+  /* 오늘의 챌린지 공유는 결과 상자와 같은 '오늘의 챌린지 연속 참여' 일수를 쓴다 (자유 모드는 전체 도전 연속). */
+  const streakDays = dailyShare ? dailyParticipationStreak() : progress.streakDays;
+  const streakLine = streakDays > 1
+    ? `\n🔥 연속 ${streakDays}일째 도전 중!${weekTail}`
     : (weekTail ? `\n📅 최근 7일 중 ${weekDays}일 참여` : '');
   const brainLine = retryMode ? '' : brainShareLine();
   const perfectLine = (!retryMode && round.length > 0 && score === round.length) ? ' · 🏅 만점 배지' : '';
