@@ -723,7 +723,41 @@ header p {
   font-weight: 600;
   text-decoration: none;
   min-height: 34px;
+  position: relative;
+  overflow: hidden;
   transition: all 0.15s ease;
+}
+
+/* 푼 문항 비율을 칩 아래쪽 얇은 선으로 보여 준다 (2026-12-15 새벽 2차). */
+.cat-chip::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--cat-pct, 0%);
+  height: 2px;
+  background-color: rgba(56, 189, 248, 0.6);
+  transition: width 0.25s ease;
+}
+
+.cat-chip.is-done {
+  border-color: rgba(74, 222, 128, 0.55);
+  color: #bbf7d0;
+}
+
+.cat-chip.is-done::after {
+  background-color: rgba(74, 222, 128, 0.75);
+}
+
+.cat-chip.is-done .cat-chip-count {
+  color: #86efac;
+  background-color: rgba(74, 222, 128, 0.18);
+}
+
+.cat-nav-progress {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .cat-chip:hover {

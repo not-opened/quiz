@@ -688,13 +688,14 @@ function cycleResetMessage() {
 
 export function initApp() {
   initTouchInteractions();
-  renderCatChips();
   setCategoryMeta();
   setupDailyMode();
   startRound();
   renderQuestion();
   renderStats();
   renderFilterNotice();
+  /* 새 순환이 시작되면 푼 문항이 비워지므로, 칩 진행률은 순환 처리 뒤에 그린다 (2026-12-15 2차). */
+  renderCatChips();
   renderDailyCard();
   renderChallengeCard();
   setupEventListeners();
@@ -710,19 +711,43 @@ function setCategoryMeta() {
   document.title = `${label} · notopened 1일 1상식 두뇌 퀴즈`;
 }
 
+function catSolvedStats() {
+  const solved = new Set(Array.isArray(progress.solved) ? progress.solved : []);
+  const stats = new Map();
+  let doneAll = 0;
+  for (const c of QUIZ_CATEGORIES) {
+    const items = quizData.filter(q => q.slug === c.slug);
+    const done = items.filter(q => solved.has(q.id)).length;
+    stats.set(c.slug, { total: items.length, done });
+    doneAll += done;
+  }
+  return { stats, doneAll, totalAll: quizData.length };
+}
+
 function renderCatChips() {
   const wrap = document.getElementById('catChips');
   if (!wrap) return;
+  /* 2026-12-15 새벽 2차: 주제 칩에 '푼 수/전체'와 얇은 진행 선을 붙여, 어느 주제가 남았는지
+     허브에서 바로 보이게 한다(예전에는 그 주제의 전체 문항 수만 보였다). */
+  const { stats, doneAll, totalAll } = catSolvedStats();
   const chips = QUIZ_CATEGORIES.map(c => {
     const active = c.slug === activeCategory;
-    const count = quizData.filter(q => q.slug === c.slug).length;
-    return `<a class="cat-chip${active ? ' active' : ''}" href="?cat=${c.slug}"${active ? ' aria-current="true"' : ''}>`
-      + `${c.label}<span class="cat-chip-count">${count}</span></a>`;
+    const { total, done } = stats.get(c.slug);
+    const finished = total > 0 && done === total;
+    const pct = total ? Math.round(done / total * 100) : 0;
+    const label = `${c.label}, ${total}문항 중 ${done}문항 풀음${finished ? ' (완주)' : ''}`;
+    return `<a class="cat-chip${active ? ' active' : ''}${finished ? ' is-done' : ''}" href="?cat=${c.slug}"${active ? ' aria-current="true"' : ''}`
+      + ` aria-label="${label}" title="${label}" style="--cat-pct:${pct}%">`
+      + `${c.label}<span class="cat-chip-count">${done}/${total}</span></a>`;
   });
   if (activeCategory) {
-    chips.unshift('<a class="cat-chip cat-chip-all" href="./">전체</a>');
+    chips.unshift('<a class="cat-chip cat-chip-all" href="./" aria-label="전체 주제로 돌아가기">전체</a>');
   }
   wrap.innerHTML = chips.join('');
+  const summary = document.getElementById('catProgressSummary');
+  if (summary) {
+    summary.textContent = totalAll ? `· ${totalAll}문항 중 ${doneAll}문항` : '';
+  }
 }
 
 function renderFilterNotice() {
@@ -1210,6 +1235,7 @@ function selectOption(selectedIdx) {
   saveProgress();
   renderStats();
   renderFilterNotice();
+  renderCatChips();
 
   renderProgress();
   renderDeskSide();
