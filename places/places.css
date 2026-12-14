@@ -76,7 +76,11 @@ button.eliminated::after{content:'힌트로 지움';display:inline-block;margin-
 .try-card small{display:block;margin-top:.1rem;font-size:.82rem;color:var(--dim);line-height:1.45}
 .try-card:hover,.try-card:focus-visible{border-color:var(--accent);background:#1b2b46}
 .result-next-extra{margin:.6rem 0 0;font-size:.86rem}
-@media(min-width:640px){.try-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 2026-12-15 새벽 6차: 673~768px(갤폴드 펼침·태블릿 세로) 결과 화면 — 이어서 즐기기 카드를 2×2로 정돈해
+   긴 제목이 한 줄에서 접히고 마지막 칸이 혼자 남던 리듬을 고른다. 1024px 이상에서만 3단. */
+@media(min-width:640px){.try-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.try-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:420px) and (max-width:999px){.result-step{align-items:center}.result-step-note{align-self:center}}
 @media(max-width:520px){
   h1{font-size:clamp(2rem,8.5vw,2.7rem)}
   .panel img{height:clamp(180px,58vw,300px)}
