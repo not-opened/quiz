@@ -294,9 +294,11 @@ $('next').addEventListener('click',()=>{
 });
 /* 2026-12-15 새벽 3차: 결과에서 '내 최고 기록'과 이번 판을 나란히 보여 주고,
    신기록이면 축하 · 아니면 몇 문제 차이인지 알려 다음 도전 이유를 만든다. */
+let recordFresh=false, recordPrevBest=null;
 function renderRecord(prevBest){
   const el=$('result-record');if(!el)return;
   el.classList.remove('is-new');
+  recordFresh=false;recordPrevBest=prevBest?prevBest.best:null;
   if(deck.single||deck.retry){el.hidden=true;el.textContent='';return;}
   const total=run.length;
   let text='',fresh=false;
@@ -313,6 +315,7 @@ function renderRecord(prevBest){
   el.textContent=text;
   el.hidden=false;
   el.classList.toggle('is-new',fresh);
+  recordFresh=fresh;
 }
 /* 2026-12-11 새벽 5차: 결과에서 이번에 틀린 곳만 바로 다시 풀기 (영문 /en/guess-korea/와 같은 동작 — 묶음 최고 기록은 그대로) */
 function renderRetry(){
@@ -442,7 +445,10 @@ $('share').addEventListener('click',()=>{
   if(deck.single||deck.retry)return;
   const url=new URL(shareBase);url.searchParams.set('set',deck.key);
   const rate=Math.round(points/run.length*100);
-  const text=`여기 어디게? ${run.length}문제 중 ${points}개(${rate}%) 맞혔어요. 같은 문제에 도전해 보세요!`;
+  /* 2026-12-15 새벽 4차: 공유 문구에 내 최고 기록을 한 줄 더해 '넘어와 봐' 도전장으로 만든다. */
+  const mine=loadBests()[deck.key];
+  const bestLine=!mine?'':(recordFresh?(Number(recordPrevBest)>0?` (신기록! 이전 최고 ${recordPrevBest}/${run.length})`:' (신기록!)'):` (내 최고 ${mine.best}/${mine.total})`);
+  const text=`여기 어디게? ${run.length}문제 중 ${points}개(${rate}%) 맞혔어요.${bestLine} 같은 문제에 도전해 보세요!`;
   return shareLink(url.href,text,'shared','share-url');
 });
 updateStamps();
