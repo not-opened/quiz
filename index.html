@@ -31,7 +31,7 @@
   <title>notopened 1일 1상식 두뇌 퀴즈</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🧠</text></svg>">
   <link rel="canonical" href="https://notopened.com/quiz/">
-  <link rel="stylesheet" href="./assets/css/style.css?v=80">
+  <link rel="stylesheet" href="./assets/css/style.css?v=81">
 
   <!-- Schema.org Structured Data (Quiz/Educational Rich Snippets) -->
   <script type="application/ld+json">
@@ -201,6 +201,8 @@
       </div>
       <p class="daily-desc" id="dailyDesc">매일 자정에 바뀌는 5문항. 같은 날에는 누구에게나 같은 문제가 나옵니다.</p>
       <p class="daily-streak" id="dailyStreak" hidden></p>
+      <!-- 최근 7일 참여 기록: 저장만 되고 보이지 않던 날짜별 점수를 한 줄 띠로 (2026-12-14) -->
+      <div class="daily-week" id="dailyWeek" hidden></div>
       <a class="daily-start" id="dailyStart" href="?daily=1">오늘의 5문항 시작 →</a>
       <button class="daily-invite" id="dailyInvite" type="button">💌 친구에게 오늘의 챌린지 보내기</button>
     </section>
@@ -443,7 +445,7 @@
 
   <div class="toast" id="toast" role="alert" aria-live="assertive">결과가 클립보드에 복사되었습니다!</div>
 
-  <script type="module" src="./src/app.js?v=82"></script>
+  <script type="module" src="./src/app.js?v=83"></script>
 
   <!-- 쿠팡 파트너스 다이나믹 배너: 680px 위젯을 화면 폭에 맞춰 축소 (가로 오버플로 0) -->
   <script>

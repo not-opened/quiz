@@ -371,10 +371,85 @@ function dailyParticipationStreak() {
   return days;
 }
 
+/* 최근 7일 오늘의 챌린지 기록 — 저장해 두고도 화면에 보이지 않던 날짜별 점수를 꺼내 쓴다.
+   localStorage의 daily 기록을 읽기만 하고 새로 저장하지 않는다 (2026-12-14 CBDO 18시). */
+function recentDailyRows(days) {
+  const span = Math.max(1, Math.min(31, Math.floor(Number(days) || 7)));
+  const map = loadDailyRecord();
+  const weekdayNames = ['일', '월', '화', '수', '목', '금', '토'];
+  const rows = [];
+  for (let back = span - 1; back >= 0; back--) {
+    const key = shiftDateKey(dailyDate, -back);
+    const entry = map[key];
+    const has = !!(entry && typeof entry.score === 'number' && Number.isFinite(entry.score));
+    const total = has && Number(entry.total) >= 1 ? Math.floor(Number(entry.total)) : ROUND_SIZE;
+    const parts = key.split('-').map(Number);
+    rows.push({
+      key,
+      dow: weekdayNames[new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay()],
+      score: has ? Math.min(total, Math.max(0, Math.floor(entry.score))) : null,
+      total,
+      today: back === 0
+    });
+  }
+  const played = rows.filter(r => r.score !== null);
+  const sum = played.reduce((acc, r) => acc + r.score, 0);
+  return {
+    rows,
+    days: played.length,
+    avg: played.length ? Math.round((sum / played.length) * 10) / 10 : 0,
+    perfect: played.filter(r => r.score === r.total).length
+  };
+}
+
+/* 최근 7일 기록 한 줄 요약 — 메인 카드와 오늘의 챌린지 결과가 같은 문구를 쓴다. */
+function recentDailySummaryText(week) {
+  if (!week || week.days < 2) return '';
+  return `최근 7일 중 ${week.days}일 참여 · 평균 ${week.avg}점`
+    + (week.perfect > 0 ? ` · 🏅 만점 ${week.perfect}일` : '');
+}
+
+function renderDailyWeek() {
+  const box = document.getElementById('dailyWeek');
+  if (!box) return;
+  const week = recentDailyRows(7);
+  if (week.days === 0) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+  const cells = week.rows.map((r) => {
+    const cls = ['dw-day'];
+    if (r.today) cls.push('is-today');
+    if (r.score === null) cls.push('is-empty');
+    else if (r.score === r.total) cls.push('is-perfect');
+    else cls.push('is-done');
+    const label = r.today ? '오늘' : r.dow;
+    const value = r.score === null ? '·' : `${r.score}/${r.total}`;
+    const spoken = `${kstDateLabel(r.key)} ${r.score === null ? '참여 기록 없음' : `${r.total}문항 중 ${r.score}점`}`;
+    return `<li class="${cls.join(' ')}"${r.today ? ' aria-current="date"' : ''}>`
+      + `<span class="dw-dow">${label}</span>`
+      + `<span class="dw-score" aria-label="${spoken}">${value}</span>`
+      + '</li>';
+  }).join('');
+  const summary = recentDailySummaryText(week);
+  box.hidden = false;
+  box.innerHTML = `${summary ? `<p class="dw-summary">${summary}</p>` : ''}
+    <ol class="dw-grid" aria-label="최근 7일 오늘의 챌린지 기록">${cells}</ol>`;
+}
+
 function saveDailyResult() {
   try {
     const map = loadDailyRecord();
-    map[dailyDate] = { score, total: round.length, at: new Date().toISOString() };
+    /* 하루 기록은 그날의 최고 점수로 남긴다 — 다시 풀어 낮은 점수를 받아도 오늘 최고·연속 참여가 깎이지 않게. */
+    const prev = map[dailyDate];
+    const prevScore = prev && typeof prev.score === 'number' && Number.isFinite(prev.score) ? Math.floor(prev.score) : -1;
+    map[dailyDate] = {
+      score: Math.max(prevScore, score),
+      total: round.length,
+      last: score,
+      at: new Date().toISOString()
+    };
     const keys = Object.keys(map).sort();
     while (keys.length > 120) delete map[keys.shift()];
     localStorage.setItem(DAILY_KEY, JSON.stringify(map));
@@ -408,6 +483,7 @@ function renderDailyCard() {
       ? `<span class="streak-line"><img class="streak-badge-img" src="./assets/badge-streak-glass-128.png" width="28" height="28" alt="연속 도전 유리 배지" decoding="async"><span>🔥 오늘의 챌린지 <strong>${streak}일 연속</strong> 참여 중 · 내일(${tomorrow}) 0시에 새 5문항</span></span>`
       : `내일(${tomorrow}) 0시에 새 5문항이 열립니다`;
   }
+  renderDailyWeek();
 }
 
 /* 친구 도전장 카드: 같은 출제일일 때만 점수를 비교하고, 지난 링크는 오늘 챌린지로 안내한다. */
@@ -1553,8 +1629,9 @@ function showResults() {
   renderResultStats();
   renderBrainCard();
   renderResultNext();
-  renderChallengeBox();
+  /* 도전장·공유 문구가 오늘 기록을 포함한 최근 7일 요약을 쓰도록 저장을 먼저 한다 (2026-12-14). */
   if (dailyMode && !retryMode) saveDailyResult();
+  renderChallengeBox();
   renderDailyBox(prevDaily);
   renderWrongNotes();
   renderChallengeCard();
@@ -1627,6 +1704,10 @@ function renderDailyBox(prevEntry) {
     + `<span class="daily-result-next">내일(${kstDateLabel(shiftDateKey(dailyDate, 1))}) 0시에 새 5문항이 열립니다</span>`;
   if (challenge && challenge.date === dailyDate) {
     box.innerHTML += `<span class="challenge-result">💌 친구 ${challenge.score}점 · 나 ${score}점 — ${challengeCompareLine(challenge.score, score)}</span>`;
+  }
+  const weekText = recentDailySummaryText(recentDailyRows(7));
+  if (weekText) {
+    box.innerHTML += `<span class="daily-result-week">📅 ${weekText}</span>`;
   }
 }
 
@@ -1825,7 +1906,13 @@ function sharePayload() {
     : (rankTitleElem ? rankTitleElem.textContent : '상식 퀴즈 도전자');
   const dailyShare = dailyMode && !retryMode;
   const url = dailyShare ? `${SHARE_BASE_URL}?daily=1&ch=${score}&t=${round.length}&d=${dailyDate}` : shareUrl();
-  const streakLine = progress.streakDays > 1 ? `\n🔥 연속 ${progress.streakDays}일째 도전 중!` : '';
+  /* 오늘의 챌린지는 최근 7일 참여 일수를 연속 줄에 이어 붙여 습관을 보여 준다 (점수·날짜 외 개인정보 없음).
+     따로 한 줄을 늘이지 않으려고 기존 연속 줄 뒤에 붙인다. */
+  const weekDays = dailyShare ? recentDailyRows(7).days : 0;
+  const weekTail = weekDays >= 2 ? ` · 📅 최근 7일 중 ${weekDays}일 참여` : '';
+  const streakLine = progress.streakDays > 1
+    ? `\n🔥 연속 ${progress.streakDays}일째 도전 중!${weekTail}`
+    : (weekTail ? `\n📅 최근 7일 중 ${weekDays}일 참여` : '');
   const brainLine = retryMode ? '' : brainShareLine();
   const perfectLine = (!retryMode && round.length > 0 && score === round.length) ? ' · 🏅 만점 배지' : '';
   const speedShareLine = (speedSummary && speedSummary.speed) ? ` · ⚡ ${speedSummary.sec}초 스피드` : '';
