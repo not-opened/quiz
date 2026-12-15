@@ -1325,6 +1325,9 @@ header p {
 .wrong-mine { color: #fca5a5; text-decoration: line-through; }
 .wrong-answer strong { color: #86efac; }
 .wrong-source { margin-top: 4px; font-size: 0.7rem; color: var(--text-muted); }
+/* 2026-12-16 새벽 5차: 오답 노트 문항마다 주제 해설 가이드 링크 */
+.wrong-guide { display: inline-flex; align-items: center; min-height: 34px; margin-top: 4px; font-size: 0.78rem; font-weight: 700; color: var(--accent); text-decoration: none; }
+.wrong-guide:hover, .wrong-guide:focus-visible { text-decoration: underline; }
 .wrong-retry {
   display: block;
   margin-top: 10px;
@@ -1582,6 +1585,24 @@ button.wrong-retry:active { transform: scale(0.99); }
 .brain-weak-done {
   color: #86efac;
   font-weight: 600;
+}
+
+/* 2026-12-16 새벽 5차: 두뇌 카드에서 방금 푼 주제의 해설 가이드로 */
+.brain-guide {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  margin: 2px 0 0 10px;
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: #bfdbfe;
+  text-decoration: none;
+}
+
+.brain-guide:hover,
+.brain-guide:focus-visible {
+  color: #ffffff;
+  text-decoration: underline;
 }
 
 /* ------------------------------------------------- 내 약점 지도 (누적 기록, 2026-12-08 4차) */

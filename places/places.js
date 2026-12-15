@@ -147,6 +147,9 @@ function answer(choice,b,restoring=false){
   const reg=$('answer-region');
   if(reg){reg.hidden=!q.region;reg.textContent=q.region?'📍 '+q.region:'';}
   put('clue',q.clue);$('short').href='https://www.youtube.com/shorts/'+q.id;
+  /* 2026-12-16 새벽 5차: 정답 해설 아래에 명소의 역사·지리 배경 한 단락 */
+  const storyBox=$('story-box');
+  if(storyBox){if(q.story){$('story').textContent=q.story;storyBox.hidden=false;}else{$('story').textContent='';storyBox.hidden=true;}}
   const cr=$('credit');cr.replaceChildren(document.createTextNode('사진: '+q.author));
   if(q.license){
     cr.append(' / Wikimedia Commons · ');

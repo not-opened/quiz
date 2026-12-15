@@ -577,6 +577,24 @@ function categoryLabel(slug) {
   return found ? found.label : '';
 }
 
+/* 2026-12-16 새벽 5차: 결과 화면에서 방금 푼·틀린 주제의 해설 가이드(/quiz/guides/{slug}/)로 잇는다.
+   두 주제가 한 편을 함께 쓰는 경우(과학·IT, 건강·자연, 생활·경제)는 같은 가이드로 보낸다. */
+const GUIDE_BY_SLUG = Object.freeze({
+  science: 'science-tech',
+  tech: 'science-tech',
+  history: 'history',
+  world: 'world-geo',
+  health: 'health-nature',
+  nature: 'health-nature',
+  life: 'life-economy',
+  proverb: 'proverb-idioms'
+});
+
+function guideHref(slug) {
+  const guide = GUIDE_BY_SLUG[slug];
+  return guide ? `/quiz/guides/${guide}/` : '';
+}
+
 function currentPool() {
   return activeCategory ? quizData.filter(q => q.slug === activeCategory) : quizData.slice();
 }
@@ -1383,6 +1401,11 @@ function renderBrainCard() {
   const retryLine = weak && weak.rate < 1
     ? `<a class="brain-weak" href="?cat=${weak.slug}">🎯 약점 ‘${escapeHtml(categoryLabel(weak.slug))}’ 문제 더 풀기 →</a>`
     : '<span class="brain-weak brain-weak-done">이번 세트의 모든 주제를 맞혔습니다 🎉</span>';
+  /* 2026-12-16 새벽 5차: 방금 푼 주제의 해설 가이드 — 틀린 주제가 있으면 그 주제부터 보여 준다. */
+  const guideSlug = (weak && weak.rate < 1) ? weak.slug : brain.top.slug;
+  const guideLink = guideHref(guideSlug)
+    ? `<a class="brain-guide" href="${guideHref(guideSlug)}">📖 ‘${escapeHtml(categoryLabel(guideSlug))}’ 주제 해설 가이드 읽기 →</a>`
+    : '';
   box.hidden = false;
   box.innerHTML = `<div class="brain-head">`
     + `<span class="brain-emoji" aria-hidden="true">${brain.type.emoji}</span>`
@@ -1392,7 +1415,8 @@ function renderBrainCard() {
     + `<div class="brain-summary">${bestLine}${weakLine}</div>`
     + `<div class="brain-cats" aria-label="주제별 정답률">${rows}</div>`
     + `<p class="brain-note">${escapeHtml(brain.level.note)}</p>`
-    + retryLine;
+    + retryLine
+    + guideLink;
   box.style.setProperty('--brain-color', '#38bdf8');
 }
 
@@ -1764,6 +1788,9 @@ function renderWrongNotes() {
       + `<p class="wrong-answer">내 선택: <span class="wrong-mine">${escapeHtml(w.chosen)}</span> · 정답: <strong>${escapeHtml(w.answer)}</strong></p>`
       + `<p class="wrong-exp">${escapeHtml(w.explanation)}</p>`
       + `<p class="wrong-source">[출처: ${escapeHtml(w.source)}]</p>`
+      + (guideHref(w.slug)
+        ? `<a class="wrong-guide" href="${guideHref(w.slug)}">📖 ‘${escapeHtml(categoryLabel(w.slug))}’ 주제 해설 더 읽기 →</a>`
+        : '')
       + '</div></details>';
   }).join('');
 
