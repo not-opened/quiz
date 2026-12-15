@@ -48,3 +48,18 @@ figure{margin:.75rem 0}
 #sharing label{display:block;font-size:.88rem}
 #share-url{width:100%;font:inherit;font-size:.86rem;background:var(--bg);color:var(--text);border:1px solid var(--stroke);border-radius:8px;padding:.6rem;min-height:44px}
 @media(max-width:490px){#picks{grid-template-columns:repeat(2,minmax(0,1fr))}#choices{grid-template-columns:1fr}}
+/* 2026-12-16 새벽 1차: 도전장 이용 해설·FAQ(정적 콘텐츠) — 앱 화면 아래에 붙는다 */
+.explain{margin:1.6rem 0 0;padding:1.3rem 0 0;border-top:1px solid var(--stroke)}
+.explain h2{font-size:clamp(1.12rem,3.6vw,1.4rem);line-height:1.36;margin:.1rem 0 .6rem;color:var(--text)}
+.explain h3{font-size:1.02rem;line-height:1.4;margin:1.2rem 0 .45rem;color:var(--text)}
+.explain p,.explain li,.explain dd{color:var(--dim);line-height:1.68;word-break:keep-all;overflow-wrap:break-word}
+.explain p{margin:.45rem 0 .75rem}
+.explain ol,.explain ul{margin:.45rem 0 .85rem;padding-left:1.2rem}
+.explain li{margin:.4rem 0}
+.explain li::marker{color:var(--accent)}
+.explain strong{color:var(--text)}
+.explain .qa{margin:.35rem 0 0}
+.explain .qa dt{margin:.85rem 0 .2rem;font-weight:750;color:var(--text)}
+.explain .qa dt:first-child{margin-top:.3rem}
+.explain .qa dd{margin:0}
+@media(max-width:420px){.explain{padding-top:1.1rem;margin-top:1.3rem}.explain ol,.explain ul{padding-left:1rem}}
