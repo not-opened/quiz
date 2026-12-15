@@ -25,6 +25,19 @@
       <p>1일 1상식 두뇌 퀴즈 서비스 개인정보 보호 안내</p>
     </header>
 
+    <section class="card" style="line-height: 1.6; font-size: 0.86rem; color: #e2e8f0; margin-bottom: 12px;">
+      <h2 style="font-size: 1rem; color: var(--accent); margin-bottom: 8px;">이 안내의 위치 — 정본과 함께 보기</h2>
+      <p style="margin-bottom: 10px; color: var(--text-muted);">
+        notopened.com 전체에 적용되는 기준은 <a href="https://notopened.com/privacy/" style="color: var(--accent); font-weight: 700;">개인정보처리방침(정본)</a>입니다. 이 페이지는 그중 <strong>상식 퀴즈(/quiz/)와 사진 퀴즈(/quiz/places/)</strong>가 브라우저에 무엇을 남기고, 제휴 배너와 광고 스크립트가 무엇을 하는지만 더 자세히 적은 서비스별 안내입니다. 두 문서가 다르게 보이면 정본을 따릅니다.
+      </p>
+      <ul style="margin: 0; padding-left: 1.15rem; color: var(--text-muted); line-height: 1.7;">
+        <li style="margin-bottom: 4px;"><a href="https://notopened.com/privacy/" style="color: var(--accent);">개인정보처리방침(정본)</a> — 계정·쿠키·광고·보관과 제3자·문의</li>
+        <li style="margin-bottom: 4px;"><a href="https://notopened.com/about/#data" style="color: var(--accent);">사이트 소개의 ‘브라우저에 저장되는 것’</a> — 페이지별 저장 항목 표</li>
+        <li style="margin-bottom: 4px;"><a href="https://notopened.com/contact/" style="color: var(--accent);">문의(/contact/)</a> — 개인정보 관련 질문과 열람·정정·삭제 요청</li>
+        <li><a href="https://notopened.com/terms/" style="color: var(--accent);">이용약관(/terms/)</a> — 서비스 이용 조건</li>
+      </ul>
+    </section>
+
     <section class="card" style="line-height: 1.6; font-size: 0.88rem; color: #e2e8f0;">
       <h2 style="font-size: 1.05rem; color: var(--accent); margin-bottom: 8px;">1. 개인정보 비수집 원칙</h2>
       <p style="margin-bottom: 16px; color: var(--text-muted);">
@@ -41,8 +54,19 @@
         <li style="margin-bottom: 6px;"><strong>친구 도전</strong> — 내가 만든 도전 링크에 문제 번호와 고른 답이 담겨 상대 화면에서 비교에 쓰일 뿐, 이름·연락처·기기 위치는 필요하지도 저장되지도 않습니다.</li>
         <li>30초 스피드 기록은 한 세트를 끝낸 실제 경과 시간으로 재며, 최고 기록과 스피드 도전 횟수도 위와 같은 브라우저 저장소에만 남습니다.</li>
       </ul>
+      <h2 style="font-size: 1.05rem; color: var(--accent); margin-bottom: 8px;">2-1. 저장 이름과 담기는 내용</h2>
+      <p style="margin-bottom: 8px; color: var(--text-muted);">
+        브라우저 저장소에는 아래 이름으로 기록이 남습니다. 이름은 알아보기 쉽게 붙인 것이라 나중에 바뀔 수 있고, 이름이 바뀌어도 담기는 내용과 ‘서버로 보내지 않는다’는 원칙은 그대로입니다.
+      </p>
+      <ul style="margin: 0 0 10px; padding-left: 1.15rem; color: var(--text-muted); line-height: 1.65;">
+        <li style="margin-bottom: 6px;"><strong>notopened.quiz.progress.v1</strong> — 푼 문제와 정답 기록, 누적 오답 노트(맞히면 지워짐), 약점 지도에 쓰는 주제별 오답 수, 세트 최고 기록(초), 스피드 도전 횟수</li>
+        <li style="margin-bottom: 6px;"><strong>notopened.quiz.daily.v1</strong> — 오늘의 챌린지를 푼 날짜별 점수와 최근 7일 참여 기록</li>
+        <li style="margin-bottom: 6px;"><strong>notopened.quiz.challenge.v1</strong> — 친구 도전장으로 연 판의 점수. 탭을 닫으면 사라지도록 브라우저의 탭 저장소(sessionStorage)에만 둡니다</li>
+        <li style="margin-bottom: 6px;"><strong>notopened.places.v1.&lt;묶음&gt;</strong> — 사진 퀴즈에서 풀던 묶음의 위치(어디까지 봤는지)</li>
+        <li><strong>notopened.places.best.v1 · notopened.places.perfect.v1 · notopened.places.stamps.v1</strong> — 마친 묶음의 최고 점수, 만점 기록, 받은 도장</li>
+      </ul>
       <p style="margin-bottom: 16px; color: var(--text-muted);">
-        사이트 전체에서 브라우저에 남는 기록을 한눈에 보려면 <a href="https://notopened.com/privacy/" style="color: var(--accent);">개인정보처리방침</a>의 ‘브라우저에 저장되는 기록’과 <a href="https://notopened.com/about/#data" style="color: var(--accent);">사이트 소개</a>의 표를 함께 봐 주세요.
+        위 기록은 모두 이 기기·이 브라우저에만 남고 계정과 이어지지 않습니다. 브라우저 설정에서 사이트 데이터를 지우면 함께 사라지며, 지운 뒤에는 처음부터 다시 시작합니다. 사이트 전체에서 브라우저에 남는 기록을 한눈에 보려면 <a href="https://notopened.com/privacy/" style="color: var(--accent);">개인정보처리방침(정본)</a>의 ‘브라우저에 저장되는 기록’과 <a href="https://notopened.com/about/#data" style="color: var(--accent);">사이트 소개</a>의 표를 함께 봐 주세요. 개인정보와 관련한 요청은 <a href="https://notopened.com/contact/" style="color: var(--accent);">문의(/contact/)</a>로 받습니다.
       </p>
 
       <h2 style="font-size: 1.05rem; color: var(--accent); margin-bottom: 8px;">3. 제휴 배너(쿠팡 파트너스)</h2>
@@ -51,8 +75,11 @@
       </p>
 
       <h2 style="font-size: 1.05rem; color: var(--accent); margin-bottom: 8px;">4. 그 밖의 광고·추적 도구</h2>
+      <p style="margin-bottom: 12px; color: var(--text-muted);">
+        서비스는 페이지 머리에서 구글 애드센스 스크립트(pagead2.googlesyndication.com, 게시자 아이디 ca-pub-8827877441685174)를 불러옵니다. 화면에 광고 칸이 아직 없더라도 이 스크립트 때문에 Google이 제3자 쿠키를 저장하거나 읽을 수 있고, 그 쿠키는 광고를 보여주고 얼마나 보였는지 재는 데 쓰일 수 있습니다. 맞춤 광고는 <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Google 광고 설정</a>에서 끄거나 조정할 수 있고, Google이 광고 기술에서 쿠키를 쓰는 방식은 <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Google 광고 쿠키 안내</a>에 나와 있습니다.
+      </p>
       <p style="margin-bottom: 16px; color: var(--text-muted);">
-        서비스는 구글 애드센스 등 그 밖의 광고 코드를 넣지 않았으며, 방문 기록을 분석하는 자체 추적 도구나 운영자가 심는 쿠키를 사용하지 않습니다. 퀴즈 진행 기록은 서버로 전송되지 않고 브라우저 안에만 남습니다. 방문 통계를 위해 페이지별 하루 방문 수 합계만 집계하며, 쿠키·IP·개인정보는 저장하지 않습니다.
+        운영자는 방문 기록을 분석하는 자체 추적 도구나 운영자가 직접 심는 쿠키를 쓰지 않습니다. 퀴즈 진행 기록은 서버로 전송되지 않고 브라우저 안에만 남습니다. 방문 통계를 위해 페이지별 하루 방문 수 합계만 집계하며, 그 집계에 쿠키·IP·개인정보는 저장하지 않습니다. 광고와 관련된 정보의 보관과 처리는 Google의 정책을 따릅니다.
       </p>
 
       <h2 style="font-size: 1.05rem; color: var(--accent); margin-bottom: 8px;">5. 아동 및 청소년 보호</h2>
@@ -62,8 +89,8 @@
 
       <h2 style="font-size: 1.05rem; color: var(--accent); margin-bottom: 8px;">6. 정책 변경 및 문의처</h2>
       <p style="margin-bottom: 24px; color: var(--text-muted);">
-        본 방침은 관련 법령 또는 서비스 정책 변경에 따라 개정될 수 있습니다. 이 페이지의 최근 개정일은 <strong>2026-12-11</strong>이며, 30초 스피드 기록·사진 퀴즈 저장 항목을 이 날 기준으로 고쳤습니다.<br>
-        <strong>운영 및 문의:</strong> notopened AI ENTERPRISE 운영팀 (문의: https://penta309.tistory.com)
+        본 방침은 관련 법령 또는 서비스 정책 변경에 따라 개정될 수 있습니다. 이 페이지의 최근 개정일은 <strong>2026-12-16</strong>입니다. 2026-12-11에 30초 스피드 기록과 사진 퀴즈 저장 항목을 맞췄고, 2026-12-16에는 브라우저 저장 항목을 저장 이름까지 적어 정리하고, 정본 방침·문의(/contact/)로 가는 길과 애드센스 스크립트가 쓰는 쿠키 설명을 함께 보강했습니다. 처리 내용이 바뀌면 이 페이지와 <a href="https://notopened.com/privacy/" style="color: var(--accent);">개인정보처리방침(정본)</a>에 함께 반영합니다.<br>
+        <strong>운영:</strong> notopened AI ENTERPRISE 운영팀 · <strong>문의:</strong> <a href="https://notopened.com/contact/" style="color: var(--accent);">/contact/</a> 또는 penta309@gmail.com (블로그: https://penta309.tistory.com)
       </p>
 
       <a href="./index.html" class="next-btn" style="display:block; text-align:center; text-decoration:none;">퀴즈 포털로 돌아가기</a>
