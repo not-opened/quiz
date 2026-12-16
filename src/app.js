@@ -1549,7 +1549,7 @@ function renderResultNext() {
   /* 2026-12-17 새벽 5차: 틀린 주제를 해설로 먼저 읽는 길 — 여섯 갈래 가이드 허브로 바로 */
   rows.push('<a class="rn-row" href="/quiz/guides/">'
     + '<span class="rn-ico" aria-hidden="true">📖</span>'
-    + '<span class="rn-body"><strong>주제별 상식 해설 가이드 6편</strong><span>역사·과학·세계·건강·생활·속담의 핵심 개념과 자주 틀리는 포인트</span></span>'
+    + '<span class="rn-body"><strong>주제별 상식 해설 가이드 8편</strong><span>역사·과학·세계·건강·생활·속담과 한국 문화유산·전통 생활 상식</span></span>'
     + '<span class="rn-go" aria-hidden="true">→</span></a>');
   /* 2026-12-14 5차: 네 번째 코너(바둑·체스·장기)로도 바로 넘어가게 — 결과 화면의 다음 동선 보완 */
   rows.push('<a class="rn-row" href="https://notopened.com/go-chess/" rel="noopener noreferrer">'
