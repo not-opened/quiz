@@ -2687,3 +2687,46 @@ button.wrong-retry:active { transform: scale(0.99); }
   .share-btn-main { font-size: 0.88rem; padding: 12px 10px; }
   .share-btn-link { font-size: 0.78rem; padding: 10px; }
 }
+
+/* 2026-12-17 새벽 5차: 메인에서 사진 퀴즈·해설 가이드로 가는 두 갈래 */
+.ext-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin: 0 0 1rem;
+}
+
+.ext-link {
+  display: inline-block;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #182239;
+  font-weight: 750;
+  font-size: 0.86rem;
+  text-decoration: none;
+  word-break: keep-all;
+}
+
+.ext-link-place {
+  border-color: #fde68a;
+  color: #fde68a;
+}
+
+.ext-link-guide {
+  border-color: #a9c4ff;
+  color: #c9dcff;
+}
+
+.ext-link:hover,
+.ext-link:focus-visible {
+  filter: brightness(1.15);
+}
+
+@media (max-width: 420px) {
+  .ext-link {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+}
