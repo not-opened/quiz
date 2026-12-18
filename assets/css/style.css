@@ -1743,6 +1743,38 @@ button.wrong-retry:active { transform: scale(0.99); }
 
 .weak-row.is-banked .weak-name { color: #fecaca; font-weight: 800; }
 
+/* 2026-12-18 CBDO 18시: 오답 노트가 남은 주제 행 — 누르면 그 주제 틀린 문항만 다시 풀기 */
+button.weak-row-retry {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 7px;
+  border: 1px dashed rgba(248, 113, 113, 0.45);
+  border-radius: 9px;
+  background: rgba(248, 113, 113, 0.07);
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: #cbd5e1;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+button.weak-row-retry:hover,
+button.weak-row-retry:focus-visible {
+  background: rgba(248, 113, 113, 0.18);
+  border-color: rgba(248, 113, 113, 0.75);
+}
+
+button.weak-row-retry:focus-visible {
+  outline: 2px solid var(--focus-ring, #facc15);
+  outline-offset: 2px;
+}
+
+button.weak-row-retry:active { transform: scale(0.995); }
+
+.weak-row-retry .weak-bankcount { color: #fde68a; }
+
 .weak-bankcount {
   display: block;
   margin-top: 1px;

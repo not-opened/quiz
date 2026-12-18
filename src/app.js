@@ -990,10 +990,15 @@ function renderWeakMap() {
         const width = r.rate === null ? Math.round((r.wrong / maxWrong) * 100) : pct;
         const bankN = bankByCat[r.slug] || 0;
         const score = r.rate === null ? `오답 ${r.wrong}개` : `${r.correct}/${r.answered} · ${pct}%`;
-        return `<div class="weak-row${bankN ? ' is-banked' : ''}"><span class="weak-name">${escapeHtml(r.label)}</span>`
+        const inner = `<span class="weak-name">${escapeHtml(r.label)}</span>`
           + `<span class="weak-track${r.rate === null ? ' is-count' : ''}"><i style="width:${Math.max(6, width)}%"></i></span>`
-          + `<span class="weak-score">${score}${bankN ? `<span class="weak-bankcount" title="누적 오답 노트에 남은 ${bankN}문항">노트 ${bankN}</span>` : ''}</span>`
-          + '</div>';
+          + `<span class="weak-score">${score}${bankN ? `<span class="weak-bankcount" title="누적 오답 노트에 남은 ${bankN}문항 다시 풀기">노트 ${bankN} ↻</span>` : ''}</span>`;
+        /* 2026-12-18 CBDO 18시: 오답 노트가 남은 주제는 행 전체를 눌러 그 주제 틀린 문항만 바로 다시 푼다. */
+        if (bankN > 0) {
+          const rowLabel = `${r.label} 오답 노트 ${bankN}문항 다시 풀기`;
+          return `<button type="button" class="weak-row weak-row-retry is-banked" data-slug="${r.slug}" aria-label="${escapeHtml(rowLabel)}" title="${escapeHtml(rowLabel)}">${inner}</button>`;
+        }
+        return `<div class="weak-row">${inner}</div>`;
       }).join('')
       + (byWeak.length > shown.length
         ? `<p class="weak-more">오답이 있는 주제가 ${byWeak.length - shown.length}개 더 있습니다. 누적 오답 노트에서 한 번에 정리할 수 있어요.</p>`
@@ -1008,7 +1013,9 @@ function renderWeakMap() {
       + `<span>${top.correct}/${top.answered} · ${Math.round(top.rate * 100)}%</span></p>`;
   }
   const lede = shown.length
-    ? '가장 많이 틀린 주제부터 모았습니다. 틀린 문항은 다시 맞히면 하나씩 줄어듭니다.'
+    ? (shown.some((r) => (bankByCat[r.slug] || 0) > 0)
+      ? '가장 많이 틀린 주제부터 모았습니다. 오답 노트가 남은 주제(점선 칸 · 노트 ↻)는 눌러서 그 주제 틀린 문항만 바로 다시 풀 수 있어요. 다시 맞히면 하나씩 줄어듭니다.'
+      : '가장 많이 틀린 주제부터 모았습니다. 틀린 문항은 다시 맞히면 하나씩 줄어듭니다.')
     : (progress.totalAnswered
       ? '푼 주제가 쌓이면 약점 지도가 채워집니다.'
       : '상식 퀴즈를 풀면 주제별 약점이 채워집니다. 사진 퀴즈 기록은 아래에 이어집니다.');
@@ -1026,6 +1033,17 @@ function renderWeakMap() {
   if (!box.dataset.bankWired) {
     box.dataset.bankWired = '1';
     box.addEventListener('click', (event) => {
+      const rowBtn = event.target.closest('.weak-row-retry');
+      if (rowBtn) {
+        event.preventDefault();
+        const slug = rowBtn.dataset.slug;
+        const ids = (progress.wrongBank || []).filter((id) => {
+          const q = quizData.find((x) => x.id === id);
+          return q && q.slug === slug;
+        });
+        if (ids.length) startRetryRound(ids);
+        return;
+      }
       const catBtn = event.target.closest('#weakBankCatBtn');
       if (catBtn) {
         event.preventDefault();
@@ -1549,7 +1567,7 @@ function renderResultNext() {
   /* 2026-12-17 새벽 5차: 틀린 주제를 해설로 먼저 읽는 길 — 여섯 갈래 가이드 허브로 바로 */
   rows.push('<a class="rn-row" href="/quiz/guides/">'
     + '<span class="rn-ico" aria-hidden="true">📖</span>'
-    + '<span class="rn-body"><strong>주제별 상식 해설 가이드 9편</strong><span>역사·과학·세계·건강·생활·속담과 세계사·한국 문화유산·전통 생활 상식</span></span>'
+    + '<span class="rn-body"><strong>주제별 상식 해설 가이드 10편</strong><span>역사·과학·세계·건강·생활·속담·세계사·경제·생활법·한국 문화유산·전통 생활 상식</span></span>'
     + '<span class="rn-go" aria-hidden="true">→</span></a>');
   /* 2026-12-14 5차: 네 번째 코너(바둑·체스·장기)로도 바로 넘어가게 — 결과 화면의 다음 동선 보완 */
   rows.push('<a class="rn-row" href="https://notopened.com/go-chess/" rel="noopener noreferrer">'
