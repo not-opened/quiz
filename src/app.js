@@ -766,6 +766,86 @@ function renderCatChips() {
   if (summary) {
     summary.textContent = totalAll ? `· ${totalAll}문항 중 ${doneAll}문항` : '';
   }
+  renderMastery();
+}
+
+/* ------------------------------------------------- 주제별 정복도 (2026-12-19 새벽 3차) */
+/* 8개 주제의 이번 순환 풀이(진행 막대·정복 배지)와 누적 정답률(catStats), 해설 가이드 링크를
+   한 카드에 모은다. 새 저장 항목 없이 기존 progress만 읽는다. */
+function masteryRows() {
+  const solved = new Set(Array.isArray(progress.solved) ? progress.solved : []);
+  return QUIZ_CATEGORIES.map((c) => {
+    const items = quizData.filter((q) => q.slug === c.slug);
+    const total = items.length;
+    const done = items.filter((q) => solved.has(q.id)).length;
+    const s = (progress.catStats && progress.catStats[c.slug]) || { answered: 0, correct: 0 };
+    const rate = s.answered ? s.correct / s.answered : null;
+    let state = 'new';
+    if (total > 0 && done >= total && (rate === null || rate >= 0.8)) state = 'conquered';
+    else if (total > 0 && done >= total) state = 'complete';
+    else if (done > 0) state = 'progress';
+    return {
+      slug: c.slug, label: c.label, total, done,
+      answered: s.answered, correct: s.correct, rate, state, guide: guideHref(c.slug)
+    };
+  });
+}
+
+function renderMastery() {
+  const box = document.getElementById('masteryCard');
+  if (!box) return;
+  const rows = masteryRows();
+  const solvedAll = rows.reduce((a, r) => a + r.done, 0);
+  const totalAll = rows.reduce((a, r) => a + r.total, 0);
+  const answeredAll = rows.reduce((a, r) => a + r.answered, 0);
+  const correctAll = rows.reduce((a, r) => a + r.correct, 0);
+  const conquered = rows.filter((r) => r.state === 'conquered').length;
+  const started = rows.some((r) => r.answered > 0 || r.done > 0);
+
+  const basis = document.getElementById('masteryBasis');
+  if (basis) {
+    basis.textContent = answeredAll > 0
+      ? `정복 ${conquered}/${rows.length} 주제 · 누적 정답률 ${Math.round((correctAll / answeredAll) * 100)}%`
+      : `이번 순환 ${solvedAll}/${totalAll}문항`;
+  }
+  const lede = document.getElementById('masteryLede');
+  if (lede) {
+    lede.textContent = started
+      ? '주제마다 이번 순환에서 푼 문항과 누적 정답률을 한눈에 봅니다. 이번 순환 문항을 모두 풀고 정답률 80% 이상이면 정복, 다 풀었지만 정답률이 낮으면 완주로 표시됩니다. 줄을 누르면 그 주제 5문항으로, 해설을 누르면 그 주제 가이드로 바로 갑니다.'
+      : '첫 세트를 풀면 여기에 8개 주제의 정복도가 쌓입니다. 줄을 누르면 그 주제 5문항으로, 해설을 누르면 그 주제 해설 가이드로 바로 갑니다.';
+  }
+
+  const grid = document.getElementById('masteryGrid');
+  if (grid) {
+    grid.innerHTML = rows.map((r) => {
+      const pct = r.total ? Math.round((r.done / r.total) * 100) : 0;
+      const rateTxt = r.rate === null ? '정답률 —' : `정답률 ${Math.round(r.rate * 100)}%`;
+      const badge = r.state === 'conquered' ? '<span class="mastery-state is-conquered">🏅 정복</span>'
+        : r.state === 'complete' ? '<span class="mastery-state is-complete">✅ 완주</span>'
+          : r.state === 'progress' ? '<span class="mastery-state is-progress">🚶 도전 중</span>'
+            : '<span class="mastery-state is-new">시작 전</span>';
+      const guide = r.guide
+        ? `<a class="mastery-guide" href="${r.guide}" aria-label="${escapeHtml(r.label)} 해설 가이드 읽기">📖 해설</a>`
+        : '';
+      const label = `${r.label}, ${r.total}문항 중 ${r.done}문항 풀음, ${rateTxt}${r.answered ? ` (${r.correct}/${r.answered})` : ''}`;
+      return `<div class="mastery-row is-${r.state}">`
+        + `<a class="mastery-play" href="?cat=${r.slug}" aria-label="${escapeHtml(label)}">`
+        + '<span class="mastery-top">'
+        + `<span class="mastery-name">${escapeHtml(r.label)}</span>`
+        + `<span class="mastery-score">${r.done}/${r.total} · ${rateTxt}</span>`
+        + badge
+        + '</span>'
+        + `<span class="mastery-track${pct >= 100 ? ' is-full' : ''}" aria-hidden="true"><i style="width:${pct}%"></i></span>`
+        + '</a>' + guide + '</div>';
+    }).join('');
+  }
+
+  const foot = document.getElementById('masteryFoot');
+  if (foot) {
+    foot.innerHTML = started
+      ? '<a class="mastery-cta" href="#weakMap">🧭 약점 지도에서 틀린 주제 보기 →</a><a class="mastery-side" href="./guides/">📖 해설 가이드 10편 →</a>'
+      : '<a class="mastery-cta" href="#dailyCard">📅 오늘의 5문항으로 시작 →</a><a class="mastery-side" href="./guides/">📖 해설 가이드 10편 →</a>';
+  }
 }
 
 function renderFilterNotice() {
