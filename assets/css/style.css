@@ -2703,6 +2703,44 @@ button.weak-row-retry:active { transform: scale(0.995); }
   .speed-line { font-size: 0.78rem; padding: 7px 10px; }
 }
 
+/* 정복 현황 한 줄 (2026-12-19 새벽 4차) — 결과 화면·결과 이미지·공유 문구 공통 */
+.mastery-line {
+  margin: -4px 0 16px;
+  padding: 9px 12px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  background-color: rgba(56, 189, 248, 0.08);
+  color: #bae6fd;
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.45;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.mastery-line[hidden] { display: none; }
+
+.mastery-line.is-fresh {
+  border-color: rgba(250, 204, 21, 0.6);
+  background-color: rgba(250, 204, 21, 0.12);
+  color: #fde68a;
+}
+
+.mastery-line.is-all {
+  border-color: rgba(250, 204, 21, 0.8);
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.18), rgba(56, 189, 248, 0.14));
+  color: #fde68a;
+  font-weight: 750;
+}
+
+@media (max-width: 380px) {
+  .mastery-line { font-size: 0.78rem; padding: 8px 10px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mastery-line.is-fresh, .mastery-line.is-all { animation: speedIn 0.32s ease-out; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .speed-line.is-speed { animation: speedIn 0.32s ease-out; }
   @keyframes speedIn {

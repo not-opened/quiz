@@ -628,6 +628,7 @@ function startRound() {
   combo = 0;
   maxCombo = 0;
   if (dailyMode) {
+    snapshotConquered();
     round = dailyQuestionList(dailyDate);
     currentIdx = 0;
     score = 0;
@@ -656,6 +657,7 @@ function startRound() {
     unsolved = pool.slice();
     roundCycleReset = true;
   }
+  snapshotConquered();
 
   round = shuffle(unsolved).slice(0, Math.min(ROUND_SIZE, unsolved.length));
   currentIdx = 0;
@@ -675,6 +677,7 @@ function startRetryRound(ids) {
   retryMode = true;
   roundCycleReset = false;
   resetTimer();
+  snapshotConquered();
   round = pool.slice(0, ROUND_SIZE);
   currentIdx = 0;
   score = 0;
@@ -846,6 +849,70 @@ function renderMastery() {
       ? '<a class="mastery-cta" href="#weakMap">🧭 약점 지도에서 틀린 주제 보기 →</a><a class="mastery-side" href="./guides/">📖 해설 가이드 10편 →</a>'
       : '<a class="mastery-cta" href="#dailyCard">📅 오늘의 5문항으로 시작 →</a><a class="mastery-side" href="./guides/">📖 해설 가이드 10편 →</a>';
   }
+}
+
+/* --------------------------------------------- 정복 현황 한 줄 (2026-12-19 새벽 4차) */
+/* 결과 화면·결과 이미지(PNG)·공유 문구에 '정복 N/8 주제' 한 줄을 넣고, 이번 세트로
+   새 주제를 정복했거나 8개 주제를 모두 정복했을 때는 축하 문구를 함께 보여 준다.
+   새 저장 항목 없이 기존 progress만 읽는다. */
+let conqueredBeforeRound = null;
+function conqueredSlugSet() {
+  return new Set(masteryRows().filter((r) => r.state === 'conquered').map((r) => r.slug));
+}
+function snapshotConquered() {
+  conqueredBeforeRound = conqueredSlugSet();
+}
+function masteryResultInfo() {
+  const rows = masteryRows();
+  const conquered = rows.filter((r) => r.state === 'conquered');
+  const before = conqueredBeforeRound || new Set();
+  const fresh = conqueredBeforeRound ? conquered.filter((r) => !before.has(r.slug)) : [];
+  const total = rows.length;
+  const count = conquered.length;
+  const all = total > 0 && count === total;
+  return { rows, total, count, all, fresh };
+}
+/* 결과 이미지(PNG)에 그리는 한 줄 — 이모지 없이 글자만 쓴다. */
+function masteryIsCelebrating() {
+  const info = masteryResultInfo();
+  return info.all || info.fresh.length > 0;
+}
+function masteryImageLabel() {
+  const info = masteryResultInfo();
+  if (info.all) return info.fresh.length ? `8/${info.total} 주제 모두 정복!` : `정복 ${info.count}/${info.total} 주제 · 모두 정복`;
+  if (info.fresh.length) return `${info.fresh.map((r) => r.label).join('·')} 정복! · 정복 ${info.count}/${info.total} 주제`;
+  return info.count ? `정복 ${info.count}/${info.total} 주제` : `정복 0/${info.total} 주제 — 첫 주제에 도전`;
+}
+/* 공유 문구에 붙이는 짧은 한 줄 */
+function masteryShareLine() {
+  const info = masteryResultInfo();
+  if (info.all) return `🏅 정복 ${info.count}/${info.total} 주제 — 모두 정복!`;
+  if (info.fresh.length) return `🎉 ${info.fresh.map((r) => r.label).join('·')} 정복! (정복 ${info.count}/${info.total} 주제)`;
+  return info.count ? `🏅 정복 ${info.count}/${info.total} 주제` : '';
+}
+function renderMasteryResultLine() {
+  const el = document.getElementById('masteryResultLine');
+  if (!el) return;
+  const info = masteryResultInfo();
+  const freshNames = info.fresh.map((r) => r.label).join('·');
+  let text;
+  let tone = 'is-plain';
+  if (info.all) {
+    text = info.fresh.length
+      ? `🎉 ${freshNames} 정복! 모두 정복 — 정복 ${info.count}/${info.total} 주제`
+      : `🏅 정복 ${info.count}/${info.total} 주제 — 모든 주제 정복 완료!`;
+    tone = 'is-all';
+  } else if (info.fresh.length) {
+    text = `🎉 ${freshNames} 정복! 정복 ${info.count}/${info.total} 주제`;
+    tone = 'is-fresh';
+  } else if (info.count) {
+    text = `🏅 정복 ${info.count}/${info.total} 주제`;
+  } else {
+    text = `🏅 정복 0/${info.total} 주제 — 주제별 정복도에서 다음 목표를 보세요`;
+  }
+  el.className = `mastery-line ${tone}`;
+  el.textContent = text;
+  el.hidden = false;
 }
 
 function renderFilterNotice() {
@@ -1780,6 +1847,7 @@ function showResults() {
   renderStats();
   renderPerfectBadge(perfectRound ? (retryMode ? 'review' : 'new') : '');
   renderResultStats();
+  renderMasteryResultLine();
   renderBrainCard();
   renderResultNext();
   /* 도전장·공유 문구가 오늘 기록을 포함한 최근 7일 요약을 쓰도록 저장을 먼저 한다 (2026-12-14). */
@@ -2074,7 +2142,8 @@ function sharePayload() {
   const brainLine = retryMode ? '' : brainShareLine();
   const perfectLine = (!retryMode && round.length > 0 && score === round.length) ? ' · 🏅 만점 배지' : '';
   const speedShareLine = (speedSummary && speedSummary.speed) ? ` · ⚡ ${speedSummary.sec}초 스피드` : '';
-  const meLine = `나의 등급: ${rank}${brainLine ? ` · ${brainLine}` : ''}${perfectLine}${speedShareLine}${streakLine}`;
+  const masteryShare = retryMode ? '' : masteryShareLine();
+  const meLine = `나의 등급: ${rank}${brainLine ? ` · ${brainLine}` : ''}${perfectLine}${speedShareLine}${masteryShare ? ` · ${masteryShare}` : ''}${streakLine}`;
   const quipLine = scoreQuip();
   const quipBlock = quipLine ? `${quipLine}\n` : '';
   const head = dailyShare
@@ -2196,7 +2265,7 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawResultImage(ctx, scoreValue, total, comment, dateLabel, brainLabel, badgeImg, speedLabel) {
+function drawResultImage(ctx, scoreValue, total, comment, dateLabel, brainLabel, badgeImg, speedLabel, masteryLabel, masteryCelebrate) {
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(0, 0, 1080, 1350);
 
@@ -2278,17 +2347,41 @@ function drawResultImage(ctx, scoreValue, total, comment, dateLabel, brainLabel,
   ctx.fillStyle = '#e2e8f0';
   ctx.fillText(comment, 540, 900);
 
+  /* 정복 현황 한 줄이 들어오면 위 두 줄을 조금 올려 알약 모양 한 줄을 카드 안에 넣는다. */
+  const baseY = masteryLabel ? 992 : 1004;
+  const stepY = masteryLabel ? 52 : 52;
   if (brainLabel) {
     ctx.font = `700 34px ${RESULT_IMAGE_FONT}`;
     ctx.fillStyle = '#7dd3fc';
-    ctx.fillText(brainLabel, 540, 1004);
+    ctx.fillText(brainLabel, 540, baseY);
   }
 
   /* 결과 화면·공유 텍스트와 같은 배지 — 실제 30,000ms 이내일 때만 그린다. */
   if (speedLabel) {
     ctx.font = `800 32px ${RESULT_IMAGE_FONT}`;
     ctx.fillStyle = '#facc15';
-    ctx.fillText(speedLabel, 540, brainLabel ? 1056 : 1004);
+    ctx.fillText(speedLabel, 540, brainLabel ? baseY + stepY : baseY);
+  }
+
+  /* 정복 N/8 주제 (또는 정복 축하) — 알약 테두리로 결과 카드와 구분한다. */
+  if (masteryLabel) {
+    const pillH = 46;
+    const pillTop = 1070;
+    let size = 30;
+    ctx.font = `700 ${size}px ${RESULT_IMAGE_FONT}`;
+    while (size > 21 && ctx.measureText(masteryLabel).width > 760) {
+      size -= 2;
+      ctx.font = `700 ${size}px ${RESULT_IMAGE_FONT}`;
+    }
+    const pillW = Math.min(820, ctx.measureText(masteryLabel).width + 60);
+    roundRectPath(ctx, 540 - pillW / 2, pillTop, pillW, pillH, pillH / 2);
+    ctx.fillStyle = masteryCelebrate ? 'rgba(250, 204, 21, 0.16)' : 'rgba(56, 189, 248, 0.14)';
+    ctx.fill();
+    ctx.strokeStyle = masteryCelebrate ? '#facc15' : '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = masteryCelebrate ? '#fde68a' : '#bae6fd';
+    ctx.fillText(masteryLabel, 540, pillTop + pillH / 2 + 1);
   }
 
   ctx.strokeStyle = '#334155';
@@ -2303,7 +2396,7 @@ function drawResultImage(ctx, scoreValue, total, comment, dateLabel, brainLabel,
   ctx.fillText('notopened.com/quiz', 540, 1248);
 }
 
-export async function createResultImageFile(scoreValue, total, comment, dateLabel, brainLabel, perfect, speedLabel) {
+export async function createResultImageFile(scoreValue, total, comment, dateLabel, brainLabel, perfect, speedLabel, masteryLabel, masteryCelebrate) {
   if (typeof document === 'undefined') return null;
   if (document.fonts && document.fonts.ready) {
     try { await document.fonts.ready; } catch (e) { /* 폰트 대기 실패는 무시 */ }
@@ -2314,7 +2407,7 @@ export async function createResultImageFile(scoreValue, total, comment, dateLabe
   canvas.height = 1350;
   const ctx = canvas.getContext('2d');
   if (!ctx || typeof canvas.toBlob !== 'function') return null;
-  drawResultImage(ctx, scoreValue, total, comment || '오늘의 상식 한 판을 마쳤습니다.', dateLabel || '', brainLabel || '', badgeImg, speedLabel || '');
+  drawResultImage(ctx, scoreValue, total, comment || '오늘의 상식 한 판을 마쳤습니다.', dateLabel || '', brainLabel || '', badgeImg, speedLabel || '', masteryLabel || '', !!masteryCelebrate);
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob || typeof File !== 'function') return null;
   return new File([blob], 'notopened-quiz-result.png', { type: 'image/png' });
@@ -2376,7 +2469,7 @@ export async function shareResult() {
   const payload = sharePayload();
   const total = round.length || 5;
   const perfect = !retryMode && score === total;
-  const file = await createResultImageFile(score, total, payload.comment, payload.dateLabel, payload.brainLabel, perfect, speedBadgeLabel());
+  const file = await createResultImageFile(score, total, payload.comment, payload.dateLabel, payload.brainLabel, perfect, speedBadgeLabel(), masteryImageLabel(), masteryIsCelebrating());
   if (canShareResultFile(file)) {
     await copyShareTextAndUrl(payload);
     try {
@@ -2401,7 +2494,7 @@ export async function shareResult() {
 export async function saveResultImage() {
   const total = round.length || 5;
   const perfect = !retryMode && score === total;
-  const file = await createResultImageFile(score, total, resultComment(), (dailyMode && !retryMode) ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '', retryMode ? '' : brainShareLine(), perfect, speedBadgeLabel());
+  const file = await createResultImageFile(score, total, resultComment(), (dailyMode && !retryMode) ? `${kstDateLabel(dailyDate)} 오늘의 챌린지` : '', retryMode ? '' : brainShareLine(), perfect, speedBadgeLabel(), masteryImageLabel(), masteryIsCelebrating());
   if (!file) {
     showToast('결과 이미지를 만들지 못했습니다.');
     return;
