@@ -219,3 +219,18 @@ button.eliminated::after{content:'힌트로 지움';display:inline-block;margin-
 .pg-visit[aria-pressed="true"]{border-color:#75dfb6;background:#173b37;color:#c6f7e2}
 .pg-visit[aria-pressed="true"] .pg-visit-boxmark{background:#2f6b57;border-color:#75dfb6;color:#fff}
 @media(max-width:405px){.pg-chip{min-height:42px;font-size:.84rem}.pg-visit{min-height:38px}}
+
+/* 2026-12-20 새벽 4차: 상단 명소 기록 요약 · 정복 배지(도장+가 본 곳, 기존 저장 읽기만) */
+.pg-summary{margin:.8rem 0 .9rem;padding:.8rem .9rem;border:1px solid var(--stroke);border-radius:16px;background:linear-gradient(160deg,#182640,#101a2d)}
+.pg-summary-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.45rem}
+.pg-summary-head strong{font-size:.95rem;color:var(--accent)}
+.pg-rank{display:inline-flex;align-items:center;gap:.25rem;min-height:32px;padding:.15rem .65rem;border:1px solid #f0b661;border-radius:999px;background:#3a2a10;color:#ffd899;font-size:.86rem;font-weight:800;white-space:nowrap}
+.pg-rank[data-rank="explorer"]{border-color:#75dfb6;background:#173b37;color:#c6f7e2}
+.pg-rank[data-rank="traveler"]{border-color:#9cc4ff;background:#132a44;color:#cfe3ff}
+.pg-rank[data-rank="complete"]{border-color:#fde68a;background:#3b2f12;color:#fff1b8;box-shadow:0 0 0 2px rgba(253,230,138,.18)}
+.pg-summary-stats{display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.86rem;color:var(--dim)}
+.pg-summary-stats strong{color:var(--text);font-variant-numeric:tabular-nums;font-weight:800}
+.pg-summary-bar{height:8px;border-radius:999px;background:#0b1526;overflow:hidden;margin:.5rem 0 .45rem}
+.pg-summary-bar span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#fde68a,#75dfb6);transition:width .25s ease}
+.pg-summary-next{margin:0;font-size:.85rem;line-height:1.5;color:var(--dim);word-break:keep-all}
+.pg-summary-note{margin:.35rem 0 0;font-size:.76rem;color:#8ea2bf;line-height:1.45}

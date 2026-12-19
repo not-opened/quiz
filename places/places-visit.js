@@ -51,6 +51,23 @@
     return el;
   };
 
+  /* 2026-12-20 새벽 4차: 상단 명소 기록 요약 · 정복 배지 — 도장(localStorage)과 '가 본 곳' 체크 수를 읽기만 한다. */
+  const stampStore = window.notopenedPlaceStamps;
+  function readStamps() {
+    try {
+      if (stampStore && typeof stampStore.list === 'function') {
+        return new Set(stampStore.list().filter(id => validIds.has(id)));
+      }
+    } catch {}
+    return new Set();
+  }
+  function rankFor(n, total) {
+    if (n >= total) return {key:'complete', label:'🏆 완주', next:null};
+    if (n >= 10) return {key:'traveler', label:'✈️ 여행자', next:{n:total, label:'완주'}};
+    if (n >= 5) return {key:'explorer', label:'🧭 탐험가', next:{n:10, label:'여행자'}};
+    return {key:'start', label:'🌱 시작', next:{n:5, label:'탐험가'}};
+  }
+
   /* 도구 상자: 권역 필터 칩 + 가 본 곳 체크리스트 진행 막대 */
   const tools = make('div', 'pg-tools');
   const filterBox = make('div', 'pg-filter');
@@ -131,6 +148,59 @@
     r.btn = btn;
   });
 
+  /* 상단 요약 박스: 가 본 곳 + 모은 도장 + 정복 배지 */
+  const total = rows.length;
+  const summary = make('section', 'pg-summary');
+  summary.id = 'pg-summary';
+  summary.setAttribute('aria-labelledby', 'pgSummaryTitle');
+  const sHead = make('div', 'pg-summary-head');
+  const sTitle = make('strong', '', '나의 명소 기록');
+  sTitle.id = 'pgSummaryTitle';
+  const sRank = make('span', 'pg-rank', '');
+  sRank.id = 'pgRank';
+  sHead.append(sTitle, sRank);
+  const sStats = make('div', 'pg-summary-stats');
+  const sVisitStat = make('span', '', '가 본 곳 ');
+  const sVisited = make('strong', '', '0 / ' + total + '곳');
+  sVisited.id = 'pgSumVisited';
+  sVisitStat.append(sVisited);
+  const sStampStat = make('span', '', '모은 도장 ');
+  const sStamps = make('strong', '', '0 / ' + total + '개');
+  sStamps.id = 'pgSumStamps';
+  sStampStat.append(sStamps);
+  sStats.append(sVisitStat, sStampStat);
+  const sBar = make('div', 'pg-summary-bar');
+  sBar.id = 'pgSumBar';
+  sBar.setAttribute('role', 'progressbar');
+  sBar.setAttribute('aria-label', '가 본 곳 정복 진행');
+  sBar.setAttribute('aria-valuemin', '0');
+  sBar.setAttribute('aria-valuemax', String(total));
+  sBar.setAttribute('aria-valuenow', '0');
+  const sFill = make('span');
+  sFill.id = 'pgSumFill';
+  sBar.append(sFill);
+  const sNext = make('p', 'pg-summary-next', '');
+  sNext.id = 'pgSumNext';
+  sNext.setAttribute('role', 'status');
+  const sNote = make('p', 'pg-summary-note', '도장과 가 본 곳 기록은 이 브라우저에만 저장돼요. 체크가 쌓이면 위 배지가 올라가요.');
+  summary.append(sHead, sStats, sBar, sNext, sNote);
+
+  function renderSummary() {
+    const v = visited.size;
+    const st = readStamps().size;
+    sVisited.textContent = v + ' / ' + total + '곳';
+    sStamps.textContent = st + ' / ' + total + '개';
+    sFill.style.width = (total ? Math.round(v / total * 100) : 0) + '%';
+    sBar.setAttribute('aria-valuenow', String(v));
+    sBar.setAttribute('aria-valuetext', total + '곳 중 ' + v + '곳 가 봄');
+    const r = rankFor(v, total);
+    sRank.textContent = r.label;
+    sRank.dataset.rank = r.key;
+    sRank.setAttribute('aria-label', '정복 배지: ' + r.label + ' (' + total + '곳 중 ' + v + '곳)');
+    if (!r.next) sNext.textContent = total + '곳 모두 완주! 아래 도장 지도에서 다른 지역 퀴즈도 마저 모아 보세요.';
+    else sNext.textContent = r.next.label + '까지 ' + (r.next.n - v) + '곳 남았어요 — 아래 ' + total + '곳 목록에서 ‘가 봤어요’를 체크하면 배지가 올라가요.';
+  }
+
   function render() {
     rows.forEach(r => r.btn.setAttribute('aria-pressed', String(visited.has(r.id))));
     const n = visited.size;
@@ -138,11 +208,19 @@
     fill.style.width = (rows.length ? (n / rows.length * 100) : 0) + '%';
     bar.setAttribute('aria-valuenow', String(n));
     bar.setAttribute('aria-valuetext', rows.length + '곳 중 ' + n + '곳');
+    renderSummary();
   }
 
+  document.addEventListener('notopened:stamp-change', renderSummary);
   window.addEventListener('storage', event => {
     if (event.key === STORE_KEY || event.key === null) { visited = readVisited(); render(); }
+    else if ((stampStore && event.key === stampStore.key) || event.key === null) renderSummary();
   });
+
+  const choose = document.getElementById('choose');
+  const quickLinks = choose ? choose.querySelector('.place-quick-links') : null;
+  if (quickLinks) quickLinks.after(summary);
+  else if (choose) choose.prepend(summary);
 
   tools.append(filterBox, note, progressBox);
   const lede = guide.querySelector('.place-guide-lede');
