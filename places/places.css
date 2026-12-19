@@ -197,3 +197,25 @@ button.eliminated::after{content:'힌트로 지움';display:inline-block;margin-
 .place-guide-foot{margin:1rem 0 0;font-size:.85rem;color:var(--dim);line-height:1.58}
 /* 2026-12-17 새벽 5차: 정적 명소 가이드 항목별 사진 출처 한 줄 */
 .pg-list li .pg-credit{margin:.12rem 0 0;font-size:.78rem;color:#7d93b3;line-height:1.45}
+
+/* 2026-12-20 새벽 2차: 권역 필터 칩 · '가 본 곳' 체크리스트(localStorage) */
+.pg-tools{display:grid;gap:.7rem;margin:.7rem 0 .9rem}
+.pg-filter{display:flex;flex-wrap:wrap;gap:.4rem}
+.pg-chip{display:inline-flex;align-items:center;gap:.35rem;min-height:40px;padding:.3rem .7rem;border:1px solid var(--stroke);border-radius:999px;background:#16243b;color:var(--text);font-size:.86rem;font-weight:750}
+.pg-chip:hover{border-color:var(--accent)}
+.pg-chip[aria-pressed="true"]{border-color:var(--accent);background:#2d2a17;color:var(--accent)}
+.pg-chip .pg-cnt{padding:0 .35rem;border-radius:999px;background:var(--accent);color:#142036;font-size:.72rem;font-weight:800;line-height:1.6}
+.pg-visible-note{margin:0;font-size:.84rem;color:var(--dim)}
+.pg-visit-box{padding:.7rem .85rem;border:1px solid var(--stroke);border-radius:14px;background:#16243b}
+.pg-visit-head{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.4rem}
+.pg-visit-head strong{font-size:.92rem;color:var(--accent)}
+.pg-visit-count{font-size:.9rem;font-weight:800;color:var(--text)}
+.pg-visit-bar{height:8px;border-radius:999px;background:#0b1526;overflow:hidden}
+.pg-visit-bar span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#fde68a,#75dfb6);transition:width .25s ease}
+.pg-visit-note{margin:.45rem 0 0;font-size:.8rem;color:var(--dim);line-height:1.5}
+.pg-visit{display:inline-flex;align-items:center;gap:.3rem;min-height:34px;margin:0 .45rem .15rem 0;padding:.1rem .55rem;border:1px solid var(--stroke);border-radius:999px;background:#16243b;color:var(--dim);font-size:.78rem;font-weight:750;vertical-align:middle}
+.pg-visit:hover{border-color:var(--accent);color:var(--text)}
+.pg-visit-boxmark{display:inline-flex;align-items:center;justify-content:center;width:1.05em;height:1.05em;border:1.5px solid currentColor;border-radius:4px;font-size:.72em;line-height:1;color:transparent}
+.pg-visit[aria-pressed="true"]{border-color:#75dfb6;background:#173b37;color:#c6f7e2}
+.pg-visit[aria-pressed="true"] .pg-visit-boxmark{background:#2f6b57;border-color:#75dfb6;color:#fff}
+@media(max-width:405px){.pg-chip{min-height:42px;font-size:.84rem}.pg-visit{min-height:38px}}

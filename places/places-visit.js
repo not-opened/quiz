@@ -1,0 +1,152 @@
+"use strict";
+/* 2026-12-20 새벽 2차: 23곳 명소 해설 — 권역 필터 칩 + '가 본 곳' 체크리스트.
+   체크 상태는 이 브라우저의 localStorage에만 저장하고 주소·공유 링크·서버로 보내지 않는다. */
+(() => {
+  const guide = document.getElementById('place-guide');
+  if (!guide || typeof ITEMS === 'undefined') return;
+  const AREAS = [
+    {key:'all', label:'전체'},
+    {key:'seoul', label:'서울'},
+    {key:'yeongnam', label:'영남·부산'},
+    {key:'honam', label:'호남·충청·제주'},
+    {key:'overseas', label:'해외'}
+  ];
+  function areaOf(region) {
+    if (!region || region.indexOf('대한민국') !== 0) return 'overseas';
+    const city = region.split('·').pop().trim();
+    if (city === '서울') return 'seoul';
+    if (city === '부산' || city === '경주' || city === '영주' || city === '진주') return 'yeongnam';
+    return 'honam'; // 부여·목포·제주
+  }
+  const rows = [];
+  guide.querySelectorAll('ol.pg-list > li').forEach(li => {
+    const strong = li.querySelector('strong');
+    const answer = strong ? strong.textContent.trim() : '';
+    const item = ITEMS.find(q => q.answer === answer);
+    if (!item) return;
+    const area = areaOf(item.region);
+    li.dataset.id = item.id;
+    li.dataset.area = area;
+    rows.push({li, id:item.id, answer:item.answer, area});
+  });
+  if (!rows.length) return;
+
+  const STORE_KEY = 'notopened.places.visited.v1';
+  const validIds = new Set(rows.map(r => r.id));
+  function readVisited() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+      return new Set(Array.isArray(raw) ? raw.filter(id => validIds.has(id)) : []);
+    } catch { return new Set(); }
+  }
+  function saveVisited(set) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify([...set])); } catch {}
+  }
+  let visited = readVisited();
+
+  const make = (tag, className, text) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
+  };
+
+  /* 도구 상자: 권역 필터 칩 + 가 본 곳 체크리스트 진행 막대 */
+  const tools = make('div', 'pg-tools');
+  const filterBox = make('div', 'pg-filter');
+  filterBox.setAttribute('role', 'group');
+  filterBox.setAttribute('aria-label', '권역으로 명소 거르기');
+  const counts = {};
+  AREAS.forEach(a => { counts[a.key] = a.key === 'all' ? rows.length : rows.filter(r => r.area === a.key).length; });
+  const chips = [];
+  let activeArea = 'all';
+  const note = make('p', 'pg-visible-note');
+  note.id = 'pgVisibleNote';
+  note.setAttribute('role', 'status');
+
+  const progressBox = make('div', 'pg-visit-box');
+  const head = make('div', 'pg-visit-head');
+  const title = make('strong', '', '가 본 곳 체크리스트');
+  const countEl = make('span', 'pg-visit-count', '0 / ' + rows.length + '곳');
+  countEl.id = 'pgVisitCount';
+  head.append(title, countEl);
+  const bar = make('div', 'pg-visit-bar');
+  bar.id = 'pgVisitBar';
+  bar.setAttribute('role', 'progressbar');
+  bar.setAttribute('aria-label', '가 본 곳 진행');
+  bar.setAttribute('aria-valuemin', '0');
+  bar.setAttribute('aria-valuemax', String(rows.length));
+  bar.setAttribute('aria-valuenow', '0');
+  const fill = make('span');
+  bar.append(fill);
+  const pnote = make('p', 'pg-visit-note', '가 봤거나 맞힌 곳을 눌러 체크해 보세요. 체크한 곳은 이 브라우저에만 저장되고 서버·공유 링크로 보내지 않아요.');
+  progressBox.append(head, bar, pnote);
+
+  function applyFilter() {
+    let shown = 0;
+    rows.forEach(r => {
+      const on = activeArea === 'all' || r.area === activeArea;
+      r.li.hidden = !on;
+      if (on) shown++;
+    });
+    guide.querySelectorAll('ol.pg-list').forEach(ol => {
+      const visible = [...ol.children].some(li => !li.hidden);
+      ol.hidden = !visible;
+      const h = ol.previousElementSibling;
+      if (h && h.tagName === 'H3') h.hidden = !visible;
+    });
+    chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.area === activeArea)));
+    const label = (AREAS.find(a => a.key === activeArea) || AREAS[0]).label;
+    note.textContent = activeArea === 'all' ? rows.length + '곳 모두 보기' : label + ' · ' + shown + '곳 보는 중';
+  }
+
+  AREAS.forEach(a => {
+    if (!counts[a.key]) return;
+    const b = make('button', 'pg-chip');
+    b.type = 'button';
+    b.dataset.area = a.key;
+    b.setAttribute('aria-pressed', 'false');
+    b.append(document.createTextNode(a.label + ' '), make('span', 'pg-cnt', String(counts[a.key])));
+    b.setAttribute('aria-label', a.label + ' ' + counts[a.key] + '곳');
+    b.addEventListener('click', () => { activeArea = a.key; applyFilter(); });
+    filterBox.append(b);
+    chips.push(b);
+  });
+
+  rows.forEach(r => {
+    const btn = make('button', 'pg-visit');
+    btn.type = 'button';
+    btn.dataset.visit = r.id;
+    btn.setAttribute('aria-pressed', 'false');
+    btn.setAttribute('aria-label', r.answer + ' 가 본 곳으로 체크');
+    const mark = make('span', 'pg-visit-boxmark', '✓');
+    mark.setAttribute('aria-hidden', 'true');
+    btn.append(mark, document.createTextNode('가 봤어요'));
+    btn.addEventListener('click', () => {
+      if (visited.has(r.id)) visited.delete(r.id); else visited.add(r.id);
+      saveVisited(visited);
+      render();
+    });
+    r.li.insertBefore(btn, r.li.firstChild);
+    r.btn = btn;
+  });
+
+  function render() {
+    rows.forEach(r => r.btn.setAttribute('aria-pressed', String(visited.has(r.id))));
+    const n = visited.size;
+    countEl.textContent = n + ' / ' + rows.length + '곳';
+    fill.style.width = (rows.length ? (n / rows.length * 100) : 0) + '%';
+    bar.setAttribute('aria-valuenow', String(n));
+    bar.setAttribute('aria-valuetext', rows.length + '곳 중 ' + n + '곳');
+  }
+
+  window.addEventListener('storage', event => {
+    if (event.key === STORE_KEY || event.key === null) { visited = readVisited(); render(); }
+  });
+
+  tools.append(filterBox, note, progressBox);
+  const lede = guide.querySelector('.place-guide-lede');
+  if (lede) lede.after(tools); else guide.insertBefore(tools, guide.firstChild);
+  applyFilter();
+  render();
+})();
