@@ -51,7 +51,7 @@
       </p>
       <ul style="margin: 0 0 16px; padding-left: 1.15rem; color: var(--text-muted); line-height: 1.65;">
         <li style="margin-bottom: 6px;"><strong>상식 퀴즈(/quiz/)</strong> — 푼 문제와 정답 기록, 누적 오답 노트(맞히면 지워짐), 오늘의 챌린지 점수, 연속 정답, <strong>세트 최고 기록(초)과 30초 스피드 도전 횟수</strong>, 약점 지도에 쓰는 주제별 오답 수</li>
-        <li style="margin-bottom: 6px;"><strong>사진 퀴즈(/quiz/places/)</strong> — 풀던 묶음의 위치, 마친 묶음과 최고 점수, 받은 도장, 만점 배지 기록</li>
+        <li style="margin-bottom: 6px;"><strong>사진 퀴즈(/quiz/places/)</strong> — 풀던 묶음의 위치, 마친 묶음과 최고 점수, 받은 도장, 만점 배지 기록, ‘가 본 곳’ 체크리스트</li>
         <li style="margin-bottom: 6px;"><strong>친구 도전</strong> — 내가 만든 도전 링크에 문제 번호와 고른 답이 담겨 상대 화면에서 비교에 쓰일 뿐, 이름·연락처·기기 위치는 필요하지도 저장되지도 않습니다.</li>
         <li>30초 스피드 기록은 한 세트를 끝낸 실제 경과 시간으로 재며, 최고 기록과 스피드 도전 횟수도 위와 같은 브라우저 저장소에만 남습니다.</li>
       </ul>
@@ -64,8 +64,12 @@
         <li style="margin-bottom: 6px;"><strong>notopened.quiz.daily.v1</strong> — 오늘의 챌린지를 푼 날짜별 점수와 최근 7일 참여 기록</li>
         <li style="margin-bottom: 6px;"><strong>notopened.quiz.challenge.v1</strong> — 친구 도전장으로 연 판의 점수. 탭을 닫으면 사라지도록 브라우저의 탭 저장소(sessionStorage)에만 둡니다</li>
         <li style="margin-bottom: 6px;"><strong>notopened.places.v1.&lt;묶음&gt;</strong> — 사진 퀴즈에서 풀던 묶음의 위치(어디까지 봤는지)</li>
-        <li><strong>notopened.places.best.v1 · notopened.places.perfect.v1 · notopened.places.stamps.v1</strong> — 마친 묶음의 최고 점수, 만점 기록, 받은 도장</li>
+        <li style="margin-bottom: 6px;"><strong>notopened.places.best.v1 · notopened.places.perfect.v1 · notopened.places.stamps.v1</strong> — 마친 묶음의 최고 점수, 만점 기록, 받은 도장</li>
+        <li><strong>notopened.places.visited.v1</strong> — 명소 해설 ‘가 본 곳’ 체크리스트에서 체크한 명소(23곳 중)</li>
       </ul>
+      <p style="margin-bottom: 10px; color: var(--text-muted);">
+        상단 「나의 명소 기록」 요약·정복 배지와 결과 화면의 「내 기록 문구 복사」는 위 기록을 읽어 개수와 배지 이름만 보여 주고, 새로 저장하거나 주소에 개인정보를 붙이지 않습니다. 복사 문구(예: <strong>notopened.com 한국 명소 체크: 가 본 곳 8/23곳 (🧭 탐험가)</strong>)에는 이름·연락처·기기 위치가 담기지 않고, URL 파라미터도 쓰지 않습니다.
+      </p>
       <p style="margin-bottom: 16px; color: var(--text-muted);">
         위 기록은 모두 이 기기·이 브라우저에만 남고 계정과 이어지지 않습니다. 브라우저 설정에서 사이트 데이터를 지우면 함께 사라지며, 지운 뒤에는 처음부터 다시 시작합니다. 사이트 전체에서 브라우저에 남는 기록을 한눈에 보려면 <a href="https://notopened.com/privacy/" style="color: var(--accent);">개인정보처리방침(정본)</a>의 ‘브라우저에 저장되는 기록’과 <a href="https://notopened.com/about/#data" style="color: var(--accent);">사이트 소개</a>의 표를 함께 봐 주세요. 개인정보와 관련한 요청은 <a href="https://notopened.com/contact/" style="color: var(--accent);">문의(/contact/)</a>로 받습니다.
       </p>
@@ -90,7 +94,7 @@
 
       <h2 style="font-size: 1.05rem; color: var(--accent); margin-bottom: 8px;">6. 정책 변경 및 문의처</h2>
       <p style="margin-bottom: 24px; color: var(--text-muted);">
-        본 방침은 관련 법령 또는 서비스 정책 변경에 따라 개정될 수 있습니다. 이 페이지의 최근 개정일은 <strong>2026-12-16</strong>입니다. 2026-12-11에 30초 스피드 기록과 사진 퀴즈 저장 항목을 맞췄고, 2026-12-16에는 브라우저 저장 항목을 저장 이름까지 적어 정리하고, 정본 방침·문의(/contact/)로 가는 길과 애드센스 스크립트가 쓰는 쿠키 설명을 함께 보강했습니다. 처리 내용이 바뀌면 이 페이지와 <a href="https://notopened.com/privacy/" style="color: var(--accent);">개인정보처리방침(정본)</a>에 함께 반영합니다.<br>
+        본 방침은 관련 법령 또는 서비스 정책 변경에 따라 개정될 수 있습니다. 이 페이지의 최근 개정일은 <strong>2026-12-20</strong>입니다. 2026-12-11에 30초 스피드 기록과 사진 퀴즈 저장 항목을 맞췄고, 2026-12-16에는 브라우저 저장 항목을 저장 이름까지 적어 정리하고, 정본 방침·문의(/contact/)로 가는 길과 애드센스 스크립트가 쓰는 쿠키 설명을 함께 보강했습니다. 2026-12-20에는 사진 퀴즈 ‘가 본 곳’ 체크리스트를 저장 목록에 더하고, 「나의 명소 기록」 요약·‘내 기록 문구 복사’는 기존 기록을 읽기만 하며 주소에 개인정보를 담지 않는다는 점을 적었습니다. 처리 내용이 바뀌면 이 페이지와 <a href="https://notopened.com/privacy/" style="color: var(--accent);">개인정보처리방침(정본)</a>에 함께 반영합니다.<br>
         <strong>운영:</strong> notopened AI ENTERPRISE 운영팀 · <strong>문의:</strong> <a href="https://notopened.com/contact/" style="color: var(--accent);">/contact/</a> 또는 penta309@gmail.com (블로그: https://penta309.tistory.com)
       </p>
 

@@ -291,6 +291,7 @@ $('next').addEventListener('click',()=>{
   renderNextDeck(bests);
   updateSide();
   resetShare('shared','share-url');
+  const copyRecordStatus=$('copy-record-status');if(copyRecordStatus)copyRecordStatus.textContent='';
   $('share').hidden=Boolean(deck.single)||Boolean(deck.retry);
   put('share-result-question',deck.single?'친구에게 이 문제 보내기':'친구에게 마지막 문제 보내기');
   $('score').focus();
@@ -461,6 +462,44 @@ $('share').addEventListener('click',()=>{
   const text=`여기 어디게? ${run.length}문제 중 ${points}개(${rate}%) 맞혔어요.${bestLine} 같은 문제에 도전해 보세요!`;
   return shareLink(url.href,text,'shared','share-url');
 });
+/* 2026-12-20 새벽 6차: 결과 화면의 '내 기록 문구 복사' — 상단 '나의 명소 기록' 요약 카드와 같은 문구·배지 기준.
+   기존 notopened.places.visited.v1·도장 기록을 읽기만 하고 새로 저장하거나 주소를 바꾸지 않는다. */
+function placeRecordText(){
+  const ids=new Set(ITEMS.map(q=>q.id));
+  let n=0;
+  try{
+    const raw=JSON.parse(localStorage.getItem('notopened.places.visited.v1')||'[]');
+    if(Array.isArray(raw)) n=new Set(raw.filter(id=>ids.has(id))).size;
+  }catch{}
+  const total=ITEMS.length;
+  const label=n>=total?'🏆 완주':n>=10?'✈️ 여행자':n>=5?'🧭 탐험가':'🌱 시작';
+  return 'notopened.com 한국 명소 체크: 가 본 곳 '+n+'/'+total+'곳 ('+label+')';
+}
+function legacyCopyRecord(text){
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.setAttribute('readonly','');
+  ta.style.position='fixed';ta.style.top='0';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch{ok=false;}
+  document.body.removeChild(ta);
+  if(!ok) throw new Error('copy failed');
+}
+function copyRecordText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(text).catch(()=>legacyCopyRecord(text));
+  return Promise.resolve().then(()=>legacyCopyRecord(text));
+}
+(() => {
+  const btn=$('copy-record-result'), status=$('copy-record-status');
+  if(!btn) return;
+  btn.addEventListener('click',()=>{
+    const text=placeRecordText();
+    Promise.resolve().then(()=>copyRecordText(text)).then(()=>{
+      if(status) status.textContent='복사했어요: '+text+' — 친구에게 붙여넣어 보내 보세요.';
+    }).catch(()=>{
+      if(status) status.textContent='복사하지 못했어요. 기록 문구: '+text;
+    });
+  });
+})();
 updateStamps();
 if(challenge)launchChallenge(challenge);
 else if(DECKS.some(x=>x.key===selected))launch(selected,true);
