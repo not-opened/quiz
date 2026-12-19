@@ -183,7 +183,54 @@
   sNext.id = 'pgSumNext';
   sNext.setAttribute('role', 'status');
   const sNote = make('p', 'pg-summary-note', '도장과 가 본 곳 기록은 이 브라우저에만 저장돼요. 체크가 쌓이면 위 배지가 올라가요.');
-  summary.append(sHead, sStats, sBar, sNext, sNote);
+  /* 2026-12-20 새벽 5차: '내 기록 문구 복사' + 친구에게 문제 내기 버튼 — 문구에는 개인정보·URL 파라미터 0 */
+  const sActions = make('div', 'pg-summary-actions');
+  const sCopy = make('button', 'pg-copy-btn', '📋 내 기록 문구 복사');
+  sCopy.type = 'button';
+  sCopy.id = 'pgCopyRecord';
+  const sFriend = make('a', 'pg-friend-btn', '👥 친구에게 문제 내기 →');
+  sFriend.href = './friend/';
+  sFriend.id = 'pgFriendLink';
+  const sStatus = make('p', 'pg-summary-status');
+  sStatus.id = 'pgCopyStatus';
+  sStatus.setAttribute('role', 'status');
+  sStatus.setAttribute('aria-live', 'polite');
+  sActions.append(sCopy, sFriend);
+  summary.append(sHead, sStats, sBar, sNext, sActions, sStatus, sNote);
+
+  function recordCopyText() {
+    const v = visited.size;
+    const r = rankFor(v, total);
+    return 'notopened.com 한국 명소 체크: 가 본 곳 ' + v + '/' + total + '곳 (' + r.label + ')';
+  }
+  function legacyCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    document.body.removeChild(ta);
+    if (!ok) throw new Error('copy failed');
+  }
+  function copyPlain(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+    }
+    return Promise.resolve().then(() => legacyCopy(text));
+  }
+  sCopy.addEventListener('click', () => {
+    const text = recordCopyText();
+    Promise.resolve().then(() => copyPlain(text)).then(() => {
+      sStatus.textContent = '복사했어요: ' + text + ' — 친구에게 붙여넣어 보내 보세요.';
+    }).catch(() => {
+      sStatus.textContent = '복사하지 못했어요. 기록 문구: ' + text;
+    });
+  });
 
   function renderSummary() {
     const v = visited.size;
