@@ -3013,3 +3013,50 @@ button.weak-row-retry:active { transform: scale(0.995); }
   color: #e0f2fe;
   text-decoration: underline;
 }
+
+/* 2026-12-20 새벽 7차: 주제별 정복도 카드의 '내 상식 기록 복사' 버튼 */
+.mastery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+}
+
+.mastery-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  background: rgba(250, 204, 21, 0.14);
+  color: #fde68a;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.mastery-copy:hover,
+.mastery-copy:focus-visible {
+  background: rgba(250, 204, 21, 0.26);
+  color: #fff;
+}
+
+.mastery-copy-status {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: #c6f7e2;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.mastery-copy-status:empty { display: none; }
+
+@media (max-width: 405px) {
+  .mastery-copy { flex: 1 1 100%; }
+}

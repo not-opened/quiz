@@ -915,6 +915,50 @@ function renderMasteryResultLine() {
   el.hidden = false;
 }
 
+/* 2026-12-20 새벽 7차: 주제별 정복도 카드의 '내 상식 기록 복사' — 기존 progress만 읽어 정복 주제 수를
+   문구로 만든다. 새 저장 키·URL 파라미터 없음, 클립보드 실패 시 textarea 대체. */
+function masteryRecordText() {
+  const info = masteryResultInfo();
+  return `notopened.com 상식 퀴즈 체크: 정복 ${info.count}/${info.total} 주제`;
+}
+function fallbackTextareaCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.top = '0';
+  ta.style.left = '0';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  if (!ok) throw new Error('copy failed');
+  return true;
+}
+function copyMasteryRecordText(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    return navigator.clipboard.writeText(text).catch(() => fallbackTextareaCopy(text));
+  }
+  return Promise.resolve().then(() => fallbackTextareaCopy(text));
+}
+function setupMasteryCopy() {
+  const btn = document.getElementById('copyMasteryBtn');
+  const status = document.getElementById('copyMasteryStatus');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const text = masteryRecordText();
+    Promise.resolve().then(() => copyMasteryRecordText(text)).then(() => {
+      if (status) status.textContent = `복사했어요: ${text} — 친구에게 붙여넣어 보내 보세요.`;
+      showToast('내 상식 기록 문구를 복사했어요');
+    }).catch(() => {
+      if (status) status.textContent = `복사하지 못했어요. 기록 문구: ${text}`;
+      showToast('클립보드 복사에 실패했어요');
+    });
+  });
+}
+
 function renderFilterNotice() {
   const box = document.getElementById('filterNotice');
   if (!box) return;
@@ -2606,6 +2650,8 @@ function setupEventListeners() {
 
   const nativeChallengeBtn = document.getElementById('nativeChallengeBtn');
   if (nativeChallengeBtn) nativeChallengeBtn.addEventListener('click', nativeShareChallenge);
+
+  setupMasteryCopy();
 }
 
 if (typeof window !== 'undefined') {
