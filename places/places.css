@@ -243,3 +243,9 @@ button.eliminated::after{content:'힌트로 지움';display:inline-block;margin-
 .pg-summary-status{margin:.35rem 0 0;font-size:.78rem;line-height:1.45;color:#c6f7e2;word-break:keep-all}
 .pg-summary-status:empty{display:none}
 @media(max-width:405px){.pg-copy-btn,.pg-friend-btn{flex:1 1 100%}}
+
+/* 2026-12-21 새벽 1차: 오늘의 랜덤 1문제 바로 풀기 버튼 */
+.random-deck{display:flex;flex-direction:column;gap:.15rem;width:100%;text-align:left;padding:.9rem 1rem;min-height:64px;margin:0 0 .8rem;border:1px dashed var(--accent);background:#1a2438;color:var(--text);transition:border-color .16s ease,background-color .16s ease}
+.random-deck:hover:not(:disabled){border-style:solid;background:#1f2c45}
+.random-deck strong{color:var(--accent);font-size:1rem}
+.random-deck small{font-weight:400;color:var(--dim);font-size:.85rem;line-height:1.45}

@@ -233,6 +233,18 @@ function launchChallenge(q){
   renderSideQueue();
   showQuestion();
 }
+/* 2026-12-21 새벽 1차: 오늘의 랜덤 1문제 — 직전에 뽑은 문제는 피해서 23곳 중 하나를 바로 출제. 저장 키·URL 파라미터 없음. */
+let lastRandomId=null;
+function launchRandom(){
+  const pool=ITEMS.filter(q=>q.id!==lastRandomId);
+  const list=pool.length?pool:ITEMS;
+  const q=list[Math.floor(Math.random()*list.length)];
+  lastRandomId=q.id;
+  deck={name:'🎲 오늘의 랜덤 1문제',single:true,random:true};
+  run=[q];index=0;points=0;hints=0;streak=0;bestStreak=0;statuses=[null];
+  renderSideQueue();
+  showQuestion();
+}
 function showMenu(){
   // 묶음 고르기로 돌아오면 직전 라운드 상태를 비워 사이드 패널이 남은 진행을 보여주지 않게 한다.
   deck=null;run=[];index=0;points=0;answered=false;hints=0;streak=0;bestStreak=0;statuses=[];
@@ -241,6 +253,7 @@ function showMenu(){
   (latest?$('resume'):document.querySelector('[data-key]')).focus();
 }
 document.querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>launch(b.dataset.key,true)));
+const randomQuestionBtn=$('randomQuestion');if(randomQuestionBtn)randomQuestionBtn.addEventListener('click',launchRandom);
 $('resume').addEventListener('click',()=>{if(latest)launch(latest.deck.key,true);});
 $('restart').addEventListener('click',()=>{if(latest){const key=latest.deck.key;clearGame(key);launch(key);}});
 $('back').addEventListener('click',showMenu);$('more').addEventListener('click',showMenu);
@@ -294,6 +307,7 @@ $('next').addEventListener('click',()=>{
   const copyRecordStatus=$('copy-record-status');if(copyRecordStatus)copyRecordStatus.textContent='';
   $('share').hidden=Boolean(deck.single)||Boolean(deck.retry);
   put('share-result-question',deck.single?'친구에게 이 문제 보내기':'친구에게 마지막 문제 보내기');
+  $('again').textContent=deck.random?'🎲 다른 랜덤 문제':'다시 풀기';
   $('score').focus();
 });
 /* 2026-12-15 새벽 3차: 결과에서 '내 최고 기록'과 이번 판을 나란히 보여 주고,
@@ -434,7 +448,7 @@ function renderNextDeck(bests){
     put('next-deck-note',all?questionsFor(all).length+'문제 · 전체를 몰아 풀어 보세요.':'전체 기록에 도전해 보세요.');
   }
 }
-$('again').addEventListener('click',()=>deck.single?launchChallenge(run[0]):deck.retry?launchRetry(run.map(q=>q.id)):launch(deck.key));
+$('again').addEventListener('click',()=>deck.random?launchRandom():deck.single?launchChallenge(run[0]):deck.retry?launchRetry(run.map(q=>q.id)):launch(deck.key));
 const shareBase='https://notopened.com/quiz/places/';
 function resetShare(status,input){
   put(status,'');$(input).hidden=true;$(input).value='';
