@@ -124,3 +124,14 @@ footer.foot { font-size: .78rem; color: var(--text-muted); text-align: center; p
 .guide-toc a:hover,.guide-toc a:focus-visible{border-color:var(--accent);color:var(--accent)}
 h2[id],section[id]{scroll-margin-top:14px}
 @media (max-width:380px){.guide-toc{padding:10px 12px}.guide-toc a{font-size:.84rem}}
+
+/* 2026-12-22 2차: 해설 가이드 핵심 3줄 요약 박스 · 다음 가이드 링크 */
+.guide-summary{padding:14px 16px;border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:14px;background:var(--card-bg);min-width:0}
+.guide-summary h2{margin:0 0 6px;font-size:1.02rem;color:var(--accent)}
+.guide-summary ol{margin:0;padding-left:1.2rem;display:grid;gap:4px}
+.guide-summary li{font-size:.92rem;line-height:1.55;color:#e2e8f0}
+.guide-summary .guide-summary-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.guide-summary .guide-summary-links a{display:inline-flex;align-items:center;min-height:42px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:#182239;color:var(--text-main);font-size:.86rem;font-weight:750;text-decoration:none;word-break:keep-all}
+.guide-summary .guide-summary-links a:hover,.guide-summary .guide-summary-links a:focus-visible{border-color:var(--accent);color:var(--accent)}
+.next-guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);font-size:.9rem}
+.next-guide strong{color:var(--warm)}
