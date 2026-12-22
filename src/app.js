@@ -694,6 +694,7 @@ function startRetryRound(ids) {
     try { quizCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* 구버전 브라우저는 무시 */ }
   }
   renderQuestion();
+  focusQuestionHeading();
   renderStats();
   renderFilterNotice();
   showToast(`🔁 오답 복습 — 틀린 ${round.length}문항을 다시 풉니다`);
@@ -720,6 +721,18 @@ export function initApp() {
   renderDailyCard();
   renderChallengeCard();
   setupEventListeners();
+
+  /* 2026-12-22 CBDO: '오늘의 5문항 시작'·주제 칩을 눌러 '?daily=1'·'?cat=' 주소로 들어오면
+     화면이 맨 위에 남아 문제 카드가 모바일 화면 아래에 묻혔다. 문제 카드로 스크롤하고
+     문제 제목에 초점을 둬 바로 풀 수 있게 한다. 도전장(ch=)으로 들어온 경우는
+     친구 점수 안내를 먼저 보여 주도록 건드리지 않는다. */
+  if ((dailyMode && !challenge) || activeCategory) {
+    const qCard = document.getElementById('quizCard');
+    if (qCard && qCard.scrollIntoView) {
+      try { qCard.scrollIntoView({ block: 'start' }); } catch (e) { /* 구버전 브라우저는 무시 */ }
+    }
+    focusQuestionHeading();
+  }
 
   if (roundCycleReset) {
     setTimeout(() => showToast(cycleResetMessage()), 400);
@@ -1371,6 +1384,7 @@ function renderQuestion() {
       btn.className = 'option-btn';
       btn.setAttribute('type', 'button');
       btn.setAttribute('aria-label', `선택지 ${idx + 1}: ${opt}`);
+      btn.setAttribute('aria-keyshortcuts', String(idx + 1));
       const key = document.createElement('span');
       key.className = 'opt-key';
       key.setAttribute('aria-hidden', 'true');
@@ -1513,10 +1527,27 @@ function selectOption(selectedIdx) {
   }
 }
 
+/* 2026-12-22 CBDO: 사진 퀴즈(/quiz/places/)처럼 허브 퀴즈도 다음 문제·결과·재시작으로 넘어갈 때
+   제목으로 초점을 옮긴다. 예전에는 누르던 버튼이 숨겨지며 초점이 BODY로 떨어져,
+   키보드 사용자는 Tab을 다시 처음부터 눌러야 했고 스크린리더에는 새 화면의 시작점이 없었다. */
+function focusQuizHeading(el) {
+  if (!el) return;
+  try {
+    el.focus({ preventScroll: true });
+  } catch (e) {
+    try { el.focus(); } catch (e2) { /* 포커스 실패는 무시 */ }
+  }
+}
+
+function focusQuestionHeading() {
+  focusQuizHeading(document.getElementById('questionText'));
+}
+
 export function nextQuestion() {
   if (currentIdx < round.length - 1) {
     currentIdx++;
     renderQuestion();
+    focusQuestionHeading();
   } else {
     showResults();
   }
@@ -1901,6 +1932,8 @@ function showResults() {
   renderWrongNotes();
   renderChallengeCard();
   renderDeskSide();
+  /* 결과 화면으로 바뀌면 결과 제목(두뇌 등급)으로 초점을 옮긴다 — 스크롤은 위에서 이미 resultCard로 옮겼다. */
+  focusQuizHeading(rankTitle);
 }
 
 let speedSummary = null;
@@ -2106,6 +2139,7 @@ export function restartQuiz() {
     } catch (e) { /* 구버전 브라우저는 무시 */ }
   }
   renderQuestion();
+  focusQuestionHeading();
   renderStats();
 }
 
