@@ -76,7 +76,9 @@
   const counts = {};
   AREAS.forEach(a => { counts[a.key] = a.key === 'all' ? rows.length : rows.filter(r => r.area === a.key).length; });
   const chips = [];
-  let activeArea = 'all';
+  /* 2026-12-23 새벽 5차: ?area= 딥링크(권역 카드 링크·공유 주소) 복원 */
+  const areaParam = new URLSearchParams(location.search).get('area');
+  let activeArea = AREAS.some(a => a.key === areaParam) ? areaParam : 'all';
   const note = make('p', 'pg-visible-note');
   note.id = 'pgVisibleNote';
   note.setAttribute('role', 'status');
@@ -116,6 +118,26 @@
     const label = (AREAS.find(a => a.key === activeArea) || AREAS[0]).label;
     note.textContent = activeArea === 'all' ? rows.length + '곳 모두 보기' : label + ' · ' + shown + '곳 보는 중';
   }
+
+  /* 권역 카드의 '이 권역만 해설에서 보기' 링크: 필터를 적용하고 해설 제목으로 이동, 주소에 ?area= 남김 */
+  document.addEventListener('click', ev => {
+    const link = ev.target.closest ? ev.target.closest('a[data-region-filter]') : null;
+    if (!link) return;
+    const key = link.dataset.regionFilter;
+    if (!AREAS.some(a => a.key === key)) return;
+    ev.preventDefault();
+    activeArea = key;
+    applyFilter();
+    const heading = document.getElementById('place-guide-title');
+    if (heading && heading.scrollIntoView) heading.scrollIntoView({behavior:'smooth', block:'start'});
+    const chip = chips.find(c => c.dataset.area === key);
+    if (chip) chip.focus({preventScroll:true});
+    if (window.history && history.replaceState) {
+      const u = new URL(location.href);
+      u.searchParams.set('area', key);
+      history.replaceState(null, '', u.pathname + u.search + '#place-guide');
+    }
+  });
 
   AREAS.forEach(a => {
     if (!counts[a.key]) return;
