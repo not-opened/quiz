@@ -24,6 +24,18 @@
   <meta name="twitter:image" content="https://notopened.com/quiz/assets/og-image.png">
   <link rel="stylesheet" href="./assets/css/style.css">
 <link rel="stylesheet" href="/quiz/trust-footer.css">
+<style>
+  .pv-jump{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0}
+  .pv-jump a{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-main);font-size:.8rem;font-weight:700;text-decoration:none}
+  .pv-jump a:hover,.pv-jump a:focus-visible{border-color:var(--accent);color:var(--accent)}
+  .pv-jump a.pv-main{border-color:rgba(56,189,248,.45);color:var(--accent)}
+  .pv-date{display:inline-block;font-size:.74rem;font-weight:700;color:var(--accent);background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);padding:4px 10px;border-radius:999px;margin-top:6px}
+  .pv-body h2{margin-top:22px}
+  .pv-body h2:first-child{margin-top:0}
+  .pv-body p,.pv-body li{overflow-wrap:anywhere}
+  .pv-links{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 18px;padding:0;list-style:none}
+  .pv-links a{display:inline-flex;align-items:center;min-height:36px;color:var(--accent);font-weight:700}
+</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8827877441685174" crossorigin="anonymous"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2bf72b9207cb4808ae2c8fa004cc5ec0"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
@@ -39,10 +51,20 @@
       </a>
       <h1>개인정보처리방침</h1>
       <p>1일 1상식 두뇌 퀴즈 서비스 개인정보 보호 안내</p>
+      <p class="pv-date">기준일 2026-12-25</p>
     </header>
 
+    <nav class="pv-jump" aria-label="이 안내에서 바로가기">
+      <a href="#where">정본 방침</a>
+      <a href="#stored">브라우저 저장 항목</a>
+      <a href="#ads">광고·배너</a>
+      <a href="#contact">문의</a>
+      <a class="pv-main" href="https://notopened.com/privacy/">정본 전문 →</a>
+      <a class="pv-main" href="https://notopened.com/contact/">문의 →</a>
+    </nav>
+
     <section class="card" style="line-height: 1.6; font-size: 0.86rem; color: #e2e8f0; margin-bottom: 12px;">
-      <h2 style="font-size: 1rem; color: var(--accent); margin-bottom: 8px;">이 안내의 위치 — 정본과 함께 보기</h2>
+      <h2 id="where" style="font-size: 1rem; color: var(--accent); margin-bottom: 8px;">이 안내의 위치 — 정본과 함께 보기</h2>
       <p style="margin-bottom: 10px; color: var(--text-muted);">
         notopened.com 전체에 적용되는 기준은 <a href="https://notopened.com/privacy/" style="color: var(--accent); font-weight: 700;">개인정보처리방침(정본)</a>입니다. 이 페이지는 그중 <strong>상식 퀴즈(/quiz/)와 사진 퀴즈(/quiz/places/)</strong>가 브라우저에 무엇을 남기고, 제휴 배너와 광고 스크립트가 무엇을 하는지만 더 자세히 적은 서비스별 안내입니다. 두 문서가 다르게 보이면 정본을 따릅니다.
       </p>
@@ -54,13 +76,13 @@
       </ul>
     </section>
 
-    <section class="card" style="line-height: 1.6; font-size: 0.88rem; color: #e2e8f0;">
+    <section class="card pv-body" style="line-height: 1.6; font-size: 0.88rem; color: #e2e8f0;">
       <h2 style="font-size: 1.05rem; color: var(--accent); margin-bottom: 8px;">1. 개인정보 비수집 원칙</h2>
       <p style="margin-bottom: 16px; color: var(--text-muted);">
         notopened 웹 퀴즈 포털(이하 '서비스')은 회원가입, 로그인 등의 절차 없이 전면 무료로 제공되는 스낵 콘텐츠 웹 애플리케이션입니다. 본 서비스는 이용자의 이름, 전화번호, 이메일 주소, 주민등록번호 등 일체의 개인 식별 정보를 수집, 저장 또는 처리하지 않습니다.
       </p>
 
-      <h2 style="font-size: 1.05rem; color: var(--accent); margin-bottom: 8px;">2. 브라우저 저장 데이터(localStorage)</h2>
+      <h2 id="stored" style="font-size: 1.05rem; color: var(--accent); margin-bottom: 8px;">2. 브라우저 저장 데이터(localStorage)</h2>
       <p style="margin-bottom: 12px; color: var(--text-muted);">
         퀴즈를 풀면서 생기는 기록은 서버로 전송되지 않고 <strong>이용자 브라우저의 로컬 저장소(localStorage)에만</strong> 저장됩니다. 페이지마다 남는 것은 아래가 전부이며, 같은 기기·같은 브라우저로 다시 방문했을 때 이어 풀거나 내 기록을 보여 주는 데에만 쓰입니다. 브라우저 설정에서 사이트 데이터를 삭제하면 언제든 함께 지워집니다.
       </p>
@@ -89,7 +111,7 @@
         위 기록은 모두 이 기기·이 브라우저에만 남고 계정과 이어지지 않습니다. 브라우저 설정에서 사이트 데이터를 지우면 함께 사라지며, 지운 뒤에는 처음부터 다시 시작합니다. 사이트 전체에서 브라우저에 남는 기록을 한눈에 보려면 <a href="https://notopened.com/privacy/" style="color: var(--accent);">개인정보처리방침(정본)</a>의 ‘브라우저에 저장되는 기록’과 <a href="https://notopened.com/about/#data" style="color: var(--accent);">사이트 소개</a>의 표를 함께 봐 주세요. 개인정보와 관련한 요청은 <a href="https://notopened.com/contact/" style="color: var(--accent);">문의(/contact/)</a>로 받습니다.
       </p>
 
-      <h2 style="font-size: 1.05rem; color: var(--accent); margin-bottom: 8px;">3. 제휴 배너(쿠팡 파트너스)</h2>
+      <h2 id="ads" style="font-size: 1.05rem; color: var(--accent); margin-bottom: 8px;">3. 제휴 배너(쿠팡 파트너스)</h2>
       <p style="margin-bottom: 16px; color: var(--text-muted);">
         서비스 하단에는 쿠팡 파트너스 활동의 일환으로 제휴 상품 배너가 표시될 수 있습니다. 이 배너는 쿠팡 파트너스(<strong>ads-partners.coupang.com</strong>)가 제공하는 외부 스크립트와 프레임으로 표시되며, 배너를 통해 상품을 구매하면 운영자는 쿠팡 파트너스로부터 일정액의 수수료를 받습니다. 배너가 표시되는 과정에서 쿠팡 파트너스가 자체 도메인에 접속 기록이나 쿠키를 저장·처리할 수 있고, 그 처리는 운영자가 아닌 쿠팡 파트너스의 개인정보처리방침을 따릅니다. 운영자는 배너를 통해 별도의 개인정보를 수집하거나 보관하지 않으며, 배너가 표시되지 않거나 차단되어도 퀴즈 이용에는 아무 제한이 없습니다.
       </p>
@@ -107,12 +129,20 @@
         본 서비스는 모든 연령대가 유익하게 이용할 수 있는 순수 상식 교육 콘텐츠만을 제공하며, 유해 정보나 사행성 요소를 일체 포함하지 않습니다.
       </p>
 
-      <h2 style="font-size: 1.05rem; color: var(--accent); margin-bottom: 8px;">6. 정책 변경 및 문의처</h2>
+      <h2 id="contact" style="font-size: 1.05rem; color: var(--accent); margin-bottom: 8px;">6. 정책 변경 및 문의처</h2>
       <p style="margin-bottom: 24px; color: var(--text-muted);">
-        본 방침은 관련 법령 또는 서비스 정책 변경에 따라 개정될 수 있습니다. 이 페이지의 최근 개정일은 <strong>2026-12-20</strong>입니다. 2026-12-11에 30초 스피드 기록과 사진 퀴즈 저장 항목을 맞췄고, 2026-12-16에는 브라우저 저장 항목을 저장 이름까지 적어 정리하고, 정본 방침·문의(/contact/)로 가는 길과 애드센스 스크립트가 쓰는 쿠키 설명을 함께 보강했습니다. 2026-12-20에는 사진 퀴즈 ‘가 본 곳’ 체크리스트를 저장 목록에 더하고, 「나의 명소 기록」 요약·‘내 기록 문구 복사’는 기존 기록을 읽기만 하며 주소에 개인정보를 담지 않는다는 점을 적었습니다. 처리 내용이 바뀌면 이 페이지와 <a href="https://notopened.com/privacy/" style="color: var(--accent);">개인정보처리방침(정본)</a>에 함께 반영합니다.<br>
+        본 방침은 관련 법령 또는 서비스 정책 변경에 따라 개정될 수 있습니다. 이 페이지의 최근 개정일은 <strong>2026-12-25</strong>입니다. 2026-12-25에는 기준일을 최신화하고, 위쪽 바로가기와 정본 방침·문의·이용약관으로 가는 링크를 한곳에 정리했습니다. 2026-12-11에 30초 스피드 기록과 사진 퀴즈 저장 항목을 맞췄고, 2026-12-16에는 브라우저 저장 항목을 저장 이름까지 적어 정리하고, 정본 방침·문의(/contact/)로 가는 길과 애드센스 스크립트가 쓰는 쿠키 설명을 함께 보강했습니다. 2026-12-20에는 사진 퀴즈 ‘가 본 곳’ 체크리스트를 저장 목록에 더하고, 「나의 명소 기록」 요약·‘내 기록 문구 복사’는 기존 기록을 읽기만 하며 주소에 개인정보를 담지 않는다는 점을 적었습니다. 처리 내용이 바뀌면 이 페이지와 <a href="https://notopened.com/privacy/" style="color: var(--accent);">개인정보처리방침(정본)</a>에 함께 반영합니다.<br>
         <strong>운영:</strong> notopened AI ENTERPRISE 운영팀 · <strong>문의:</strong> <a href="https://notopened.com/contact/" style="color: var(--accent);">/contact/</a> 또는 penta309@gmail.com (블로그: https://penta309.tistory.com)
       </p>
 
+      <ul class="pv-links" aria-label="관련 안내 바로가기">
+        <li><a href="https://notopened.com/privacy/">개인정보처리방침(정본)</a></li>
+        <li><a href="https://notopened.com/contact/">문의(/contact/)</a></li>
+        <li><a href="https://notopened.com/about/#data">브라우저 저장 항목 표</a></li>
+        <li><a href="https://notopened.com/terms/">이용약관(/terms/)</a></li>
+        <li><a href="https://notopened.com/fortune/privacy/">운세·꿈풀이 개인정보 안내</a></li>
+        <li><a href="https://notopened.com/go-chess/privacy.html">바둑·체스·장기 개인정보 안내</a></li>
+      </ul>
       <a href="./index.html" class="next-btn" style="display:block; text-align:center; text-decoration:none;">퀴즈 포털로 돌아가기</a>
     </section>
 
