@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한자능력검정시험 급수별 실전 퀴즈 (8급~3급) | NotOpened 퀴즈</title>
+  <meta name="description" content="대한검정회·한국어문회 한자능력검정시험 대비 8급~3급 실전 모의 퀴즈. 훈음, 독음, 부수, 사자성어 핵심 기출 유형을 무료로 풀고 예상 급수와 오답 노트를 바로 확인하세요." />
+  <link rel="canonical" href="https://notopened.com/quiz/hanja-exam-level-quiz.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "한자능력검정시험은 몇 점 이상이면 합격인가요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "한국어문회 기준 8급~4급은 70% 이상, 3급~특급 역시 대체로 70% 이상(급수·주관처별 세부 기준 상이) 득점하면 합격으로 인정됩니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "초등학생과 직장인은 보통 몇 급부터 준비하나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "초등 저학년은 8급~6급, 초등 고학년과 중학생은 5급~4급, 대학생과 직장인·공무원 수험생은 이력서 가산점과 어휘력 향상을 위해 준3급 또는 3급 이상을 많이 준비합니다."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#f7f5f0; --card:#ffffff; --ink:#1f1c18; --muted:#655f57; --accent:#8b2635; --accent2:#2c4a3e; --border:#e4ddd2; --ok:#237a4b; --err:#c0392b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; }
+    header { background:linear-gradient(135deg,#3d131a,#8b2635); color:#fff; padding:2.3rem 1.2rem 1.9rem; text-align:center; }
+    header h1 { margin:0 0 .5rem; font-size:clamp(1.5rem,3.4vw,2.15rem); }
+    header p { margin:0 auto; max-width:680px; opacity:.94; font-size:.96rem; }
+    main { max-width:860px; margin:0 auto; padding:1.5rem 1.1rem 3rem; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:1.4rem; margin-bottom:1.3rem; box-shadow:0 4px 12px rgba(61,19,26,.05); }
+    .lvl-row { display:flex; flex-wrap:wrap; gap:.55rem; margin-bottom:1rem; }
+    .lvl-btn { flex:1 1 130px; padding:.7rem .8rem; border:1.5px solid var(--border); border-radius:10px; background:#fff; font-weight:700; cursor:pointer; color:var(--ink); }
+    .lvl-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .hanja-stage { text-align:center; padding:1.3rem 1rem; background:#fbf8f3; border:1px solid var(--border); border-radius:12px; margin-bottom:1rem; }
+    .hanja-big { font-size:clamp(2.6rem,7vw,4rem); font-weight:800; color:#2b1518; letter-spacing:.08em; line-height:1.2; }
+    .q-meta { font-size:.86rem; color:var(--muted); margin-bottom:.4rem; }
+    .q-text { font-size:1.08rem; font-weight:700; margin:.5rem 0 0; }
+    .opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.7rem; }
+    .opt-btn { padding:.85rem 1rem; border:1.5px solid #d8cfc2; border-radius:10px; background:#fff; font-size:1rem; font-weight:600; cursor:pointer; text-align:left; }
+    .opt-btn:hover:not(:disabled) { border-color:var(--accent); background:#fdf7f7; }
+    .opt-btn.correct { background:#eaf7f0; border-color:var(--ok); color:var(--ok); }
+    .opt-btn.wrong { background:#fdeeee; border-color:var(--err); color:var(--err); }
+    .feedback { margin-top:.9rem; padding:.9rem 1rem; border-radius:10px; background:#f4f1eb; font-size:.93rem; display:none; }
+    .btn-next { margin-top:.9rem; width:100%; padding:.85rem; border:none; border-radius:10px; background:var(--accent2); color:#fff; font-size:1rem; font-weight:700; cursor:pointer; display:none; }
+    .result-box { display:none; text-align:center; padding:1rem 0; }
+    .score-big { font-size:2.4rem; font-weight:800; color:var(--accent); margin:.4rem 0; }
+    .aff-row { display:flex; flex-wrap:wrap; gap:.65rem; margin-top:1rem; }
+    .aff-btn { flex:1 1 200px; text-align:center; text-decoration:none; background:var(--accent); color:#fff; padding:.78rem 1rem; border-radius:10px; font-weight:700; font-size:.92rem; }
+    .aff-btn.sec { background:#fff; color:var(--accent); border:1.5px solid var(--accent); }
+    .seo-guide h2 { font-size:1.3rem; color:#3d131a; margin-top:1.4rem; }
+    .seo-guide h3 { font-size:1.05rem; margin-top:1.1rem; }
+    footer { text-align:center; padding:1.8rem 1rem; color:var(--muted); font-size:.85rem; border-top:1px solid var(--border); }
+    footer a { color:var(--accent); text-decoration:none; margin:0 .5rem; }
+  </style>
+<style id="seo50-faq-style">.seo50-faq-list{margin:8px 0 0}.seo50-faq-list dt{font-weight:750;margin:14px 0 4px;font-size:1rem}.seo50-faq-list dt:first-child{margin-top:2px}.seo50-faq-list dd{margin:0;opacity:.92;line-height:1.7}</style>
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="notopened">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="한자능력검정시험 급수별 실전 퀴즈 (8급~3급) | NotOpened 퀴즈">
+<meta property="og:description" content="대한검정회·한국어문회 한자능력검정시험 대비 8급~3급 실전 모의 퀴즈. 훈음, 독음, 부수, 사자성어 핵심 기출 유형을 무료로 풀고 예상 급수와 오답 노트를 바로 확인하세요.">
+<meta property="og:url" content="https://notopened.com/quiz/hanja-exam-level-quiz.html">
+<meta property="og:image" content="https://notopened.com/quiz/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="한자능력검정시험 급수별 실전 퀴즈 (8급~3급) | NotOpened 퀴즈">
+<meta name="twitter:description" content="대한검정회·한국어문회 한자능력검정시험 대비 8급~3급 실전 모의 퀴즈. 훈음, 독음, 부수, 사자성어 핵심 기출 유형을 무료로 풀고 예상 급수와 오답 노트를 바로 확인하세요.">
+<meta name="twitter:image" content="https://notopened.com/quiz/assets/og-image.png">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8827877441685174" crossorigin="anonymous"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2bf72b9207cb4808ae2c8fa004cc5ec0"}'></script><!-- End Cloudflare Web Analytics -->
+<script defer src="/assets/page-views.js" data-counter="https://notopened-page-views.notopened.workers.dev/count"></script>
+</head>
+<body>
+  <header>
+    <h1>한자능력검정시험 급수별 실전 퀴즈 (8급~3급)</h1>
+    <p>기초(8~6급)·중급(5~4급)·고급(3급) 중 원하는 급수를 선택해 10문항 실전 테스트를 풀어보세요. 즉시 해설과 오답 노트를 제공합니다.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="lvl-row" id="lvlRow">
+        <button class="lvl-btn active" data-lvl="basic" type="button">초급 (8급~6급)</button>
+        <button class="lvl-btn" data-lvl="mid" type="button">중급 (5급~4급)</button>
+        <button class="lvl-btn" data-lvl="high" type="button">고급 (준3급~3급)</button>
+      </div>
+
+      <div id="quizWrap">
+        <div class="hanja-stage">
+          <div class="q-meta" id="qMeta">문제 1 / 8</div>
+          <div class="hanja-big" id="hanjaBig">山川</div>
+          <div class="q-text" id="qText">다음 한자어의 올바른 독음(읽기)은?</div>
+        </div>
+        <div class="opts" id="opts"></div>
+        <div class="feedback" id="feedback"></div>
+        <button class="btn-next" id="nextBtn" type="button">다음 문제 →</button>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <h2>테스트 완료!</h2>
+        <div class="score-big" id="scoreBig">0 / 8</div>
+        <p id="gradeMsg"></p>
+        <div id="wrongList" style="text-align:left;margin-top:1rem;"></div>
+        <button class="btn-next" id="retryBtn" style="display:block;background:var(--accent);" type="button">다시 도전하기</button>
+        <div class="aff-row">
+          <a class="aff-btn" href="/quiz/korea-master-challenge/">한국 상식 400문제 마스터 챌린지 도전하기</a>
+          <a class="aff-btn sec" href="/quiz/sajaseongeo-proverb-quiz.html">사자성어·속담 퀴즈 이어서 풀기</a>
+        </div>
+      </div>
+    </section>
+
+
+    <article class="card seo-guide">
+      <h2>한자능력검정시험 급수 체계와 단기 합격 공부법</h2>
+      <p>한국어 어휘의 약 60~70%는 한자어로 구성되어 있어, 한자 급수 공부는 단순한 자격증 취득을 넘어 <strong>문해력, 독해 속도, 전공 용어 이해력</strong>을 끌어올리는 가장 확실한 방법입니다. 국내에서 가장 공신력이 높은 국가공인 한자 자격시험으로는 한국어문회, 대한검정회, 한국한자실력평가원 등이 있으며, 일반적으로 <strong>3급(배정한자 약 1,800자)</strong> 이상을 취득하면 다수의 기업·공기업·대학 졸업 요건에서 실질적인 공인 자격으로 인정받습니다.</p>
+
+      <h3>급수별 배정한자 수와 추천 대상</h3>
+      <p><strong>8급~6급(50자~300자)</strong>은 숫자, 요일, 자연(山·水·火·木), 가족 등 생활 필수 한자로 구성되어 초등학생 입문 과정에 적합합니다. <strong>5급~4급(500자~1,000자)</strong>부터는 교과서 핵심 개념어와 두 글자 한자어, 기초 사자성어가 본격적으로 등장해 중·고등학생의 내신 어휘력 강화에 큰 도움이 됩니다. <strong>준3급~3급(1,500자~1,817자)</strong>은 신문 사설과 계약서, 법률·경제 기사에 등장하는 추상 개념어와 반의어·유의어·약자(略字)까지 다루므로 성인 수험생에게 가장 인기 있는 목표 급수입니다.</p>
+
+      <h3>한 달 단기 합격을 위한 3단계 암기 전략</h3>
+      <p>첫째, 낱글자를 무작정 깜지로 쓰기보다 <strong>부수(部首)의 뜻</strong>을 먼저 묶어 외우세요. 예를 들어 '氵(삼수변)'은 물·흐름, '忄(심방변)'은 마음·감정, '訁(말씀언)'은 언어·평가와 직결되므로 처음 보는 한자도 뜻을 50% 이상 유추할 수 있습니다. 둘째, 시험 배점이 가장 높은 <strong>독음(읽기)과 훈음(뜻과 음)</strong>을 먼저 완벽히 잡은 뒤 쓰기(한자 쓰기)는 기출 빈출어 300개 위주로 압축하는 것이 70점 합격선을 넘기는 지름길입니다. 셋째, 틀린 한자는 반드시 실제 한국어 단어(예: 克服 극복, 矛盾 모순)와 연결해 소리 내어 읽으면 장기 기억 전환율이 크게 높아집니다.</p>
+    </article>
+  
+<section class="card seo50-faq" aria-labelledby="seo50-faq">
+<h2 id="seo50-faq">자주 묻는 질문 (FAQ)</h2>
+<dl class="seo50-faq-list"><dt>한자능력검정시험은 몇 점 이상이면 합격인가요?</dt><dd>한국어문회 기준 8급~4급은 70% 이상, 3급~특급 역시 대체로 70% 이상(급수·주관처별 세부 기준 상이) 득점하면 합격으로 인정됩니다.</dd><dt>초등학생과 직장인은 보통 몇 급부터 준비하나요?</dt><dd>초등 저학년은 8급~6급, 초등 고학년과 중학생은 5급~4급, 대학생과 직장인·공무원 수험생은 이력서 가산점과 어휘력 향상을 위해 준3급 또는 3급 이상을 많이 준비합니다.</dd></dl>
+</section>
+</main>
+
+  <footer>
+    <a href="/quiz/">NotOpened 퀴즈 홈</a> · <a href="/quiz/korean-spelling-quiz.html">맞춤법 퀴즈</a> · <a href="/quiz/adult-vocabulary-literacy-test.html">성인 어휘력 테스트</a>
+  </footer>
+
+  <script>
+    const BANK = {
+      basic: [
+        { h:"山川", q:"올바른 독음(읽기)은?", o:["산천","산수","천산","강산"], a:0, exp:"山(뫼 산) + 川(내 천) = 산천(산과 내)." },
+        { h:"春夏秋冬", q:"이 사자성어의 뜻으로 알맞은 것은?", o:["동서남북","봄·여름·가을·겨울","아침과 저녁","산과 바다"], a:1, exp:"春(봄 춘), 夏(여름 하), 秋(가을 추), 冬(겨울 동)으로 사계절을 뜻합니다." },
+        { h:"校", q:"이 한자의 훈음(뜻과 음)은?", o:["배울 학","학교 교","가르칠 교","책 서"], a:1, exp:"校는 '학교 교'이며 學校(학교), 校長(교장)에 쓰입니다." },
+        { h:"東西", q:"올바른 독음은?", o:["동서","남북","서동","동남"], a:0, exp:"東(동녘 동) + 西(서녘 서) = 동서." },
+        { h:"孝", q:"이 한자의 훈음은?", o:["사랑 애","효도 효","충성 충","믿을 신"], a:1, exp:"孝는 '효도 효'이며 孝道(효도), 孝子(효자)에 쓰입니다." },
+        { h:"安寧", q:"올바른 독음은?", o:["안녕","안정","평안","안심"], a:0, exp:"安(편안 안) + 寧(편안할 녕) = 안녕." },
+        { h:"問答", q:"올바른 독음은?", o:["문답","질문","문서","대답"], a:0, exp:"問(물을 문) + 答(대답 답) = 문답(묻고 대답함)." },
+        { h:"雪", q:"이 한자의 훈음은?", o:["비 우","구름 운","눈 설","바람 풍"], a:2, exp:"雪은 '눈 설'이며 白雪(백설), 暴雪(폭설)에 쓰입니다." }
+      ],
+      mid: [
+        { h:"克服", q:"올바른 독음은?", o:["극복","항복","극단","회복"], a:0, exp:"克(이길 극) + 服(복종할 복) = 극복(어려움을 이겨냄)." },
+        { h:"矛盾", q:"이 한자어의 뜻은?", o:["앞뒤가 맞지 않음","매우 정교함","서로 도우며 삼","변화가 빠름"], a:0, exp:"矛(창 모) + 盾(방패 순) = 모순. 말이나 행동의 앞뒤가 어긋남." },
+        { h:"謙遜", q:"올바른 독음은?", o:["겸손","겸허","공손","겸임"], a:0, exp:"謙(겸손할 겸) + 遜(겸손할 손) = 겸손." },
+        { h:"繁榮", q:"올바른 독음은?", o:["번영","번창","영광","번화"], a:0, exp:"繁(번성할 번) + 榮(영화 영) = 번영." },
+        { h:"脆弱", q:"올바른 독음은?", o:["취약","쇠약","허약","빈약"], a:0, exp:"脆(무를 취) + 弱(약할 약) = 취약(무르고 약함)." },
+        { h:"迅速", q:"'迅速'의 반의어로 가장 알맞은 것은?", o:["緩慢(완만)","敏捷(민첩)","急激(급격)","正確(정확)"], a:0, exp:"迅速(신속: 매우 빠름)의 반의어는 緩慢(완만: 느리고 더딤)입니다." },
+        { h:"節約", q:"올바른 독음은?", o:["절약","절제","약속","검약"], a:0, exp:"節(마디/아낄 절) + 約(맺을/검소할 약) = 절약." },
+        { h:"傍觀", q:"올바른 독음은?", o:["방관","방치","관찰","방해"], a:0, exp:"傍(곁 방) + 觀(볼 관) = 방관(곁에서 지켜보기만 함)." }
+      ],
+      high: [
+        { h:"彌縫", q:"올바른 독음은?", o:["미봉","비봉","미흡","봉합"], a:0, exp:"彌(두루 미) + 縫(꿰맬 봉) = 미봉(임시변통으로 꾸며 댐). 예: 미봉책." },
+        { h:"躊躇", q:"올바른 독음은?", o:["주저","저주","추저","조저"], a:0, exp:"躊(머뭇거릴 주) + 躇(머뭇거릴 저) = 주저(망설임)." },
+        { h:"貶下", q:"올바른 독음은?", o:["폄하","비하","편하","점하"], a:0, exp:"貶(떨어뜨릴 폄) + 下(아래 하) = 폄하(가치를 깎아내림)." },
+        { h:"拔本塞源", q:"이 사자성어의 올바른 독음은?", o:["발본색원","발본세원","발원색본","발근색원"], a:0, exp:"拔(뺄 발) 本(근본 본) 塞(막을 색) 源(근원 원) = 폐단의 뿌리를 뽑아 근원을 막음." },
+        { h:"恣意", q:"올바른 독음은?", o:["자의","자비","자세","자문"], a:0, exp:"恣(방자할 자) + 意(뜻 의) = 자의(자기 마음대로 해석·행동함)." },
+        { h:"乖離", q:"올바른 독음은?", o:["괴리","승리","이리","교리"], a:0, exp:"乖(어그러질 괴) + 離(떠날 리) = 괴리(서로 어그러져 동떨어짐)." },
+        { h:"煽動", q:"올바른 독음은?", o:["선동","감동","변동","충동"], a:0, exp:"煽(부채질할 선) + 動(움직일 동) = 선동(남을 부추겨 움직이게 함)." },
+        { h:"瓦解", q:"이 한자어의 뜻으로 알맞은 것은?", o:["기와가 깨지듯 조직이 무너짐","오래된 갈등이 풀림","새롭게 재건됨","단단하게 뭉침"], a:0, exp:"瓦(기와 와) + 解(풀 해) = 와해(조직·체계가 산산이 무너짐)." }
+      ]
+    };
+
+    let lvl = "basic", idx = 0, score = 0, wrongs = [];
+
+    function start(newLvl) {
+      lvl = newLvl; idx = 0; score = 0; wrongs = [];
+      document.getElementById("quizWrap").style.display = "block";
+      document.getElementById("resultBox").style.display = "none";
+      renderQ();
+    }
+
+    function renderQ() {
+      const list = BANK[lvl];
+      const item = list[idx];
+      document.getElementById("qMeta").textContent = `문제 ${idx + 1} / ${list.length}`;
+      document.getElementById("hanjaBig").textContent = item.h;
+      document.getElementById("qText").textContent = item.q;
+      document.getElementById("feedback").style.display = "none";
+      document.getElementById("nextBtn").style.display = "none";
+
+      const optsEl = document.getElementById("opts");
+      optsEl.innerHTML = item.o.map((t, i) => `<button class="opt-btn" data-i="${i}" type="button">${i + 1}. ${t}</button>`).join("");
+      optsEl.querySelectorAll(".opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => pick(parseInt(btn.dataset.i, 10)));
+      });
+    }
+
+    function pick(choice) {
+      const item = BANK[lvl][idx];
+      const btns = document.querySelectorAll(".opt-btn");
+      btns.forEach(b => b.disabled = true);
+      if (choice === item.a) {
+        score++;
+        btns[choice].classList.add("correct");
+      } else {
+        btns[choice].classList.add("wrong");
+        btns[item.a].classList.add("correct");
+        wrongs.push(item);
+      }
+      const fb = document.getElementById("feedback");
+      fb.innerHTML = `<strong>${choice === item.a ? "정답입니다!" : "오답입니다."}</strong> ${item.exp}`;
+      fb.style.display = "block";
+      document.getElementById("nextBtn").style.display = "block";
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      idx++;
+      if (idx < BANK[lvl].length) renderQ();
+      else showResult();
+    });
+
+    function showResult() {
+      const total = BANK[lvl].length;
+      const pct = Math.round((score / total) * 100);
+      document.getElementById("quizWrap").style.display = "none";
+      document.getElementById("resultBox").style.display = "block";
+      document.getElementById("scoreBig").textContent = `${score} / ${total} (${pct}점)`;
+      document.getElementById("gradeMsg").textContent = pct >= 70
+        ? "축하합니다! 한자능력검정시험 합격 기준선(70점)을 넘는 탄탄한 실력입니다."
+        : "합격 기준선(70점)까지 조금만 더! 아래 오답 노트를 복습하고 다시 도전해 보세요.";
+
+      document.getElementById("wrongList").innerHTML = wrongs.length
+        ? `<h3>오답 노트 (${wrongs.length}문항)</h3>` + wrongs.map(w => `<p style="font-size:.92rem;border-bottom:1px solid #e4ddd2;padding-bottom:.45rem;"><strong>${w.h}</strong> — 정답: ${w.o[w.a]}<br><span style="color:#655f57;">${w.exp}</span></p>`).join("")
+        : `<p style="text-align:center;color:#237a4b;font-weight:700;">틀린 문제가 없습니다! 다음 급수에도 도전해 보세요.</p>`;
+    }
+
+    document.getElementById("retryBtn").addEventListener("click", () => start(lvl));
+    document.getElementById("lvlRow").addEventListener("click", e => {
+      if (!e.target.matches(".lvl-btn")) return;
+      document.querySelectorAll(".lvl-btn").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      start(e.target.dataset.lvl);
+    });
+    start("basic");
+  </script>
+</body>
+</html>
