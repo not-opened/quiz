@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한국 상식 퀴즈 &amp; 학습 통합 허브 — 400문제·연표 게임·핵심 가이드 | notopened.com</title>
+<meta name="description" content="한국사·지리·경제·문화 400문제 마스터 챌린지, 한국사 연표 순서 맞추기 게임, 핵심 정리 가이드를 실시간 검색과 필터로 한눈에 탐색하세요.">
+<link rel="canonical" href="https://notopened.com/quiz/hub/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="한국 상식 퀴즈 &amp; 학습 통합 허브 | notopened.com">
+<meta property="og:description" content="400문제 퀴즈, 한국사 연표 게임, 3대 핵심 학습 가이드를 실시간 검색·필터와 내 기록 배지로 관리하세요.">
+<meta property="og:url" content="https://notopened.com/quiz/hub/">
+<meta property="og:image" content="https://notopened.com/quiz/og/og-quiz-master-400.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://notopened.com/quiz/og/og-quiz-master-400.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "한국 상식 퀴즈 & 학습 통합 허브",
+  "url": "https://notopened.com/quiz/hub/",
+  "inLanguage": "ko",
+  "dateModified": "2026-12-25"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "퀴즈 통합 허브에서는 어떤 콘텐츠를 이용할 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "한국 상식 400문제 마스터 챌린지(데일리 10문제·10초 타임어택 포함), 한국사 40대 사건 연표 순서 맞추기 게임, 그리고 한국사·지리·경제법률 핵심 정리 가이드 3종을 모두 무료로 이용할 수 있습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "내 최고 기록 배지는 어떻게 연동되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "각 퀴즈와 타임라인 게임을 플레이하면 최고 점수와 도전 횟수가 브라우저 로컬 저장소에 자동 저장되어 허브 상단 대시보드에 실시간으로 표시됩니다."
+      }
+    }
+  ]
+}
+</script>
+<!-- PICKLE_INTEGRATION_NOTE: AdSense(ca-pub-8827877441685174) 및 Cloudflare Web Analytics(token: 2bf72b9207cb4808ae2c8fa004cc5ec0) 기존 사이트 공통 스크립트는 배포 시 유지 -->
+<style>
+  :root { --bg:#f8fafc; --card:#fff; --ink:#0f172a; --muted:#475569; --accent:#2563eb; --border:#e2e8f0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; background:var(--bg); color:var(--ink); line-height:1.65; }
+  .topbar { background:#0f172a; color:#fff; padding:12px 18px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+  .topbar a { color:#e2e8f0; text-decoration:none; font-size:0.9rem; font-weight:600; }
+  .nav-links { display:flex; flex-wrap:wrap; gap:14px; }
+  .wrap { max-width:1040px; margin:0 auto; padding:24px 16px 64px; }
+  .hero { background:linear-gradient(135deg,#0f172a,#1d4ed8); color:#fff; border-radius:20px; padding:28px 24px; margin-bottom:20px; }
+  .hero h1 { margin:0 0 8px; font-size:1.75rem; }
+  .hero p { margin:0; color:#dbeafe; }
+  .stats-bar { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:18px; }
+  .stat-box { background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px 16px; }
+  .stat-label { font-size:0.82rem; color:var(--muted); font-weight:600; }
+  .stat-val { font-size:1.35rem; font-weight:800; color:#1d4ed8; margin-top:2px; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; align-items:center; }
+  .search-input { flex:1; min-width:220px; padding:11px 14px; border:1px solid #cbd5e1; border-radius:10px; font-size:0.95rem; }
+  .chip { border:1px solid var(--border); background:#fff; padding:9px 14px; border-radius:999px; font-weight:700; cursor:pointer; font-size:0.88rem; }
+  .chip.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:16px; }
+  .item-card { background:#fff; border:1px solid var(--border); border-radius:16px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; transition:0.15s; }
+  .item-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 8px 20px rgba(37,99,235,0.08); }
+  .tag { display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.78rem; font-weight:700; background:#eff6ff; color:#1d4ed8; margin-bottom:8px; }
+  .item-card h2 { margin:0 0 8px; font-size:1.12rem; }
+  .item-card p { margin:0 0 14px; font-size:0.9rem; color:var(--muted); }
+  .item-link { display:inline-block; background:#0f172a; color:#fff; text-decoration:none; padding:9px 14px; border-radius:9px; font-weight:700; font-size:0.88rem; text-align:center; }
+  .item-link:hover { background:var(--accent); }
+  .faq-card { background:#fff; border:1px solid var(--border); border-radius:16px; padding:20px; margin-top:24px; }
+  .faq-card dt { font-weight:700; margin-top:12px; }
+  .faq-card dd { margin:4px 0 0; color:var(--muted); font-size:0.92rem; }
+</style>
+
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://notopened.com/"}, {"@type": "ListItem", "position": 2, "name": "quiz", "item": "https://notopened.com/quiz/"}, {"@type": "ListItem", "position": 3, "name": "한국 상식 퀴즈 &amp; 학습 통합 허브 — 400문제·연표 게임·핵심 가이드 | notopened.com", "item": "https://notopened.com/quiz/hub/"}]}
+</script>
+
+<style id="v5-print-style">
+@media print {
+  nav, .topbar, .nav-links, .controls, .move-btns, .cta-box, button { display: none !important; }
+  body { background: #ffffff !important; color: #000000 !important; }
+  .card, .item-card, .hub-card { box-shadow: none !important; border: 1px solid #cccccc !important; break-inside: avoid; }
+  a { color: #000000 !important; text-decoration: underline !important; }
+}
+</style>
+</head>
+<script defer src="/assets/page-views.js" data-counter="https://notopened-page-views.notopened.workers.dev/count"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8827877441685174" crossorigin="anonymous"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2bf72b9207cb4808ae2c8fa004cc5ec0"}'></script><!-- End Cloudflare Web Analytics -->
+
+<body>
+<nav class="topbar" aria-label="퀴즈 통합 허브 메뉴">
+  <a href="/quiz/hub/"><strong>notopened 퀴즈 허브</strong></a>
+  <div class="nav-links">
+    <a href="/quiz/korea-master-challenge/">400문제 마스터</a>
+    <a href="/quiz/tools/korean-history-timeline-game/">한국사 연표 게임</a>
+    <a href="/quiz/guides/korean-history-timeline/">한국사 가이드</a>
+    <a href="/quiz/guides/korea-geography-landmarks/">지리 가이드</a>
+    <a href="/quiz/guides/economy-law/">경제·법률 가이드</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>한국 상식 퀴즈 &amp; 학습 통합 허브</h1>
+    <p>400문제 상식 마스터, 한국사 연표 타임라인 게임, 분야별 핵심 정리 가이드를 실시간 검색과 필터로 바로 시작하세요.</p>
+  </section>
+
+  <section class="stats-bar" aria-label="내 학습 기록">
+    <div class="stat-box"><div class="stat-label">400문제 마스터 최고 정답률</div><div class="stat-val" id="st-mc">도전 전</div></div>
+    <div class="stat-box"><div class="stat-label">한국사 연표 정렬 최고 기록</div><div class="stat-val" id="st-sort">0 / 5</div></div>
+    <div class="stat-box"><div class="stat-label">한국사 60초 대결 최고 점수</div><div class="stat-val" id="st-duel">0점</div></div>
+  </section>
+
+  <section class="controls" aria-label="검색 및 필터">
+    <input type="search" id="hub-search" class="search-input" placeholder="키워드 검색 (예: 400문제, 한국사, 연표, 지리, 경제, 법률)" oninput="renderCards()">
+    <button type="button" class="chip active" onclick="setCat('all',this)">전체 (5)</button>
+    <button type="button" class="chip" onclick="setCat('game',this)">인터랙티브 퀴즈·게임 (2)</button>
+    <button type="button" class="chip" onclick="setCat('guide',this)">핵심 학습 가이드 (3)</button>
+  </section>
+
+  <section id="hub-grid" class="grid"></section>
+
+  <section class="faq-card">
+    <h2 style="margin-top:0;font-size:1.15rem;">자주 묻는 질문 (FAQ)</h2>
+    <dl>
+      <dt>퀴즈 통합 허브에서는 어떤 콘텐츠를 이용할 수 있나요?</dt>
+      <dd>한국 상식 400문제 마스터 챌린지(데일리 10문제·10초 타임어택 포함), 한국사 40대 사건 연표 순서 맞추기 게임, 그리고 한국사·지리·경제법률 핵심 정리 가이드 3종을 모두 무료로 이용할 수 있습니다.</dd>
+      <dt>내 최고 기록 배지는 어떻게 연동되나요?</dt>
+      <dd>각 퀴즈와 타임라인 게임을 플레이하면 최고 점수와 도전 횟수가 브라우저 로컬 저장소에 자동 저장되어 허브 상단 대시보드에 실시간으로 표시됩니다.</dd>
+    </dl>
+  </section>
+</main>
+
+<script>
+const ITEMS = [
+  { cat:"game", badge:"인터랙티브 퀴즈 · v5", title:"한국 상식 400문제 마스터 챌린지", desc:"한국사·지리·경제법률·문화과학 각 100문항 총 400문제! 데일리 10문제와 10초 타임어택 모드 지원.", url:"/quiz/korea-master-challenge/", keys:"400문제 상식 퀴즈 한국사 지리 경제 법률 문화 과학 데일리 타임어택" },
+  { cat:"game", badge:"타임라인 게임 · NEW", title:"한국사 연표 순서 맞추기 게임", desc:"고조선 건국부터 1987년 6월 민주 항쟁까지 40대 핵심 사건을 연대순으로 정렬하고 60초 대결을 펼치세요.", url:"/quiz/tools/korean-history-timeline-game/", keys:"한국사 연표 순서 타임라인 게임 스피드 대결 고조선 조선 근현대사" },
+  { cat:"guide", badge:"핵심 가이드", title:"한국사 핵심 연표 완벽 정리", desc:"선사시대부터 대한민국 현대사까지 시험·상식 필수 사건을 시대순 표와 해설로 한눈에 정리했습니다.", url:"/quiz/guides/korean-history-timeline/", keys:"한국사 연표 정리 가이드 역사 시험" },
+  { cat:"guide", badge:"핵심 가이드", title:"대한민국 지리·명소 핵심 가이드", desc:"광역자치단체, 하천, 국립공원, 유네스코 세계유산 등 한국 지리 빈출 핵심 포인트를 모았습니다.", url:"/quiz/guides/korea-geography-landmarks/", keys:"한국 지리 명소 국립공원 유네스코 섬 하천 가이드" },
+  { cat:"guide", badge:"핵심 가이드", title:"생활 경제·법률 핵심 상식 가이드", desc:"금리·환율·부동산 등기·임대차보호법·근로기준법 등 실생활 필수 경제·법률 개념을 쉽게 풀었습니다.", url:"/quiz/guides/economy-law/", keys:"경제 법률 금리 환율 부동산 임대차 근로기준법 가이드" }
+];
+let curCat = "all";
+
+function setCat(c, btn) {
+  curCat = c;
+  document.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderCards();
+}
+
+function renderCards() {
+  const q = (document.getElementById("hub-search").value || "").trim().toLowerCase();
+  const filtered = ITEMS.filter(it => (curCat === "all" || it.cat === curCat) && (!q || (it.title + " " + it.desc + " " + it.keys).toLowerCase().includes(q)));
+  const grid = document.getElementById("hub-grid");
+  if (!filtered.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;padding:28px;text-align:center;color:#64748b;">검색 조건에 맞는 콘텐츠가 없습니다.</div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(it => `
+    <article class="item-card">
+      <div>
+        <span class="tag">${it.badge}</span>
+        <h2>${it.title}</h2>
+        <p>${it.desc}</p>
+      </div>
+      <a class="item-link" href="${it.url}">바로 시작하기 →</a>
+    </article>
+  `).join("");
+}
+
+(function initStats() {
+  try {
+    const mc = JSON.parse(localStorage.getItem("quiz_master_stats") || "null");
+    if (mc && mc.plays) document.getElementById("st-mc").textContent = mc.best + "% (" + mc.plays + "회)";
+    const tl = JSON.parse(localStorage.getItem("quiz_timeline_stats") || "null");
+    if (tl) {
+      document.getElementById("st-sort").textContent = (tl.sortBest || 0) + " / 5";
+      document.getElementById("st-duel").textContent = (tl.duelBest || 0) + "점";
+    }
+  } catch(e) {}
+})();
+
+renderCards();
+</script>
+</body>
+</html>
