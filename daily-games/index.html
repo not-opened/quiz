@@ -119,7 +119,7 @@ html, body {
   font-family: var(--font-sans);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .sr-only {
@@ -395,6 +395,21 @@ html, body {
   gap: 18px;
   align-items: start;
 }
+.cw-sticky-dock {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface);
+  padding: 6px 0 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.cw-sticky-dock .cw-active-clue {
+  margin-bottom: 8px;
+}
+.cw-sticky-dock .cw-word-bar {
+  margin-bottom: 0;
+}
 .cw-active-clue {
   background: var(--cw-word);
   border: 1px solid var(--border);
@@ -404,6 +419,54 @@ html, body {
   font-size: 14px;
 }
 .cw-active-clue strong { color: var(--accent); margin-right: 6px; }
+.cw-word-bar {
+  margin-bottom: 12px;
+}
+.cw-word-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.cw-word-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cw-word-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.cw-word-input::placeholder {
+  color: var(--ink-muted);
+  font-weight: 500;
+  font-size: 13.5px;
+}
+.cw-word-form .btn {
+  flex-shrink: 0;
+  height: 42px;
+  padding: 0 13px;
+}
+@media (max-width: 640px) {
+  .cw-word-input, .cw-word-form .btn {
+    min-height: 44px;
+    height: 44px;
+  }
+  .cw-word-form .btn {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+}
 .cw-grid {
   display: grid;
   gap: 2px;
@@ -1195,10 +1258,84 @@ html, body {
 .s9-key.note-on{background:var(--gold);border-color:var(--gold);color:#111827;}
 .s9-status{font-size:12.5px;font-weight:700;color:var(--muted);text-align:center;}
 
+
+/* === ZERO-SCROLL SUDOKU FIT & STICKY KEYPAD === */
+#panel-sudoku .card { padding: 12px 14px; }
+#panel-sudoku .toolbar { margin-bottom: 8px; padding-bottom: 8px; }
+#panel-sudoku .status-bar { margin-bottom: 10px; padding: 8px 10px; font-size: 13px; }
+.s9-modebar { margin-bottom: 10px; }
+.sd-grid {
+  width: min(100%, 320px, 48dvh);
+  margin: 0 auto;
+}
+.sd-keypad {
+  width: min(100%, 320px);
+  margin: 10px auto 0;
+  position: sticky;
+  bottom: 6px;
+  z-index: 25;
+  background: var(--surface);
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.09);
+}
+.s9-wrap { gap: 8px; }
+.s9-grid {
+  width: min(100%, 384px, 52dvh);
+}
+.s9-pad {
+  width: min(100%, 384px);
+  position: sticky;
+  bottom: 6px;
+  z-index: 25;
+  background: var(--surface);
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.09);
+}
+@media (max-width: 640px) {
+  .sd-grid { width: min(100%, 310px, 46dvh); }
+  .s9-grid { width: min(100%, 360px, 50dvh); }
+  .s9-key { height: 42px; font-size: 16px; }
+  .sd-key { min-height: 44px; font-size: 17px; }
+}
+
+
+/* === ZERO-SCROLL MINESWEEPER FIT & STICKY MODE BAR === */
+#panel-minesweeper .card { padding: 12px 14px; }
+#panel-minesweeper .toolbar { margin-bottom: 8px; padding-bottom: 8px; }
+#panel-minesweeper .status-bar { margin-bottom: 10px; padding: 8px 10px; font-size: 13px; }
+.ms-hud {
+  width: min(100%, 384px, 54dvh);
+  margin: 0 auto 8px;
+}
+.ms-grid {
+  width: min(100%, 384px, 54dvh);
+  margin: 0 auto;
+}
+.ms-mode-bar {
+  width: min(100%, 384px);
+  margin: 8px auto 0;
+  position: sticky;
+  bottom: 6px;
+  z-index: 25;
+  background: var(--surface);
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.09);
+}
+@media (max-width: 640px) {
+  .ms-hud, .ms-grid { width: min(100%, 360px, 52dvh); }
+  .ms-mode-bar { width: min(100%, 360px); }
+}
+
 </style>
-<script defer src="/assets/page-views.js" data-counter="https://notopened-page-views.notopened.workers.dev/count"></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8827877441685174" crossorigin="anonymous"></script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2bf72b9207cb4808ae2c8fa004cc5ec0"}'></script><!-- End Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2bf72b9207cb4808ae2c8fa004cc5ec0"}'></script>
+<script defer src="/assets/page-views.js" data-counter="https://notopened-page-views.notopened.workers.dev/count"></script>
 </head>
 <body>
 <div class="wrap">
@@ -1274,11 +1411,20 @@ html, body {
         </div>
       </div>
       <div id="cw-status" class="status-bar">
-        <span id="cw-status-text">칸을 클릭해 한글 1글자씩 입력하세요.</span>
+        <span id="cw-status-text">열쇠말을 눌러 단어를 한 번에 입력하거나, 칸을 눌러 1글자씩 고치세요.</span>
         <span id="cw-progress">0 / 0칸</span>
       </div>
-      <div class="cw-active-clue" id="cw-active-clue">
-        <strong>안내</strong> 퍼즐 칸이나 아래 열쇠말을 선택하면 설명이 표시됩니다.
+      <div class="cw-sticky-dock" id="cw-sticky-dock">
+        <div class="cw-active-clue" id="cw-active-clue">
+          <strong>안내</strong> 퍼즐 칸이나 아래 열쇠말을 선택하면 설명이 표시됩니다.
+        </div>
+        <div class="cw-word-bar" id="cw-word-bar">
+          <form id="cw-word-form" class="cw-word-form" autocomplete="off">
+            <input type="text" id="cw-word-input" class="cw-word-input" placeholder="단어를 한 번에 입력하세요" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="선택한 낱말 한 번에 입력">
+            <button type="submit" class="btn primary sm" id="cw-word-submit">입력</button>
+            <button type="button" class="btn sm" id="cw-word-next" title="다음 안 푼 열쇠말로 이동">다음 →</button>
+          </form>
+        </div>
       </div>
       <div class="cw-layout">
         <div>
@@ -1356,6 +1502,10 @@ html, body {
   <!-- ==================== 3. SUDOKU PANEL ==================== -->
   <section id="panel-sudoku" class="panel" aria-label="4×4 미니 스도쿠">
     <div class="card">
+      <div class="s9-modebar" id="s9Modebar">
+  <button type="button" class="s9-mtab active" id="s9Tab4">미니 4×4 (130제)</button>
+  <button type="button" class="s9-mtab" id="s9Tab9">클래식 9×9 (90제 · 연필 메모)</button>
+</div>
       <div class="toolbar">
         <div class="toolbar-left">
           <select id="sd-select" class="ed-select" aria-label="스도쿠 문제 선택"></select>
@@ -1372,10 +1522,6 @@ html, body {
         <span id="sd-diff-badge">난이도</span>
       </div>
       
-<div class="s9-modebar" id="s9Modebar">
-  <button type="button" class="s9-mtab active" id="s9Tab4">미니 4×4 (130제)</button>
-  <button type="button" class="s9-mtab" id="s9Tab9">클래식 9×9 (90제 · 연필 메모)</button>
-</div>
 <div class="s9-wrap" id="s9Wrap">
   <div class="s9-bar">
     <select class="sel ed-select" id="s9Select" aria-label="9x9 스도쿠 문제 선택"></select>
@@ -1506,7 +1652,7 @@ html, body {
   <!-- Share Bar -->
   <section class="share-box" aria-label="결과 공유">
     <div class="share-summary" id="share-summary">
-      오늘의 진행률: <strong>0 / 3 완료</strong> · 내장 퍼즐 <strong>338제</strong> (낱말 78호 · 체스 130제 · 스도쿠 130제)
+      오늘의 진행률: <strong>0 / 3 완료</strong> · 내장 퍼즐 <strong>680제</strong> (낱말 100호 · 체스 180제 · 스도쿠 220제 · 지뢰찾기 100제 · 커넥션스 80제)
     </div>
     <button type="button" class="btn primary" id="btn-share">📋 카카오톡 · X 결과 공유</button>
   </section>
@@ -2021,13 +2167,33 @@ const BUILTIN_DATA = {"version":"4.0-5in1-570","built_at":"2026-12-26T09:32:00+0
             checkCrosswordSolved(false);
             return;
           }
-          // Prefer last completed Hangul syllable if present, otherwise last char
-          const syllables = clean.match(/[가-힣]/g);
-          const ch = syllables ? syllables[syllables.length - 1] : clean.slice(-1);
+          // If user pasted/entered multiple Hangul syllables into a cell, distribute along active word
+          const syllables = clean.match(/[가-힣A-Za-z0-9]/g);
+          if (syllables && syllables.length > 1) {
+            const activeW = getActiveWordObj();
+            const startIdx = activeW ? activeW.cells.indexOf(key) : -1;
+            if (activeW && startIdx >= 0) {
+              for (let j = 0; j < syllables.length && startIdx + j < activeW.cells.length; j++) {
+                const ck = activeW.cells[startIdx + j];
+                cwValues[ck] = syllables[j];
+                const cellEl = document.querySelector(`#cw-grid .cw-cell[data-key="${ck}"]`);
+                const cellInp = cellEl ? cellEl.querySelector("input") : null;
+                if (cellInp) cellInp.value = syllables[j];
+              }
+              safeSet(cwSaveKey(cwModel.cw.id), cwValues);
+              updateCwProgressAndClues();
+              syncCwWordBar(false);
+              checkCrosswordSolved(true);
+              return;
+            }
+          }
+          const hangul = clean.match(/[가-힣]/g);
+          const ch = hangul ? hangul[hangul.length - 1] : clean.slice(-1);
           inp.value = ch;
           cwValues[key] = ch;
           safeSet(cwSaveKey(cwModel.cw.id), cwValues);
           updateCwProgressAndClues();
+          syncCwWordBar(false);
           if (shouldAdvance && ch && /[가-힣A-Za-z0-9]/.test(ch)) {
             advanceCwCursor(key);
           }
@@ -2097,7 +2263,7 @@ const BUILTIN_DATA = {"version":"4.0-5in1-570","built_at":"2026-12-26T09:32:00+0
         cwActiveDir = w.dir;
         const firstEmpty = w.cells.find((k) => !cwValues[k]) || w.cells[0];
         cwActiveCell = firstEmpty;
-        highlightCwSelection(true);
+        highlightCwSelection(false, true);
         playSfx("tap");
       });
       (w.dir === "A" ? ulA : ulD).appendChild(li);
@@ -2107,7 +2273,99 @@ const BUILTIN_DATA = {"version":"4.0-5in1-570","built_at":"2026-12-26T09:32:00+0
     updateCwProgressAndClues();
   }
 
-  function highlightCwSelection(shouldFocus) {
+  function syncCwWordBar(focusWordInput) {
+    const activeW = getActiveWordObj();
+    const wordInp = document.getElementById("cw-word-input");
+    if (!activeW || !wordInp) return;
+    const dirTxt = activeW.dir === "A" ? "가로" : "세로";
+    const chars = activeW.cells.map((k) => cwValues[k] || "");
+    const allFilled = chars.every((ch) => ch.length > 0);
+    const anyFilled = chars.some((ch) => ch.length > 0);
+    const pattern = chars.map((ch) => ch || "_").join(" ");
+    wordInp.placeholder = anyFilled
+      ? `${activeW.num}번 ${dirTxt} (${pattern}) · ${activeW.ans.length}글자 한 번에 입력`
+      : `${activeW.num}번 ${dirTxt} ${activeW.ans.length}글자 한 번에 입력`;
+    if (document.activeElement !== wordInp) {
+      wordInp.value = allFilled ? chars.join("") : "";
+    }
+    if (focusWordInput) {
+      wordInp.value = allFilled ? chars.join("") : "";
+      wordInp.focus();
+      if (allFilled) {
+        try { wordInp.select(); } catch (e) {}
+      }
+    }
+  }
+
+  function jumpNextUnsolvedCwWord(focusWordInput) {
+    if (!cwModel || !cwModel.words.length) return;
+    const activeW = getActiveWordObj();
+    const ordered = [
+      ...cwModel.words.filter((w) => w.dir === "A").sort((a, b) => a.num - b.num),
+      ...cwModel.words.filter((w) => w.dir === "D").sort((a, b) => a.num - b.num)
+    ];
+    const curIdx = activeW ? ordered.findIndex((w) => w.wi === activeW.wi) : -1;
+    let target = null;
+    for (let step = 1; step <= ordered.length; step++) {
+      const cand = ordered[(curIdx + step) % ordered.length];
+      const isFilled = cand.cells.every((k) => (cwValues[k] || "").trim().length > 0);
+      if (!isFilled) {
+        target = cand;
+        break;
+      }
+    }
+    if (!target) {
+      target = ordered[(curIdx + 1) % ordered.length];
+    }
+    if (target) {
+      cwActiveDir = target.dir;
+      cwActiveCell = target.cells.find((k) => !cwValues[k]) || target.cells[0];
+      highlightCwSelection(false, Boolean(focusWordInput));
+    }
+  }
+
+  function applyCwWordInput(rawText) {
+    const activeW = getActiveWordObj();
+    const wordInp = document.getElementById("cw-word-input");
+    if (!activeW || !wordInp) return;
+    const clean = (rawText || "").replace(/\s+/g, "");
+    if (!clean) {
+      showToast("입력할 단어를 먼저 적어 주세요.");
+      wordInp.focus();
+      return;
+    }
+    const chars = Array.from(clean).slice(0, activeW.ans.length);
+    for (let i = 0; i < chars.length; i++) {
+      const ck = activeW.cells[i];
+      cwValues[ck] = chars[i];
+      const cellEl = document.querySelector(`#cw-grid .cw-cell[data-key="${ck}"]`);
+      if (cellEl) {
+        const cellInp = cellEl.querySelector("input");
+        if (cellInp) cellInp.value = chars[i];
+        cellEl.classList.remove("wrong", "pop");
+        void cellEl.offsetWidth;
+        cellEl.classList.add("pop");
+      }
+    }
+    safeSet(cwSaveKey(cwModel.cw.id), cwValues);
+    updateCwProgressAndClues();
+    playSfx("tap");
+    const solvedNow = checkCrosswordSolved(true);
+    wordInp.value = "";
+    if (!solvedNow) {
+      if (chars.length < activeW.ans.length) {
+        showToast(`${activeW.ans.length}글자 단어예요 (${chars.length}글자 입력됨)`);
+        syncCwWordBar(false);
+        wordInp.focus();
+      } else {
+        jumpNextUnsolvedCwWord(true);
+      }
+    } else {
+      wordInp.blur();
+    }
+  }
+
+  function highlightCwSelection(shouldFocus, focusWordInput) {
     const activeW = getActiveWordObj();
     const activeSet = new Set(activeW ? activeW.cells : []);
     document.querySelectorAll("#cw-grid .cw-cell:not(.black)").forEach((cell) => {
@@ -2136,6 +2394,7 @@ const BUILTIN_DATA = {"version":"4.0-5in1-570","built_at":"2026-12-26T09:32:00+0
       document.getElementById("cw-active-clue").innerHTML =
         `<strong>${activeW.num}번 ${dirTxt} (${activeW.ans.length}글자)</strong> ${activeW.clue}${chPill}`;
     }
+    syncCwWordBar(Boolean(focusWordInput));
   }
 
   function advanceCwCursor(curKey) {
@@ -2225,9 +2484,10 @@ const BUILTIN_DATA = {"version":"4.0-5in1-570","built_at":"2026-12-26T09:32:00+0
       }
     } else {
       statusBar.className = "status-bar";
-      statusText.textContent = "칸을 클릭해 한글 1글자씩 입력하세요. 같은 칸을 다시 클릭하면 가로/세로 방향이 바뀝니다.";
+      statusText.textContent = "열쇠말을 눌러 단어를 한 번에 입력하거나, 칸을 눌러 1글자씩 고치세요. (같은 칸 재클릭: 가로/세로 전환)";
       notesBox.classList.remove("show");
     }
+    return allCorrect;
   }
 
   document.getElementById("cw-select").addEventListener("change", (e) => {
@@ -2320,6 +2580,16 @@ const BUILTIN_DATA = {"version":"4.0-5in1-570","built_at":"2026-12-26T09:32:00+0
     renderCrossword();
     checkCrosswordSolved(true);
   });
+    document.getElementById("cw-word-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const wordInp = document.getElementById("cw-word-input");
+    applyCwWordInput(wordInp ? wordInp.value : "");
+  });
+  document.getElementById("cw-word-next").addEventListener("click", () => {
+    playSfx("tap");
+    jumpNextUnsolvedCwWord(true);
+  });
+
   document.getElementById("cw-reset").addEventListener("click", () => {
     cwValues = {};
     safeSet(cwSaveKey(cwModel.cw.id), {});
