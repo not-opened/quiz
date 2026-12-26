@@ -112,4 +112,11 @@
   <url>
     <loc>https://notopened.com/quiz/world-capitals-flags-quiz.html</loc>
     <lastmod>2026-12-26</lastmod>
-  </url></urlset>
+  </url>
+  <url>
+    <loc>https://notopened.com/quiz/daily-games/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+</urlset>
