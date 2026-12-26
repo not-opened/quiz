@@ -3580,7 +3580,7 @@ const BUILTIN_DATA = {"version":"4.0-5in1-570","built_at":"2026-12-26T09:32:00+0
       `💣 지뢰찾기: ${msTxt}`,
       `🔗 커넥션스: ${rec.cn ? "🟩 완료" : "⬜ 도전 중"}${cnGridLines}`,
       doneCount === 5 ? `👑 오늘의 5관왕 달성! (🔥 ${st}일 연속)` : `🔥 현재 연속 기록: ${st}일`,
-      `👉 https://notopened.com/quiz/notopened-daily-games.html`
+      `👉 ${location.protocol.startsWith('http') ? location.origin + location.pathname : 'https://notopened.com/quiz/daily-games/'}`
     ].join("\n");
 
     const onSuccess = () => {
@@ -3898,7 +3898,7 @@ const BUILTIN_DATA = {"version":"4.0-5in1-570","built_at":"2026-12-26T09:32:00+0
     });
     document.getElementById("s9ShareBtn").addEventListener("click", ()=>{
       const p = LIST[s9.idx];
-      s9Copy(`NotOpened 9×9 Sudoku #${p.id} (${p.diff})\n🔢 ${s9.solved ? "✅" : "⏳"} (힌트 ${s9.hints})\nhttps://notopened.com/quiz/daily-games/`);
+      s9Copy(`NotOpened 9×9 Sudoku #${p.id} (${p.diff})\n🔢 ${s9.solved ? "✅" : "⏳"} (힌트 ${s9.hints})\n${location.protocol.startsWith('http') ? location.origin + location.pathname : 'https://notopened.com/quiz/daily-games/'}`);
     });
     document.querySelectorAll("#s9Pad .s9-key").forEach(b=>b.addEventListener("click", ()=>s9Input(Number(b.dataset.n))));
     document.addEventListener("keydown", e=>{
