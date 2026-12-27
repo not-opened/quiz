@@ -1991,19 +1991,60 @@ const BUILTIN_DATA = {"version":"4.0-5in1-570","built_at":"2026-12-26T09:32:00+0
   });
 
   /* ==================== TABS ==================== */
+  const GAME_TABS = ["crossword", "chess", "sudoku", "minesweeper", "connections"];
+
+  function normalizeGameId(raw) {
+    if (!raw) return "";
+    try {
+      return decodeURIComponent(String(raw)).trim().replace(/^#/, "").toLowerCase();
+    } catch (e) {
+      return String(raw).trim().replace(/^#/, "").toLowerCase();
+    }
+  }
+
+  function gameFromLocation() {
+    const hashId = normalizeGameId(location.hash);
+    if (GAME_TABS.indexOf(hashId) !== -1) return hashId;
+    try {
+      const params = new URLSearchParams(location.search);
+      const queryId = normalizeGameId(params.get("game") || params.get("tab"));
+      if (GAME_TABS.indexOf(queryId) !== -1) return queryId;
+    } catch (e) {}
+    return "crossword";
+  }
+
+  function activateGameTab(target, opts) {
+    const play = !opts || opts.play !== false;
+    const updateUrl = !!(opts && opts.updateUrl);
+    if (GAME_TABS.indexOf(target) === -1) target = "crossword";
+    const btn = document.querySelector('.tab-btn[data-tab="' + target + '"]');
+    if (!btn) return;
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.querySelectorAll(".panel").forEach((p) => {
+      p.classList.toggle("active", p.id === "panel-" + target);
+    });
+    if (updateUrl) {
+      const nextHash = "#" + target;
+      if (location.hash !== nextHash) {
+        history.replaceState(null, "", location.pathname + location.search + nextHash);
+      }
+    }
+    if (play) playSfx("tap");
+  }
+
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const target = btn.getAttribute("data-tab");
-      document.querySelectorAll(".tab-btn").forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-selected", active ? "true" : "false");
-      });
-      document.querySelectorAll(".panel").forEach((p) => {
-        p.classList.toggle("active", p.id === "panel-" + target);
-      });
-      playSfx("tap");
+      activateGameTab(btn.getAttribute("data-tab"), { play: true, updateUrl: true });
     });
+  });
+
+  activateGameTab(gameFromLocation(), { play: false, updateUrl: false });
+  window.addEventListener("hashchange", () => {
+    activateGameTab(gameFromLocation(), { play: false, updateUrl: false });
   });
 
   /* ==================== 1. CROSSWORD ENGINE ==================== */
