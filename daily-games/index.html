@@ -2117,9 +2117,10 @@ const BUILTIN_DATA = {"version":"4.0-5in1-570","built_at":"2026-12-26T09:32:00+0
     bCn.classList.toggle("done", !!rec.cn);
 
     const doneCount = (rec.cw ? 1 : 0) + (rec.ch ? 1 : 0) + (rec.sd ? 1 : 0) + (rec.ms ? 1 : 0) + (rec.cn ? 1 : 0);
-    const total = DB.crosswords.length + DB.chess.length + DB.chess2.length + DB.sudoku.length + DB.msNoGuess.length + DB.connections.length;
+    const sudokuTotal = DB.sudoku.length + BUILTIN_DATA.sudoku9.length;
+    const total = DB.crosswords.length + DB.chess.length + DB.chess2.length + sudokuTotal + DB.msNoGuess.length + DB.connections.length;
     document.getElementById("share-summary").innerHTML =
-      `오늘의 진행률: <strong>${doneCount} / 5 완료</strong> · 검증 완료 <strong>${total}제</strong> (낱말 ${DB.crosswords.length} · 체스 ${DB.chess.length + DB.chess2.length} · 스도쿠 ${DB.sudoku.length} · 지뢰 ${DB.msNoGuess.length} · 커넥션스 ${DB.connections.length})`;
+      `오늘의 진행률: <strong>${doneCount} / 5 완료</strong> · 퍼즐 <strong>${total}제</strong> (낱말 ${DB.crosswords.length} · 체스 ${DB.chess.length + DB.chess2.length} · 스도쿠 ${sudokuTotal} · 지뢰 ${DB.msNoGuess.length} · 커넥션스 ${DB.connections.length})`;
 
     document.getElementById("crown-banner").classList.toggle("show", doneCount === 5);
     const msBest = document.getElementById("ms-best-badge");
