@@ -23,6 +23,27 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🏯</text></svg>">
 <link rel="stylesheet" href="../guides.css?v=3">
 <link rel="stylesheet" href="/quiz/trust-footer.css">
+<style id="kh-resp-table-20270102">
+article.card .table-wrap{width:100%;overflow-x:auto;margin:12px 0 4px;}
+article.card table.resp-table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:0;margin:0;}
+article.card table.resp-table th,article.card table.resp-table td{border:1px solid var(--border,#334155);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere;color:#e2e8f0;}
+article.card table.resp-table th{background:rgba(56,189,248,.14);color:var(--warm,#fde68a);font-weight:700;white-space:normal;}
+article.card .tbl-cap{color:var(--text-muted,#94a3b8);font-size:.8rem;line-height:1.45;margin:0 0 6px;word-break:keep-all;overflow-wrap:anywhere;}
+@media (min-width:641px){
+  article.card table.resp-table td.nw{white-space:nowrap;}
+  article.card table.resp-table th.nw{white-space:nowrap;}
+}
+@media (max-width:640px){
+  article.card table.resp-table{display:block;width:100%;border-collapse:separate;min-width:0;}
+  article.card table.resp-table thead{display:none;}
+  article.card table.resp-table tbody{display:block;}
+  article.card table.resp-table tr{display:block;border:1px solid rgba(148,163,184,.45);border-radius:12px;margin:0 0 12px;padding:6px 12px;background:rgba(148,163,184,.08);}
+  article.card table.resp-table td{display:block;width:100%;border:0;border-bottom:1px dashed rgba(148,163,184,.35);padding:8px 0;text-align:left;white-space:normal;overflow-wrap:anywhere;}
+  article.card table.resp-table td:last-child{border-bottom:0;}
+  article.card table.resp-table td::before{content:attr(data-label);display:block;font-size:.76em;font-weight:750;opacity:.78;color:var(--warm,#fde68a);margin-bottom:2px;letter-spacing:.01em;}
+}
+</style>
+<meta property="article:modified_time" content="2027-01-02T03:20:00+09:00" />
 <style>
 .photo-grid { display: grid; gap: 12px; margin-top: 10px; }
 @media (min-width: 560px) { .photo-grid { grid-template-columns: 1fr 1fr; } }
@@ -45,7 +66,7 @@ figure.heritage-photo figcaption b { color: var(--warm); }
       "author": { "@type": "Organization", "name": "notopened" },
       "publisher": { "@type": "Organization", "name": "notopened", "sameAs": "https://www.youtube.com/@notopened" },
       "datePublished": "2026-12-17",
-      "dateModified": "2026-12-25"
+      "dateModified": "2027-01-02"
     },
     {
       "@type": "FAQPage",
@@ -229,17 +250,17 @@ figure.heritage-photo figcaption b { color: var(--warm); }
 
 <article class="card">
 <h2 id="sec-7">7. 여섯 곳을 한 표로</h2>
-<div class="table-scroll">
-<table>
-<caption>사진 퀴즈에 나온 여섯 곳 — 무엇이고, 언제 생겼고, 언제 닫는가</caption>
+<div class="table-wrap">
+<p class="tbl-cap">표 1. 사진 퀴즈에 나온 여섯 곳 — 무엇이고, 언제 생겼고, 언제 닫는가</p>
+<table class="resp-table">
 <thead><tr><th>유적</th><th>무엇인가</th><th>시대</th><th>휴관·제한</th><th>먼저 볼 것</th></tr></thead>
 <tbody>
-<tr><td>경복궁</td><td>조선의 법궁, 1867년 대부분 중건</td><td>1395년 창건</td><td>화요일</td><td>근정전 마당의 품계석, 그다음 연못 위 경회루</td></tr>
-<tr><td>창덕궁</td><td>원형을 지킨 궁, 세계유산(1997)</td><td>1405년 창건</td><td>월요일</td><td>인정전의 들보 채색, 후원은 예약 후</td></tr>
-<tr><td>첨성대</td><td>신라의 석조 천문 시설, 국보 제31호</td><td>7세기</td><td>상시 개방</td><td>27단의 돌층과 남쪽 네모 창</td></tr>
-<tr><td>불국사</td><td>산사, 석굴암과 함께 세계유산(1995)</td><td>528년 창건, 751~774년 중창</td><td>연중 개방</td><td>마당에서 마주 선 다보탑과 석가탑</td></tr>
-<tr><td>성산일출봉</td><td>응회구와 분화구, 세계유산(2007)</td><td>약 5천 년 전</td><td>연중 개방(입장 시간 있음)</td><td>분화구 둘레길, 해안에서 본 층리 절벽</td></tr>
-<tr><td>한옥마을</td><td>북촌(서울·주거)과 전주(최대 규모)</td><td>집은 대부분 1900년대 초</td><td>북촌: 오후 5시~오전 10시 통행 제한</td><td>위쪽 골목에서 내려다보는 지붕선</td></tr>
+<tr><td class="nw" data-label="유적">경복궁</td><td data-label="무엇인가">조선의 법궁, 1867년 대부분 중건</td><td data-label="시대">1395년 창건</td><td data-label="휴관·제한">화요일</td><td data-label="먼저 볼 것">근정전 마당의 품계석, 그다음 연못 위 경회루</td></tr>
+<tr><td class="nw" data-label="유적">창덕궁</td><td data-label="무엇인가">원형을 지킨 궁, 세계유산(1997)</td><td data-label="시대">1405년 창건</td><td data-label="휴관·제한">월요일</td><td data-label="먼저 볼 것">인정전의 들보 채색, 후원은 예약 후</td></tr>
+<tr><td class="nw" data-label="유적">첨성대</td><td data-label="무엇인가">신라의 석조 천문 시설, 국보 제31호</td><td data-label="시대">7세기</td><td data-label="휴관·제한">상시 개방</td><td data-label="먼저 볼 것">27단의 돌층과 남쪽 네모 창</td></tr>
+<tr><td class="nw" data-label="유적">불국사</td><td data-label="무엇인가">산사, 석굴암과 함께 세계유산(1995)</td><td data-label="시대">528년 창건, 751~774년 중창</td><td data-label="휴관·제한">연중 개방</td><td data-label="먼저 볼 것">마당에서 마주 선 다보탑과 석가탑</td></tr>
+<tr><td class="nw" data-label="유적">성산일출봉</td><td data-label="무엇인가">응회구와 분화구, 세계유산(2007)</td><td data-label="시대">약 5천 년 전</td><td data-label="휴관·제한">연중 개방(입장 시간 있음)</td><td data-label="먼저 볼 것">분화구 둘레길, 해안에서 본 층리 절벽</td></tr>
+<tr><td class="nw" data-label="유적">한옥마을</td><td data-label="무엇인가">북촌(서울·주거)과 전주(최대 규모)</td><td data-label="시대">집은 대부분 1900년대 초</td><td data-label="휴관·제한">북촌: 오후 5시~오전 10시 통행 제한</td><td data-label="먼저 볼 것">위쪽 골목에서 내려다보는 지붕선</td></tr>
 </tbody>
 </table>
 </div>
